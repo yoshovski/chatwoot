@@ -52,6 +52,7 @@ json.selected_feature_flags resource.channel.try(:selected_feature_flags)
 json.reply_time resource.channel.try(:reply_time)
 json.reply_time_message resource.channel.try(:reply_time_message)
 if resource.web_widget?
+  json.extract! resource.channel, :launcher_style, :launcher_title
   json.hmac_token resource.channel.try(:hmac_token) if Current.account_user&.administrator?
   json.pre_chat_form_enabled resource.channel.try(:pre_chat_form_enabled)
   json.pre_chat_form_options resource.channel.try(:pre_chat_form_options)

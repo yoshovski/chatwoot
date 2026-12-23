@@ -4,12 +4,9 @@ import { sanitizeAllowedDomains } from 'dashboard/helper/URLHelper';
 export const DEFAULT_WIDGET_HEIGHT = 640;
 export const DEFAULT_REPLY_TIME = 'in_a_few_minutes';
 
-// Launcher settings aren't stored on the inbox: the SDK reads them from window.chatwootSettings in the install
-// snippet, and the settings page remembers them per inbox in local storage.
+// Only these options still live in the install snippet.
 export const DEFAULT_SCRIPT_SETTINGS = {
   position: 'right',
-  type: 'standard',
-  launcherTitle: '',
   showHome: true,
 };
 
@@ -36,6 +33,9 @@ export const serializeConversationStarters = starters =>
 export const buildWidgetForm = (inbox, savedScriptSettings = {}) => {
   const automaticContrastColor = getWidgetForegroundColor(inbox.widget_color);
   const scriptSettings = { ...DEFAULT_SCRIPT_SETTINGS, ...savedScriptSettings };
+  const launcherTitle = inbox.launcher_style
+    ? inbox.launcher_title
+    : savedScriptSettings.launcherTitle;
   return {
     name: inbox.name || '',
     avatarUrl: inbox.avatar_url || '',
@@ -48,8 +48,10 @@ export const buildWidgetForm = (inbox, savedScriptSettings = {}) => {
     welcomeTitle: inbox.welcome_title || '',
     welcomeTagline: inbox.welcome_tagline || '',
     position: scriptSettings.position,
-    bubbleType: scriptSettings.type,
-    launcherTitle: scriptSettings.launcherTitle,
+    // An empty selection keeps older installs under the control of their existing snippet.
+    bubbleType: inbox.launcher_style ?? '',
+    launcherTitle: launcherTitle ?? '',
+    embeddedBubbleType: savedScriptSettings.type ?? 'standard',
     showHome: scriptSettings.showHome,
     websiteUrl: inbox.website_url || '',
     allowedDomains: inbox.allowed_domains || '',
@@ -75,12 +77,9 @@ export const buildWidgetForm = (inbox, savedScriptSettings = {}) => {
 
 export const pickScriptSettings = form => ({
   position: form.position,
-  type: form.bubbleType,
-  launcherTitle: form.launcherTitle,
   showHome: form.showHome,
 });
 
-// Same request the settings page has always sent, plus the domain and identity settings now edited on this page.
 export const buildWidgetPayload = (
   form,
   { inboxId, portals, canEmailContinuity }
@@ -101,6 +100,10 @@ export const buildWidgetPayload = (
     widget_text_color: form.isWidgetTextColorCustom ? form.widgetTextColor : '',
     widget_icon_color: form.isWidgetIconColorCustom ? form.widgetIconColor : '',
     widget_height: form.widgetHeight,
+    ...(form.bubbleType && {
+      launcher_style: form.bubbleType,
+      launcher_title: form.launcherTitle.trim(),
+    }),
     conversation_starters: serializeConversationStarters(
       form.conversationStarters
     ),
@@ -132,8 +135,8 @@ export const buildPreviewConfig = (form, { locale }) => ({
   websiteName: form.name,
   avatarUrl: form.avatarUrl,
   position: form.position,
-  bubbleType: form.bubbleType,
-  launcherTitle: form.launcherTitle,
+  bubbleType: form.bubbleType || form.embeddedBubbleType,
+  launcherTitle: form.launcherTitle.trim(),
   showHome: form.showHome,
   replyTime: form.replyTime,
   replyTimeMessage: form.replyTimeMessage.trim(),
