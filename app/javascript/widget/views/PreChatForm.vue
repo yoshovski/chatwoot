@@ -16,6 +16,10 @@ export default {
     return { router };
   },
   computed: {
+    initialMessage() {
+      const starter = this.$route?.query?.starter;
+      return typeof starter === 'string' ? starter : '';
+    },
     ...mapGetters({
       selectedCampaignResponse: 'campaign/getSelectedResponse',
     }),
@@ -46,7 +50,6 @@ export default {
       contactCustomAttributes,
       conversationCustomAttributes,
     }) {
-      const starter = this.$route?.query?.starter;
       // Contact custom attributes are sent within the same request that
       // identifies the contact. A separate update call would race the contact
       // merge on the server (matching email/phone) and write the values to
@@ -71,7 +74,7 @@ export default {
         this.$store.dispatch('conversation/createConversation', {
           fullName: fullName,
           emailAddress: emailAddress,
-          message: typeof starter === 'string' ? starter : message,
+          message,
           phoneNumber: phoneNumber,
           customAttributes: conversationCustomAttributes,
           contactCustomAttributes: contactCustomAttributes,
@@ -84,6 +87,10 @@ export default {
 
 <template>
   <div class="flex flex-1 overflow-auto">
-    <PreChatForm :options="preChatFormOptions" @submit-pre-chat="onSubmit" />
+    <PreChatForm
+      :options="preChatFormOptions"
+      :initial-message="initialMessage"
+      @submit-pre-chat="onSubmit"
+    />
   </div>
 </template>
