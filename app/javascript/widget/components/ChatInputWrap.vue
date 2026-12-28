@@ -86,12 +86,10 @@ export default {
     },
   },
   unmounted() {
-    document.removeEventListener('keypress', this.handleEnterKeyPress);
     attentionState.draft = false;
     attentionState.composing = false;
   },
   mounted() {
-    document.addEventListener('keypress', this.handleEnterKeyPress);
     if (this.isWidgetOpen) {
       this.focusInput();
     }
@@ -196,6 +194,7 @@ export default {
       :placeholder="$t('CHAT_PLACEHOLDER')"
       :disabled="isComposerLocked"
       class="reset-base h-8 min-h-8 max-h-40 w-full resize-none border-none bg-transparent px-0 py-1 text-base leading-6 text-n-slate-12 outline-none placeholder:text-n-slate-10"
+      @keypress="handleEnterKeyPress"
       @typing-off="onTypingOff"
       @typing-on="onTypingOn"
     />
