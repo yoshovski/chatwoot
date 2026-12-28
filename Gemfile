@@ -5,7 +5,7 @@ ruby '3.4.4'
 ##-- base gems for rails --##
 
 gem 'rack-cors', '2.0.0', require: 'rack/cors'
-gem 'rails', '7.2.3.1'
+gem 'rails', '7.2.3.2'
 
 # Reduces boot times through caching; required in config/boot.rb
 gem 'bootsnap', require: false
@@ -59,7 +59,7 @@ gem 'azure-blob', require: false
 gem 'google-cloud-storage', '>= 1.48.0', require: false
 gem 'image_processing', '~> 2.0', '>= 2.0.3'
 # ImageProcessing 2 leaves the Active Storage backend to the application.
-gem 'ruby-vips', '~> 2.0', require: false
+gem 'ruby-vips', '~> 2.0', '>= 2.2.1', require: false
 
 ##-- for actionmailbox --##
 gem 'aws-actionmailbox-ses', '~> 0'
