@@ -1,3 +1,10 @@
+# Keep originals downloadable without requesting variants from untrusted libvips loaders.
+Rails.application.config.active_storage.variable_content_types -= %w[
+  image/bmp
+  image/vnd.microsoft.icon
+  image/vnd.adobe.photoshop
+]
+
 # Allow audio attachments (call recordings, voice notes) to serve inline so the
 # in-app <audio> player can stream them. Without this, ActiveStorage's blob model
 # forces Content-Disposition: attachment for any MIME outside the default allowlist
