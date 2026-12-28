@@ -214,6 +214,25 @@ RSpec.describe 'Profile API', type: :request do
 
         expect(agent.unconfirmed_email).to eq(new_email)
       end
+
+      it 'keeps the pending email paired with its new token when overlapping updates finish out of order' do
+        original_email = agent.email
+        pending_email = 'pending@example.org'
+        agent.update!(email: pending_email)
+        stale_user = User.find(agent.id)
+
+        put '/api/v1/profile', params: { profile: { email: 'other@example.org' } }, headers: agent.create_new_auth_token, as: :json
+        expect(response).to have_http_status(:success)
+        expect(agent.reload.unconfirmed_email).to eq('other@example.org')
+
+        # The pending address looks unchanged to this writer, but has changed in the database.
+        expect { stale_user.update!(email: pending_email) }.to change(stale_user, :confirmation_token)
+        expect(stale_user.confirmation_token).to be_present
+        expect(stale_user.confirmation_token).not_to eq(agent.confirmation_token)
+        expect(agent.reload).to have_attributes(
+          email: original_email, unconfirmed_email: pending_email, confirmation_token: stale_user.confirmation_token
+        )
+      end
     end
   end
 
