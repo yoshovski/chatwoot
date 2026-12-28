@@ -57,7 +57,9 @@ gem 'csv-safe'
 gem 'aws-sdk-s3', require: false
 gem 'azure-blob', require: false
 gem 'google-cloud-storage', '>= 1.48.0', require: false
-gem 'image_processing'
+gem 'image_processing', '~> 2.0', '>= 2.0.3'
+# ImageProcessing 2 leaves the Active Storage backend to the application.
+gem 'ruby-vips', '~> 2.0', require: false
 
 ##-- for actionmailbox --##
 gem 'aws-actionmailbox-ses', '~> 0'
