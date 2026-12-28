@@ -17,6 +17,10 @@ export default {
   },
   mixins: [configMixin],
   props: {
+    initialMessage: {
+      type: String,
+      default: '',
+    },
     options: {
       type: Object,
       default: () => {},
@@ -35,8 +39,7 @@ export default {
     return {
       locale: this.$root.$i18n.locale,
       hasErrorInPhoneInput: false,
-      message: '',
-      formValues: {},
+      formValues: { message: this.initialMessage },
       labels: {
         emailAddress: 'EMAIL_ADDRESS',
         fullName: 'FULL_NAME',
