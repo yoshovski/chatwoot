@@ -23,8 +23,12 @@ import { useWidgetTestChat } from './useWidgetTestChat';
 // The AI agent test: the customer's real website chat on the left, what explains each reply on the right.
 const props = defineProps({
   assistantId: { type: Number, required: true },
+  example: { type: Array, default: null },
+  previewName: { type: String, default: '' },
+  previewAvatar: { type: String, default: undefined },
 });
 
+const embedded = computed(() => Boolean(props.example));
 const { t } = useI18n();
 const store = useStore();
 const { isFeatureFlagEnabled } = usePolicy();
@@ -66,7 +70,11 @@ const {
   reset,
 } = useWidgetTestChat({
   assistantId: assistantIdRef,
-  agentName: computed(() => assistant.value?.name),
+  agentName: computed(() => props.previewName || assistant.value?.name),
+  agentAvatar: computed(
+    () => props.previewAvatar ?? assistant.value?.avatar_url
+  ),
+  initialMessages: toRef(props, 'example'),
   // Test setup overrides exist only with Captain V2, where the setup panel is shown.
   session,
 });
@@ -76,7 +84,9 @@ const setupPanel = ref(null);
 const fixPanel = ref(null);
 const activeReplyId = ref(null);
 const fixedReplyIds = ref(new Set());
-const widgetConfig = {};
+const widgetConfig = computed(() =>
+  embedded.value ? { showHome: false } : {}
+);
 
 const repliesNewestFirst = computed(() => [...replies.value].reverse());
 
@@ -111,11 +121,11 @@ const loadInboxes = async () => {
   }
 };
 
-watch(selectedInbox, startOver);
+watch(() => selectedInbox.value?.id, startOver);
 watch(
   isV2,
   enabled => {
-    if (enabled) session.initialize();
+    if (enabled && !embedded.value) session.initialize();
   },
   { immediate: true }
 );
@@ -123,9 +133,16 @@ onMounted(loadInboxes);
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-col gap-4">
+  <div class="flex min-h-0 min-w-0 flex-col gap-3">
     <div class="flex flex-wrap items-center gap-2">
+      <h3
+        v-if="embedded"
+        class="m-0 me-auto text-sm font-semibold text-n-slate-12"
+      >
+        {{ t('CAPTAIN.PLAYGROUND.WIDGET_TEST.INLINE_TITLE') }}
+      </h3>
       <p
+        v-else
         class="mb-0 me-auto flex min-w-0 items-center gap-1.5 text-sm text-n-slate-11"
       >
         <span class="i-lucide-shield-check size-4 shrink-0 text-n-teal-11" />
@@ -138,7 +155,7 @@ onMounted(loadInboxes);
         :aria-label="t('CAPTAIN.PLAYGROUND.WIDGET_TEST.WIDGET_LABEL')"
       />
       <NextButton
-        v-if="isV2"
+        v-if="isV2 && !embedded"
         sm
         :faded="session.hasOverrides"
         :ghost="!session.hasOverrides"
@@ -200,19 +217,24 @@ onMounted(loadInboxes);
 
     <div
       v-else
-      class="grid items-start gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]"
+      :class="
+        embedded
+          ? 'h-[clamp(22rem,calc(100cqh-8rem),38rem)] overflow-hidden rounded-2xl border border-n-weak bg-n-solid-2 shadow-card'
+          : 'grid items-start gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]'
+      "
     >
       <WidgetLivePreview
         ref="preview"
         :inbox-id="selectedInbox.id"
         :config="widgetConfig"
+        :bare="embedded"
         :messages="widgetMessages"
         :typing="isLoading"
         test-mode
         @send="send"
         @submit="submit"
       />
-      <section class="flex min-w-0 flex-col gap-3">
+      <section v-if="!embedded" class="flex min-w-0 flex-col gap-3">
         <h2
           class="mb-0 font-display text-base font-semibold tracking-display text-n-slate-12"
         >
@@ -236,13 +258,20 @@ onMounted(loadInboxes);
       </section>
     </div>
 
+    <p
+      v-if="embedded && selectedInbox && !hasInboxError"
+      class="m-0 text-xs leading-4 text-n-slate-11 md:pe-16"
+    >
+      {{ t('CAPTAIN.PLAYGROUND.WIDGET_TEST.INLINE_HINT') }}
+    </p>
     <FixAnswerPanel
+      v-if="!embedded"
       ref="fixPanel"
       :assistant-id="assistantId"
       @saved="markFixed"
     />
     <SidePanel
-      v-if="isV2"
+      v-if="isV2 && !embedded"
       ref="setupPanel"
       width="lg"
       :title="t('CAPTAIN.PLAYGROUND.SETUP.TITLE')"

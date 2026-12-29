@@ -150,10 +150,10 @@ describe('SidebarNavigation', () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it('returns to searchable Settings from a settings page without a permanent panel', async () => {
+  it('keeps settings pages visible and returns to search from the gear', async () => {
     Object.assign(route, { name: 'agents', path: '/agents' });
     const wrapper = mountNavigation();
-    expect(wrapper.find('#co-section-panel').exists()).toBe(false);
+    expect(wrapper.get('#co-section-panel').text()).toContain('Teammates');
     expect(railButton(wrapper, 'Settings').attributes('aria-current')).toBe(
       'true'
     );

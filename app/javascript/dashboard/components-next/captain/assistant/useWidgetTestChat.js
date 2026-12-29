@@ -1,4 +1,4 @@
-import { computed, ref, unref } from 'vue';
+import { computed, ref, unref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CaptainAssistant from 'dashboard/api/captain/assistant';
 
@@ -10,7 +10,13 @@ const nowInSeconds = () => Math.floor(Date.now() / 1000);
 
 // One test conversation in the real widget. The widget shows `widgetMessages`; every AI agent reply also keeps
 // what explains it (`replies`). Runs use the playground endpoint, which creates no contact, conversation or usage.
-export function useWidgetTestChat({ assistantId, agentName, session = null }) {
+export function useWidgetTestChat({
+  assistantId,
+  agentName,
+  agentAvatar,
+  session = null,
+  initialMessages = null,
+}) {
   const { t } = useI18n();
 
   const widgetMessages = ref([]);
@@ -24,6 +30,7 @@ export function useWidgetTestChat({ assistantId, agentName, session = null }) {
     type: 'captain_assistant',
     name: unref(agentName),
     available_name: unref(agentName),
+    avatar_url: unref(agentAvatar),
   });
 
   const pushMessage = (payload, messageType) => {
@@ -40,6 +47,26 @@ export function useWidgetTestChat({ assistantId, agentName, session = null }) {
     widgetMessages.value = [...widgetMessages.value, message];
     return message;
   };
+
+  // Keep the example editable until the visitor starts testing. Follow-ups
+  // then use the exact exchange that was visible when the test began.
+  const prefill = () => {
+    widgetMessages.value = [];
+    history = [];
+    (unref(initialMessages) || []).forEach(({ role, content }) => {
+      pushMessage({ content }, role === 'user' ? INCOMING : OUTGOING);
+      history.push({ role, content });
+    });
+  };
+  if (initialMessages) {
+    watch(
+      () => [unref(initialMessages), unref(agentName), unref(agentAvatar)],
+      () => {
+        if (!isLoading.value && !replies.value.length) prefill();
+      },
+      { immediate: true }
+    );
+  }
 
   const send = async content => {
     const text = content?.trim();
@@ -137,9 +164,8 @@ export function useWidgetTestChat({ assistantId, agentName, session = null }) {
 
   const reset = () => {
     conversationVersion += 1;
-    widgetMessages.value = [];
     replies.value = [];
-    history = [];
+    prefill();
     isLoading.value = false;
   };
 
@@ -150,7 +176,9 @@ export function useWidgetTestChat({ assistantId, agentName, session = null }) {
     widgetMessages,
     replies,
     isLoading,
-    hasConversation: computed(() => widgetMessages.value.length > 0),
+    hasConversation: computed(
+      () => isLoading.value || replies.value.length > 0
+    ),
     send,
     submit,
     reset,

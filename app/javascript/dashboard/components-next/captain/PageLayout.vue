@@ -152,7 +152,8 @@ const handlePageChange = event => {
         <slot name="subHeader" />
       </div>
     </header>
-    <main class="flex-1 px-6 overflow-y-auto">
+    <!-- Keep outlines and focus rings inside the scroll area on all four sides. -->
+    <main class="-m-1 flex-1 overflow-y-auto p-1 [container-type:size]">
       <div
         class="w-full h-full py-4 mx-auto"
         :class="[

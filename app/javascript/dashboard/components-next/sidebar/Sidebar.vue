@@ -771,18 +771,26 @@ const menuItems = computed(() => {
       label: t('SIDEBAR.SETTINGS'),
       icon: 'i-lucide-settings',
       to: accountScopedRoute('settings_home'),
-      children: settingsSections.value.map(section => ({
-        name: section.key,
-        label: section.title,
-        icon: section.icon,
-        children: section.pages.map(page => ({
-          name: page.key,
-          label: page.label,
-          icon: page.icon,
-          activeOn: page.activeOn,
-          to: page.to,
+      children: [
+        {
+          name: 'settings_home',
+          label: t('SETTINGS_HOME.OVERVIEW'),
+          icon: 'i-lucide-layout-grid',
+          to: accountScopedRoute('settings_home'),
+        },
+        ...settingsSections.value.map(section => ({
+          name: `settings_${section.key}`,
+          label: section.title,
+          icon: section.icon,
+          children: section.pages.map(page => ({
+            name: page.key,
+            label: page.label,
+            icon: page.icon,
+            activeOn: page.activeOn,
+            to: page.to,
+          })),
         })),
-      })),
+      ],
     },
   ];
 });

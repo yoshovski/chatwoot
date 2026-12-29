@@ -887,6 +887,8 @@
         "EXAMPLE_3": "Where can I find your pricing?"
       },
       "WIDGET_TEST": {
+        "INLINE_TITLE": "Test chat",
+        "INLINE_HINT": "Try a follow-up to this example. Tests use saved settings and stay out of Conversations.",
         "TITLE": "Test your AI agent",
         "NOT_COUNTED": "Test chats are free: they don't count toward your usage or show up in Conversations.",
         "WIDGET_LABEL": "Website chat to test",
@@ -3558,14 +3560,23 @@
         }
       },
       "RULES": {
-        "ALWAYS_TITLE": "Always",
-        "ALWAYS_DESC": "Business habits {name} follows in every answer.",
-        "NEVER_TITLE": "Never discuss",
+        "GUIDELINES": "Guidelines",
+        "TOPICS": "Off-limits",
+        "LIMITS": "Limits",
+        "EDIT": "Edit rule",
+        "DELETE": "Delete rule",
+        "SAVE": "Save rule",
+        "CANCEL": "Cancel edit",
+        "ADD_RULE": "Add rule",
+        "APPLIES_TO": "Applies to",
+        "ALWAYS_TITLE": "Reply guidelines",
+        "ALWAYS_DESC": "How {name} should respond to customers.",
+        "NEVER_TITLE": "Off-limits topics",
         "NEVER_DESC": "Topics {name} declines politely.",
-        "CANT_TITLE": "Can't do, offer instead",
+        "CANT_TITLE": "Limits and alternatives",
         "CANT_DESC": "Requests {name} can't handle and what to offer instead.",
         "DECLINE_TITLE": "How {name} says no",
-        "DECLINE_PANEL_DESC": "Used when a customer asks about something in Never discuss.",
+        "DECLINE_PANEL_DESC": "Used when a customer asks about an off-limits topic.",
         "DEFAULT_DECLINE": "Default wording",
         "LIMIT_COUNT": "No limits | 1 limit | {count} limits",
         "MANAGE_LIMITS": "Manage"

@@ -266,9 +266,6 @@ export default {
   gap: var(--workspace-gutter);
 }
 
-.workspace-shell :deep(.agent-workspace > main) {
-  padding-inline: 0;
-}
 .workspace-shell :deep(.agent-overview-width) {
   max-width: none;
 }
@@ -332,11 +329,6 @@ export default {
     display: none;
   }
 }
-/* Leave room inside the scrollport for card outlines and keyboard focus rings. */
-.workspace-shell :deep(:is(.agent-profile, .agent-handoff) > main) {
-  margin-inline: calc(-1 * var(--workspace-gutter));
-  padding-inline: var(--workspace-gutter);
-}
 .workspace-shell :deep(:is(.agent-profile, .agent-handoff) > main > div) {
   padding-block-start: 0;
   container-type: inline-size;
@@ -358,13 +350,8 @@ export default {
 .workspace-shell :deep(.agent-profile .settings-sections) {
   gap: var(--workspace-gutter);
 }
-.workspace-shell :deep(.agent-profile .settings-sections > section),
-.workspace-shell :deep(.agent-profile .settings-chat-preview) {
+.workspace-shell :deep(.agent-profile .settings-sections > section) {
   @apply rounded-card bg-n-solid-2 p-4 shadow-card outline outline-1 -outline-offset-1 outline-n-container;
-}
-.workspace-shell
-  :deep(.agent-profile .settings-chat-preview > span:first-child) {
-  @apply text-sm font-semibold text-n-slate-12;
 }
 .workspace-shell
   :deep(.agent-profile .settings-sections input:not([type='file'])),

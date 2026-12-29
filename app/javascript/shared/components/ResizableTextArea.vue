@@ -9,6 +9,10 @@ import { createTypingIndicator } from '@chatwoot/utils';
 const TYPING_INDICATOR_IDLE_TIME = 4000;
 export default {
   props: {
+    focusOnMount: {
+      type: Boolean,
+      default: true,
+    },
     placeholder: {
       type: String,
       default: '',
@@ -92,8 +96,8 @@ export default {
     this.$nextTick(() => {
       if (this.modelValue) {
         this.resizeTextarea();
-        this.setCursor();
-      } else {
+        if (this.focusOnMount) this.setCursor();
+      } else if (this.focusOnMount) {
         this.focus();
       }
     });

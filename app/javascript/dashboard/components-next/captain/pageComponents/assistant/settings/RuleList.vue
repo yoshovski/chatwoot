@@ -42,16 +42,10 @@ const remove = id =>
 
 <template>
   <section class="flex flex-col gap-3">
-    <div class="flex items-start justify-between gap-3">
-      <div class="flex flex-col gap-0.5">
+    <div class="flex flex-wrap items-center justify-end gap-3">
+      <div class="flex min-w-40 flex-1 flex-col gap-0.5">
         <h3 class="m-0 text-base font-semibold text-n-slate-12">
           {{ title }}
-          <span
-            v-if="items.length"
-            class="ms-1 text-sm font-normal text-n-slate-10"
-          >
-            {{ items.length }}
-          </span>
         </h3>
         <p v-if="description" class="m-0 text-sm text-n-slate-11">
           {{ description }}
@@ -70,49 +64,55 @@ const remove = id =>
         @add="add"
       />
     </div>
-    <div v-if="rows.length" class="flex flex-col gap-2">
-      <div
+    <div
+      v-if="rows.length"
+      class="divide-y divide-n-weak rounded-card border border-n-weak bg-n-solid-2 shadow-card"
+    >
+      <RuleCard
         v-for="row in rows"
+        :id="row.id"
         :key="`${row.id}-${row.content}`"
-        class="flex flex-col gap-2"
+        :content="row.content"
+        @edit="edit"
+        @delete="remove"
       >
-        <RuleCard
-          :id="row.id"
-          :content="row.content"
-          @edit="edit"
-          @delete="remove"
-        />
-        <select
-          :value="audiences[row.content] || ''"
-          :aria-label="t('CUSTOMERS.RULE_AUDIENCE', { rule: row.content })"
-          class="m-0 self-end max-w-full rounded-xl border-n-weak bg-n-solid-2 py-1 text-xs text-n-slate-11"
-          @change="
-            emit('audienceChange', {
-              content: row.content,
-              segmentId: $event.target.value,
-            })
-          "
+        <label
+          class="flex min-w-0 flex-wrap items-center gap-1.5 text-xs font-normal text-n-slate-11"
         >
-          <option value="">{{ t('CUSTOMERS.EVERYONE') }}</option>
-          <option
-            v-if="
-              audiences[row.content] &&
-              !segments.some(segment => segment.id === audiences[row.content])
+          <span class="i-lucide-users size-3.5" aria-hidden="true" />
+          {{ t('CAPTAIN.AGENT_UX.RULES.APPLIES_TO') }}
+          <select
+            :value="audiences[row.content] || ''"
+            :aria-label="t('CUSTOMERS.RULE_AUDIENCE', { rule: row.content })"
+            class="!m-0 !h-7 !w-auto max-w-full truncate !rounded-lg !border-0 !bg-n-slate-3 !py-0 !ps-2 !pe-7 !text-xs !font-medium !text-n-slate-12 focus-visible:!outline focus-visible:!outline-n-brand"
+            @change="
+              emit('audienceChange', {
+                content: row.content,
+                segmentId: $event.target.value,
+              })
             "
-            :value="audiences[row.content]"
-            disabled
           >
-            {{ t('CUSTOMERS.MISSING_SEGMENT') }}
-          </option>
-          <option
-            v-for="segment in segments"
-            :key="segment.id"
-            :value="segment.id"
-          >
-            {{ segment.name }}
-          </option>
-        </select>
-      </div>
+            <option value="">{{ t('CUSTOMERS.EVERYONE') }}</option>
+            <option
+              v-if="
+                audiences[row.content] &&
+                !segments.some(segment => segment.id === audiences[row.content])
+              "
+              :value="audiences[row.content]"
+              disabled
+            >
+              {{ t('CUSTOMERS.MISSING_SEGMENT') }}
+            </option>
+            <option
+              v-for="segment in segments"
+              :key="segment.id"
+              :value="segment.id"
+            >
+              {{ segment.name }}
+            </option>
+          </select>
+        </label>
+      </RuleCard>
     </div>
     <div
       v-if="!rows.length && openSuggestions.length"

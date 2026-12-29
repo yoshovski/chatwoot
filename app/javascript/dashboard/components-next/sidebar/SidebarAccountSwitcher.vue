@@ -61,11 +61,11 @@ const emitNewAccount = () => {
           t('PLATFORM_NAV.WORKSPACE_MENU', { account: currentAccount.name })
         "
         :aria-expanded="isOpen"
-        class="grid size-12 flex-shrink-0 place-content-center rounded-2xl cursor-pointer hover:bg-n-alpha-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
+        class="grid size-12 flex-shrink-0 place-items-center p-0 rounded-2xl cursor-pointer hover:bg-n-alpha-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
         :class="{ 'bg-n-alpha-2': isOpen }"
         @click="toggle"
       >
-        <Logo class="size-8" />
+        <Logo class="size-8 min-w-8 object-contain" />
       </button>
       <!-- Expanded view: Account name trigger -->
       <button

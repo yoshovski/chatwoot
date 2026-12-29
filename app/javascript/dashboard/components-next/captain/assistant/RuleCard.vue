@@ -1,7 +1,7 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
-import CardLayout from 'dashboard/components-next/CardLayout.vue';
 import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
 import InlineInput from 'dashboard/components-next/inline-input/InlineInput.vue';
 
@@ -23,9 +23,8 @@ const props = defineProps({
     default: false,
   },
 });
-
 const emit = defineEmits(['select', 'hover', 'edit', 'delete']);
-
+const { t } = useI18n();
 const modelValue = computed({
   get: () => props.isSelected,
   set: () => emit('select', props.id),
@@ -34,60 +33,77 @@ const modelValue = computed({
 const isEditing = ref(false);
 const editedContent = ref(props.content);
 
-// Local content to display to avoid flicker until parent prop updates on inline edit
-const localContent = ref(props.content);
-
-// Keeps localContent in sync when parent updates content prop
-watch(
-  () => props.content,
-  newVal => {
-    localContent.value = newVal;
-  }
-);
-
 const startEdit = () => {
   isEditing.value = true;
   editedContent.value = props.content;
 };
 
 const saveEdit = () => {
+  const content = editedContent.value.trim();
+  if (!content) return;
   isEditing.value = false;
-  // Update local content
-  localContent.value = editedContent.value;
-  emit('edit', { id: props.id, content: editedContent.value });
+  if (content === props.content) return;
+  emit('edit', { id: props.id, content });
 };
 </script>
 
 <template>
-  <CardLayout
-    selectable
-    class="relative [&>div]:!py-5 [&>div]:ltr:!pr-4 [&>div]:rtl:!pl-4"
-    layout="row"
+  <div
+    class="flex min-w-0 items-start gap-3 px-4 py-3"
     @mouseenter="emit('hover', true)"
     @mouseleave="emit('hover', false)"
   >
-    <div v-show="selectable" class="absolute top-6 ltr:left-3 rtl:right-3">
-      <Checkbox v-model="modelValue" />
+    <Checkbox v-if="selectable" v-model="modelValue" />
+    <div class="flex min-w-0 flex-1 flex-col gap-2">
+      <InlineInput
+        v-if="isEditing"
+        v-model="editedContent"
+        focus-on-mount
+        @enter-press="saveEdit"
+        @escape-press="isEditing = false"
+      />
+      <p v-else class="m-0 break-words text-sm leading-5 text-n-slate-12">
+        {{ content }}
+      </p>
+      <slot />
     </div>
-    <InlineInput
-      v-if="isEditing"
-      v-model="editedContent"
-      focus-on-mount
-      @keyup.enter="saveEdit"
-    />
-    <span v-else class="flex items-center gap-2 text-sm text-n-slate-12">
-      {{ localContent }}
-    </span>
-    <div class="flex items-center gap-2">
-      <Button icon="i-lucide-pen" slate xs ghost @click="startEdit" />
-      <span class="w-px h-4 bg-n-weak" />
+    <div class="flex shrink-0 items-center gap-1">
       <Button
-        icon="i-lucide-trash"
+        v-if="isEditing"
+        icon="i-lucide-check"
+        :aria-label="t('CAPTAIN.AGENT_UX.RULES.SAVE')"
+        :disabled="!editedContent.trim()"
+        sm
+        ghost
+        @click="saveEdit"
+      />
+      <Button
+        v-else
+        icon="i-lucide-pen"
+        :aria-label="t('CAPTAIN.AGENT_UX.RULES.EDIT')"
         slate
-        xs
+        sm
+        ghost
+        @click="startEdit"
+      />
+      <Button
+        v-if="isEditing"
+        icon="i-lucide-x"
+        :aria-label="t('CAPTAIN.AGENT_UX.RULES.CANCEL')"
+        slate
+        sm
+        ghost
+        @click="isEditing = false"
+      />
+      <Button
+        v-else
+        icon="i-lucide-trash"
+        :aria-label="t('CAPTAIN.AGENT_UX.RULES.DELETE')"
+        slate
+        sm
         ghost
         @click="emit('delete', id)"
       />
     </div>
-  </CardLayout>
+  </div>
 </template>

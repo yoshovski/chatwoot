@@ -1219,9 +1219,10 @@
     }
   },
   "SETTINGS_HOME": {
+    "OVERVIEW": "Overview",
     "TITLE": "Settings",
     "SUBTITLE": "Your team, replies, automation and account in one place.",
-    "SEARCH_PLACEHOLDER": "Search settings, e.g. \"add a teammate\" or \"password\"",
+    "SEARCH_PLACEHOLDER": "Search settings by name or task",
     "NO_RESULTS": "No setting matches \"{query}\".",
     "BACK": "Settings",
     "SECTIONS": {
