@@ -60,7 +60,10 @@ class TestReconciliation(unittest.TestCase):
         base = dict(account_id=1, assistant_id=2, dataset_id="A", document_id="d", fingerprint="v")
         rails = dict(base, eligible=True, updated_at="2025-01-03T00:00:00Z")
         dify = dict(
-            base, enabled=True, archived=False, indexing_status="completed",
+            base,
+            enabled=True,
+            archived=False,
+            indexing_status="completed",
             updated_at="2025-01-03T02:00:00+02:00",
         )
         self.assertEqual(compare([rails], [dify], counts_only=True), {"counts": {"aligned": 1}})

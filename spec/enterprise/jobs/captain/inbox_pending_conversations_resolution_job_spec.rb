@@ -10,6 +10,11 @@ RSpec.describe Captain::InboxPendingConversationsResolutionJob, type: :job do
   before do
     create(:captain_inbox, inbox: inbox, captain_assistant: captain_assistant)
     stub_const('Limits::BULK_ACTIONS_LIMIT', 3)
+    # Resolution and configured handoff messages can trigger an independent summary call.
+    stub_request(:post, %r{/chat/completions})
+      .with(body: hash_including(model: 'llm-fast'))
+      .to_return(status: 200, headers: { 'Content-Type' => 'application/json' },
+                 body: { choices: [{ message: { role: 'assistant', content: 'Next: review the conversation' } }] }.to_json)
     inbox.reload
   end
 

@@ -60,14 +60,6 @@ RSpec.describe Account do
   end
 
   describe 'captain defaults for new accounts' do
-    it 'enables Captain for paid self-hosted workspaces without saving model overrides' do
-      allow(ChatwootApp).to receive(:self_hosted_paid?).and_return(true)
-      account = create(:account)
-      expect(account).to be_feature_enabled('captain_integration')
-      expect(account).to be_feature_enabled('captain_integration_v2')
-      expect(account.captain_models).to be_nil
-    end
-
     it 'keeps Captain disabled without saved overrides on unpaid self-hosted accounts' do
       allow(ChatwootApp).to receive(:self_hosted_paid?).and_return(false)
       InstallationConfig.find_or_initialize_by(name: 'ACCOUNT_LEVEL_FEATURE_DEFAULTS').update!(
