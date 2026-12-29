@@ -46,17 +46,24 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
 
   def run_guarded_turn
     message = responding_to_customer_message
-    return if @responding_to_message_id && !message&.incoming?
+    return if @responding_to_message_id && !message&.incoming? && !submitted_captain_suggestion?(message)
 
     @guard = Captain::Conversation::AutomationGuard.new(@conversation)
     result = @guard.run(message&.id || job_id) { handle_current_turn(message) }
     self.class.set(wait: 2.seconds).perform_later(@conversation, @assistant, message&.id) if result == :busy
   end
 
+  def submitted_captain_suggestion?(message)
+    # The listener claims the visitor's selection on the original outgoing suggestion.
+    message&.input_select? && message.sender_type == 'Captain::Assistant' &&
+      message.content_attributes['captain_suggestion_handled'] == true && message.selected_option_text.present?
+  end
+
   def handle_current_turn(message)
     return :stale if newer_customer_message_arrived? || !may_reply?
 
-    reason = Captain::ReplyPolicy.new(@assistant).priority_reason(message&.content)
+    customer_text = message&.selected_option_text.presence || message&.content
+    reason = Captain::ReplyPolicy.new(@assistant).priority_reason(customer_text)
     return priority_handoff(reason) if reason
     return pause_automation if @guard.limited?
 

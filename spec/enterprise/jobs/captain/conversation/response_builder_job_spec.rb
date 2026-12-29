@@ -428,6 +428,29 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
         allow(account).to receive(:feature_enabled?).with('captain_integration_v2').and_return(true)
       end
 
+      it 'replies once to a submitted Captain suggestion using the selected text' do
+        selection = { 'title' => 'Shipping', 'value' => 'What shipping options are available?' }
+        suggestion = create(
+          :message,
+          conversation: conversation,
+          account: account,
+          sender: assistant,
+          content: 'What would you like to know?',
+          content_type: :input_select,
+          message_type: :outgoing,
+          content_attributes: {
+            'items' => [selection], 'submitted_values' => [selection], 'submit_value' => true, 'captain_suggestion_handled' => true
+          }
+        )
+
+        2.times { described_class.perform_now(conversation, assistant, suggestion.id) }
+
+        expect(mock_agent_runner_service).to have_received(:generate_response).with(
+          message_history: array_including(hash_including(role: 'user', content: selection.fetch('value')))
+        ).once
+        expect(conversation.messages.outgoing.pluck(:content)).to eq([suggestion.content, 'Hey, welcome to Captain V2'])
+      end
+
       context 'with message burst protection' do
         it 'passes the responding message id to the runner' do
           expect(Captain::Assistant::AgentRunnerService).to receive(:new).with(
