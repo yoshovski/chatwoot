@@ -155,7 +155,7 @@ json.bot_name resource.channel.try(:bot_name) if resource.telegram?
 ### WhatsApp Channel
 if resource.whatsapp?
   json.connection_configured resource.channel.provider_config.to_h['api_key'].present?
-  json.phone_number_health resource.channel.phone_number_health.slice('status', 'quality_rating', 'platform_type', 'throughput_level', 'is_on_biz_app')
+  json.phone_number_health resource.channel.phone_number_health.slice(*%w[status quality_rating platform_type throughput_level is_on_biz_app])
   json.health_check_failed resource.channel.phone_number_health_error.present?
   message_templates = resource.channel.try(:message_templates)
   json.message_templates message_templates.is_a?(Array) ? message_templates : []
