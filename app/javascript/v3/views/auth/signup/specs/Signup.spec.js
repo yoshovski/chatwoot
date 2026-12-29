@@ -48,6 +48,28 @@ describe('Signup trial', () => {
     expect(render({})).toContain('Prueba de Studio · 1 día · sin tarjeta');
   });
 
+  it('shows the configured trial length in Italian', () => {
+    i18n.global.locale.value = 'it';
+    expect(render({ plan: 'studio' })).toContain(
+      'Prova di Studio · 21 giorni · senza carta di credito'
+    );
+  });
+
+  it.each(
+    i18n.global.availableLocales.filter(locale =>
+      i18n.global.te('REGISTER.PLAN_TRIAL', locale)
+    )
+  )('interpolates the trial duration in %s', locale => {
+    [7, 21].forEach(count => {
+      const badge = i18n.global.t(
+        'REGISTER.PLAN_TRIAL',
+        { plan: 'Studio', count },
+        { locale }
+      );
+      expect(badge).toContain(String(count));
+    });
+  });
+
   it('does not promise a trial for another plan or an ambiguous query', () => {
     expect(render({ plan: 'other' })).toBe('Create account');
     expect(render({ plan: ['studio', 'other'] })).toBe('Create account');
