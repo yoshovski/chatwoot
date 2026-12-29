@@ -1222,7 +1222,7 @@
   },
   "SETTINGS_HOME": {
     "SUBTITLE": "Il vostro team, le risposte, l'automazione e il conto in un unico luogo.",
-    "SEARCH_PLACEHOLDER": "Impostazioni di ricerca, ad esempio \"aggiungere un compagno di squadra\" o \"password\"",
+    "SEARCH_PLACEHOLDER": "Cerca impostazioni per nome o attività",
     "NO_RESULTS": "Nessuna impostazione corrisponde a \" {query} \".",
     "SECTIONS": {
       "TEAM": {
@@ -1359,6 +1359,7 @@
       }
     },
     "TITLE": "Impostazioni",
-    "BACK": "Impostazioni"
+    "BACK": "Impostazioni",
+    "OVERVIEW": "Panoramica"
   }
 }

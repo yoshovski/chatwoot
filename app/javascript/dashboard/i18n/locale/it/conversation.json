@@ -72,7 +72,7 @@
     "UNSUPPORTED_MESSAGE_FACEBOOK": "Questo messaggio non è supportato. Puoi visualizzare questo messaggio sull'app Facebook Messenger.",
     "UNSUPPORTED_MESSAGE_INSTAGRAM": "Questo messaggio non è supportato. Puoi visualizzare questo messaggio sull'app Instagram.",
     "UNSUPPORTED_MESSAGE_TIKTOK": "Questo messaggio non è supportato. Puoi visualizzare questo messaggio sull'app TikTok.",
-    "UNSUPPORTED_MESSAGE_WHATSAPP": "Questo messaggio non è supportato. Puoi visualizzare questo messaggio sull'app WhatsApp.",
+    "UNSUPPORTED_MESSAGE_WHATSAPP": "Messaggio WhatsApp non disponibile",
     "WHATSAPP_FLOW_RESPONSE": "Inviata una risposta di flusso",
     "WHATSAPP_REFERRAL": {
       "AD": "Ad"
@@ -465,7 +465,17 @@
       },
       "LEAD_SAVED": "Prospettive di vendita salvate: {type}"
     },
-    "AI_BADGE": "IA"
+    "AI_BADGE": "IA",
+    "WHATSAPP_UNAVAILABLE": {
+      "HELP": "WhatsApp non ha condiviso il contenuto. Chiedi al mittente di inviare di nuovo il messaggio come testo.",
+      "CODE": "Errore Meta {code}",
+      "ACCOUNT": "Questo link usa l’account WhatsApp del dispositivo. Prima di aprirlo, verifica di aver effettuato l’accesso con il numero aziendale.",
+      "COPY": "Copia richiesta di reinvio",
+      "REQUEST": "Non siamo riusciti a leggere il tuo ultimo messaggio WhatsApp. Potresti inviarlo di nuovo come testo semplice?",
+      "COPIED": "Richiesta copiata. Incollala in una risposta e controllala prima di inviarla.",
+      "COPY_FAILED": "Impossibile copiare la richiesta. Chiedi al mittente di inviare di nuovo il messaggio come testo.",
+      "OPEN": "Apri chat in WhatsApp"
+    }
   },
   "EMAIL_TRANSCRIPT": {
     "TITLE": "Invia trascrizione conversazione",

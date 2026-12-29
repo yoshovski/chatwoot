@@ -1540,17 +1540,26 @@
         }
       },
       "RULES": {
-        "ALWAYS_TITLE": "Toujours",
-        "ALWAYS_DESC": "Les habitudes commerciales {name} suivent dans chaque réponse.",
-        "NEVER_TITLE": "Ne jamais discuter",
+        "ALWAYS_TITLE": "Consignes de réponse",
+        "ALWAYS_DESC": "Comment {name} doit répondre aux clients.",
+        "NEVER_TITLE": "Sujets exclus",
         "NEVER_DESC": "Sujets {name} décline poliment.",
-        "CANT_TITLE": "Je ne peux pas, offrir à la place",
+        "CANT_TITLE": "Limites et alternatives",
         "CANT_DESC": "Les demandes {name} ne peuvent pas gérer et ce qu'il faut offrir à la place.",
         "DECLINE_TITLE": "Comment {name} dit non",
-        "DECLINE_PANEL_DESC": "Utilisé quand un client demande quelque chose dans Ne jamais discuter.",
+        "DECLINE_PANEL_DESC": "Utilisé lorsqu’un client pose une question sur un sujet exclu.",
         "DEFAULT_DECLINE": "Texte par défaut",
         "LIMIT_COUNT": "Aucune limite | 1 limite | {count} limites",
-        "MANAGE_LIMITS": "Gérer"
+        "MANAGE_LIMITS": "Gérer",
+        "GUIDELINES": "Consignes",
+        "TOPICS": "Sujets exclus",
+        "LIMITS": "Limites",
+        "EDIT": "Modifier la règle",
+        "DELETE": "Supprimer la règle",
+        "SAVE": "Enregistrer la règle",
+        "CANCEL": "Annuler la modification",
+        "ADD_RULE": "Ajouter une règle",
+        "APPLIES_TO": "S’applique à"
       },
       "CUSTOMER_DATA": {
         "TITLE": "Ce que {name} peut utiliser au sujet d'un client",
