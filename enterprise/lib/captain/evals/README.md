@@ -57,6 +57,17 @@ first and each case's actual count. `reply_basics` with `REPEAT=3` is up to abou
 Most calls go to the router and direct-answer models (Gemini Flash-Lite class); only action-agent cases (lead capture,
 handoff, scenarios, unknown routes) use the larger action model. Check LiteLLM spend for the exact cost of a run.
 
+## Comparing prompt reuse
+
+Compare the same assistant, language, model and response schema across fresh and returning visitors. Vary the
+clock, memory and visitor data while keeping the business rules fixed. Check that the rendered prompts still
+include each applicable instruction once and that the newest facts, greeting and handoff state are correct.
+
+Run the same cases on both revisions. Separate classification, direct replies and agent calls in the usage
+ledger. Divide total cached input tokens by total input tokens for each group. Compare latency, total spend and
+cost per passing turn alongside the reply checks. Repeating an identical fixture can overstate cache reuse.
+A longer common prefix alone does not establish a saving.
+
 ## Adding a case
 
 Cases live in `suites/*.yml`. Use invented businesses only (no client names, URLs or transcripts).
