@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require 'rails_helper'
 require 'active_support/all'
 require 'webmock/rspec'
 
@@ -134,6 +134,37 @@ RSpec.describe Captain::Tools::CatalogProductSearchTool do
       allow(sat_client).to receive(:get_product).with(handle: 'agras-t40').and_return(product_hit)
     end
 
+    it 'uses fresh prices and exact decimal quantities for a bounded basket' do
+      extra = product_hit.deep_dup
+      extra['handle'] = 'battery'
+      extra['variants'].first['price'] = '0.19'
+      allow(sat_client).to receive(:get_product).with(handle: 'battery').and_return(extra)
+      result = tool.perform(tool_context, query: '2 x handle:agras-t40, 3 × handle:battery')
+      expect(result).to include('39998.57 EUR', 'before discounts, delivery and tax', 'Quantity on hand has not been verified')
+      expect(tool_context.state[:verified_catalog_handles]).to eq(%w[agras-t40 battery])
+    end
+
+    it 'does not add partial card evidence when a basket is unavailable or has mixed currencies' do
+      extra = product_hit.deep_dup
+      extra['handle'] = 'battery'
+      extra['variants'].first['currency'] = 'GBP'
+      allow(sat_client).to receive(:get_product).with(handle: 'battery').and_return(extra, nil)
+      2.times do
+        result = tool.perform(tool_context, query: '2 x handle:agras-t40, 3 x handle:battery')
+        expect(result).to include('Do not quote a total')
+        expect(tool_context.state[:verified_catalog_handles]).to be_empty
+      end
+    end
+
+    it 'rejects duplicate handles, malformed quantities and concealed pricing before any lookup' do
+      expect(sat_client).not_to receive(:get_product)
+      ['2 x handle:a, 3 x handle:A', '0 x handle:a, 3 x handle:b', '2 x handle:a, 3 x handle:b,'].each do |query|
+        expect(tool.perform(tool_context, query: query)).to start_with('Ask')
+      end
+      assistant_config['reply_policy'] = { 'hide_prices' => true }
+      expect(tool.perform(tool_context, query: '2 x handle:a, 3 x handle:b')).to include('unavailable')
+    end
+
     it 'finds products through semantic knowledge search and fetches live product data' do
       allow(knowledge_search).to receive(:search).with('spraying drone', kinds: %w[catalog product]).and_return([passage])
       expect(sat_client).not_to receive(:search_products)
@@ -192,7 +223,7 @@ RSpec.describe Captain::Tools::CatalogProductSearchTool do
     end
 
     context 'when product is not found or fails to fetch' do
-      it 'keeps product marked unavailable on error' do
+      it 'treats a failed lookup as unknown and withholds the card' do
         broken_passage = Captain::Knowledge::Search::Passage.new(
           kind: 'catalog',
           title: 'Broken Item',
@@ -205,8 +236,8 @@ RSpec.describe Captain::Tools::CatalogProductSearchTool do
         allow(sat_client).to receive(:get_product).with(handle: 'broken-item').and_raise(StandardError, 'Network timeout')
 
         result = tool.perform(tool_context, query: 'broken-item')
-        expect(result).to include('Broken Item')
-        expect(tool_context.state[:product_handles]).to include('broken-item')
+        expect(result).to include('unknown')
+        expect(tool_context.state[:product_handles]).to be_blank
       end
     end
 

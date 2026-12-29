@@ -4,8 +4,9 @@ class Captain::Tools::EmailVisitorTool < Captain::Tools::BuiltInActionTool
   fixed_param :template
 
   RESULTS = {
-    sent: 'Email sent to the visitor.',
-    already_sent: 'This email was already sent in this conversation. Do not send it again.',
+    queued: 'Email queued for delivery. Do not claim it was sent or received.',
+    already_sent: 'This email was already queued. Do not send it again.',
+    no_permission: 'No email queued. Continue in chat and respect the visitor’s choice.',
     no_email: "No email address for the visitor yet. Ask for it, save it, then try again. Don't say it was sent.",
     rate_limited: "The email couldn't be sent today. Don't say it was sent; offer to help here instead."
   }.freeze
@@ -32,6 +33,6 @@ class Captain::Tools::EmailVisitorTool < Captain::Tools::BuiltInActionTool
 
     result = Captain::ActionEmails.send_to_visitor(conversation, @assistant, fixed(:template))
     log_tool_usage('email_visitor', conversation_id: conversation.id, template: fixed(:template), result: result)
-    result == :sent ? RESULTS[:sent] : failure_result(RESULTS.fetch(result), state)
+    result == :queued ? RESULTS[:queued] : failure_result(RESULTS.fetch(result), state)
   end
 end

@@ -14,8 +14,13 @@ class Captain::Tools::FaqLookupTool < Captain::Tools::BasePublicTool # rubocop:d
                                       'For a new topic, leave out earlier products and requests. Leave out the store name and filler words.'
 
   def perform(tool_context, query:)
+    result = lookup(tool_context, query)
+    Captain::ReplyPolicy.new(@assistant).redact(result)
+  end
+
+  def lookup(tool_context, query)
     query = without_business_name(query)
-    log_tool_usage('searching', { query: query })
+    log_tool_usage('searching')
     return search_knowledge(tool_context, query) if @assistant.account.dify_knowledge_enabled?
 
     # Use existing vector search on approved responses
@@ -23,17 +28,20 @@ class Captain::Tools::FaqLookupTool < Captain::Tools::BasePublicTool # rubocop:d
     record_retrieved_sources(tool_context, responses)
 
     if responses.empty?
-      log_tool_usage('no_results', { query: query })
+      log_tool_usage('no_results')
       "No relevant FAQs found for: #{query}"
     else
-      log_tool_usage('found_results', { query: query, count: responses.size })
+      log_tool_usage('found_results', { count: responses.size })
       format_responses(tool_context, responses)
     end
   end
 
   # Direct RAG retrieves all queries before touching shared citation state.
   def perform_queries(tool_context, queries:)
-    normalized_queries = queries.map { |query| without_business_name(query) }
+    normalized_queries = queries.map { |query| without_business_name(query) }.uniq
+    normalized_queries = normalized_queries.reject(&:blank?).take(Captain::Assistant::IntentRouter::MAX_QUERIES)
+    return NO_DIRECT_RESULTS if normalized_queries.empty?
+
     results = retrieve_queries(normalized_queries)
     return NO_DIRECT_RESULTS if results.empty?
 
@@ -49,21 +57,38 @@ class Captain::Tools::FaqLookupTool < Captain::Tools::BasePublicTool # rubocop:d
 
   private
 
-  def retrieve_queries(queries)
-    # Provision once before parallel retrieval; provisioning can update assistant configuration.
-    @assistant.ensure_dify_datasets! if @assistant.account.dify_knowledge_enabled?
+  def parallel_queries(queries)
     trace_context = OpenTelemetry::Context.current
-    futures = queries.map do |query|
+    queries.map do |query|
       Concurrent::Promises.future do
         OpenTelemetry::Context.with_current(trace_context) do
           ActiveRecord::Base.connection_pool.with_connection { retrieve_query(query) }
         end
       end
     end
-    Concurrent::Promises.zip(*futures).wait!
-    groups = futures.map(&:value!)
+  end
+
+  def retrieve_queries(queries)
+    # Provision once before parallel retrieval; provisioning can update assistant configuration.
+    @assistant.ensure_dify_datasets! if @assistant.account.dify_knowledge_enabled?
+    return retrieve_query(queries.first) if queries.one?
+
+    groups = completed_groups(parallel_queries(queries))
     # Give each query its best passage before filling the remaining context slots.
     groups.filter_map(&:first) + groups.flat_map { |group| group.drop(1) }
+  end
+
+  def completed_groups(futures)
+    # Wait once for the whole batch. A late read cannot add citations to an already composed answer.
+    Concurrent::Promises.zip(*futures).wait(3)
+    groups = futures.select(&:fulfilled?).map(&:value!)
+    # Treat a failed read like a missing topic. The existing action path can
+    # search again or ask for clarification before any citation is committed.
+    if groups.size != futures.size || groups.any?(&:empty?)
+      Rails.logger.warn '[Captain][Knowledge] incomplete multi-query evidence'
+      return []
+    end
+    groups
   end
 
   def retrieve_query(query)
@@ -165,11 +190,10 @@ class Captain::Tools::FaqLookupTool < Captain::Tools::BasePublicTool # rubocop:d
   end
 
   def extract_passage_handle(passage)
-    explicit = passage.content.to_s[/^\s*(?:-\s*)?Product handle:\s*([a-z0-9][a-z0-9_-]*)\s*$/i, 1]
-    return explicit if explicit.present?
     return unless %w[catalog product].include?(passage.kind)
 
-    passage.handle.to_s[/\A[a-z0-9][a-z0-9_-]*\z/i]
+    passage.handle.to_s[/\A[a-z0-9][a-z0-9_-]*\z/i] ||
+      passage.content.to_s[/^\s*(?:-\s*)?Product handle:\s*([a-z0-9][a-z0-9_-]*)\s*$/i, 1]
   end
 
   def format_passage(tool_context, passage)

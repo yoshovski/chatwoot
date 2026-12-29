@@ -5,13 +5,16 @@ class Captain::Llm::ConversationFaqContentService
   end
 
   def generate
+    history = conversation_messages
+    return unless history.any? { |turn| turn[:role] == 'support' }
+
     [
       'Business Context:',
       JSON.pretty_generate(business_context),
       "Conversation ID: ##{conversation.display_id}",
       "Channel: #{conversation.inbox.channel.name}",
       'Message History:',
-      conversation_messages
+      history.to_json
     ].join("\n")
   end
 
@@ -25,25 +28,22 @@ class Captain::Llm::ConversationFaqContentService
                .where(message_type: %i[incoming outgoing], private: false)
                .order(created_at: :asc)
 
-    return "No messages in this conversation\n" if messages.empty?
+    messages.filter_map do |message|
+      role = evidence_role(message)
+      next unless role
 
-    messages.filter_map { |message| format_message(message) }.join
+      text = message.content_for_llm
+      next if text.to_s.match?(/^(?:[- ]*forwarded message|begin forwarded message:|on .+ wrote:)/i)
+
+      { role: role, text: text } if text.present?
+    end
   end
 
-  def format_message(message)
-    return unless source_message?(message)
+  def evidence_role(message)
+    return if message.deleted || message.content_attributes['forwarded'] == true
+    return 'support' if human_support_reply?(message)
 
-    message_content = message.content_for_llm
-    return if message_content.blank?
-
-    sender = human_support_reply?(message) ? 'Support Agent' : 'User'
-    "#{sender}: #{message_content}\n"
-  end
-
-  def source_message?(message)
-    return true if message.incoming? && message.sender_type == 'Contact'
-
-    human_support_reply?(message)
+    'customer' if message.incoming? && message.sender_type == 'Contact'
   end
 
   def human_support_reply?(message)

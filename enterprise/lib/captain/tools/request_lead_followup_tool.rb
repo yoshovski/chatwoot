@@ -26,6 +26,16 @@ class Captain::Tools::RequestLeadFollowupTool < Captain::Tools::BasePublicTool
 
   private
 
+  def permission_rejection(conversation)
+    permission = Captain::Leads::ContactPermission.new(conversation)
+    decision = permission.decision
+    return not_ready_instruction if decision == :declined
+
+    return unless Captain::Leads::CaptureState.new(@assistant, conversation).identity_available? && decision != :email
+
+    'No follow-up was saved. Continue helping here. A known address or a demo request alone does not permit email.'
+  end
+
   def prepare_followup(tool_context, conversation, lead_type, summary, fields)
     return failure_result('Conversation not found', tool_context.state) unless conversation || preview?(tool_context)
     if Captain::Leads::CaptureState.new(@assistant, conversation).captured?
@@ -35,15 +45,18 @@ class Captain::Tools::RequestLeadFollowupTool < Captain::Tools::BasePublicTool
       return 'The follow-up form is already waiting for submission. Do not show another form, save a lead or repeat the invitation. Continue helping.'
     end
 
-    rejection = qualification_rejection(tool_context, lead_type, fields)
+    rejection = qualification_rejection(tool_context, conversation, lead_type, fields)
     return rejection if rejection
     return if preview?(tool_context)
 
     start_followup(tool_context, conversation, lead_type, summary, fields)
   end
 
-  def qualification_rejection(tool_context, lead_type, fields)
-    missing = @assistant.required_lead_fields.reject { |field| fields[field['key']].is_a?(String) && fields[field['key']].present? }
+  def qualification_rejection(tool_context, conversation, lead_type, fields)
+    rejection = permission_rejection(conversation)
+    return rejection if rejection
+
+    missing = missing_lead_fields(fields)
     if missing.any?
       return "No form was shown or lead saved. Ask for the next missing required detail: #{missing.pluck('label').join(', ')}. Do not hand off."
     end
@@ -52,6 +65,10 @@ class Captain::Tools::RequestLeadFollowupTool < Captain::Tools::BasePublicTool
     raise ArgumentError, 'Use a configured lead type' unless configured_type
 
     not_ready_instruction unless Captain::Leads::FollowupReadiness.new(@assistant, tool_context).ready?(lead_type: configured_type)
+  end
+
+  def missing_lead_fields(fields)
+    @assistant.required_lead_fields.reject { |field| fields[field['key']].is_a?(String) && fields[field['key']].present? }
   end
 
   def captured_instruction(tool_context)
@@ -87,7 +104,7 @@ class Captain::Tools::RequestLeadFollowupTool < Captain::Tools::BasePublicTool
     Captain::Leads::FollowupCaptureService.new(conversation, @assistant).stage!(
       lead_type: lead_type, summary: summary, fields: fields
     )
-    captured_instruction(tool_context) if conversation.reload.additional_attributes['business_lead_captured']
+    captured_instruction(tool_context) if Captain::Leads::CaptureState.new(@assistant, conversation.reload).captured?
   end
 
   def typed_identity_instruction

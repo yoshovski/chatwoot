@@ -173,6 +173,7 @@ class Captain::Conversation::ProductCardsBuilder
 
   def extract_valid_handles
     return [] unless @assistant.product_cards?
+    return [] if Captain::ReplyPolicy.new(@assistant).hide_links?
 
     raw_handles = raw_response_handles
     allowed_handles = allowed_run_handles
@@ -198,7 +199,10 @@ class Captain::Conversation::ProductCardsBuilder
   end
 
   def allowed_run_handles
-    Array(@assistant.run_result_product_handles(@run_result)).map(&:to_s).map(&:strip).reject(&:blank?)
+    state = @run_result&.context&.dig(:state)
+    return Array(state[:verified_catalog_handles]) if state&.key?(:verified_catalog_handles)
+
+    Array(@assistant.run_result_product_handles(@run_result)).filter_map { |handle| handle.to_s.strip.presence }
   end
 
   def filter_matching_handles(raw_handles, allowed_handles)
@@ -219,6 +223,8 @@ class Captain::Conversation::ProductCardsBuilder
   def process_single_handle(handle, client, cached_products)
     product = cached_products[handle.downcase] || fetch_live_product(client, handle)
     return unless product.is_a?(Hash)
+
+    return if product['handle'].present? && !product['handle'].casecmp?(handle)
 
     product = product.deep_dup
     sanitize_product_stock!(product)
@@ -269,12 +275,12 @@ class Captain::Conversation::ProductCardsBuilder
   end
 
   def fetch_live_product(client, handle)
-    product = client&.get_product(handle: handle) || fallback_product(handle)
+    product = client&.get_product(handle: handle)
     cache_fetched_product(handle, product)
     product
   rescue StandardError => e
     Rails.logger.warn("[Captain] Failed to fetch product #{handle}: #{e.message}") if defined?(Rails) && Rails.respond_to?(:logger)
-    fallback_product(handle)
+    nil
   end
 
   def cache_fetched_product(handle, product)
@@ -283,14 +289,6 @@ class Captain::Conversation::ProductCardsBuilder
 
     cache = state[Captain::Assistant::PRODUCT_CACHE_STATE_KEY] ||= {}
     cache[handle.to_s.downcase] ||= product
-  end
-
-  def fallback_product(handle)
-    {
-      'handle' => handle,
-      'title' => handle.tr('-_', ' ').titleize,
-      'product_url' => product_url_for_handle(handle)
-    }
   end
 
   def build_card_title(product)
@@ -317,18 +315,20 @@ class Captain::Conversation::ProductCardsBuilder
   end
 
   def extract_price(product)
-    variants = Array(product['variants']).select { |v| v.is_a?(Hash) }
-    if variants.present?
-      first = variants.first
-      price_val = first['price'].to_s.strip
-      currency = first['currency'].to_s.strip
-      return price_val if price_val.blank?
-      return "#{price_val} #{currency}".strip if currency.present? && price_val.exclude?(currency)
+    return if Captain::ReplyPolicy.new(@assistant).hide_prices?
 
-      price_val
-    elsif product['price'].present?
-      product['price'].to_s.strip
-    end
+    variants = Array(product['variants']).grep(Hash)
+    return if variants.map { |variant| variant.values_at('price', 'currency') }.uniq.many?
+
+    format_price(variants.first || product)
+  end
+
+  def format_price(item)
+    value = item['price'].to_s.strip
+    currency = item['currency'].to_s.strip
+    return if value.blank? || currency.blank?
+
+    value.include?(currency) ? value : "#{value} #{currency}"
   end
 
   def extract_differentiator(product)

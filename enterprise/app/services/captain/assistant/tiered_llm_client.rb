@@ -55,8 +55,10 @@ class Captain::Assistant::TieredLlmClient
       config.request_timeout = timeout
       config.max_retries = 0
     end
-    context.chat(model: model, provider: :openai, assume_model_exists: true).with_temperature(0)
-           .with_headers(**Llm::TenantTracking.headers(account_id: account_id, feature: model))
+    chat = context.chat(model: model, provider: :openai, assume_model_exists: true)
+    # The Gemini Flash deployments reject an explicit temperature, including zero, before generation.
+    chat.with_temperature(0) unless %w[gemini/gemini-3.5-flash-lite gemini/gemini-3.8-flash].include?(model)
+    chat.with_headers(**Llm::TenantTracking.headers(account_id: account_id, feature: model))
   end
 
   def self.record_stage_elapsed(stage, elapsed)

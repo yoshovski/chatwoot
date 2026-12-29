@@ -185,6 +185,7 @@ class Captain::Assistant < ApplicationRecord
   after_save_commit :schedule_message_translations, if: :saved_change_to_config?
   validate :validate_handoff_rules
   validate :validate_limits
+  validate :validate_reply_policy
   validate :validate_email_templates
   validates :max_suggested_replies,
             numericality: {
@@ -561,6 +562,10 @@ class Captain::Assistant < ApplicationRecord
 
   def validate_email_templates
     Captain::EmailTemplates.errors(config['email_templates']).each { |message| errors.add(:email_templates, message) }
+  end
+
+  def validate_reply_policy
+    errors.add(:config, :invalid) if config.key?('reply_policy') && !Captain::ReplyPolicy.valid?(config['reply_policy'])
   end
 
   def validate_limits

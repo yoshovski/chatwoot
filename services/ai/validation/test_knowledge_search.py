@@ -122,6 +122,17 @@ class KnowledgeSearchTest(unittest.TestCase):
             ],
         )
 
+    def test_disabled_archived_and_mismatched_parent_documents_are_excluded(self):
+        for dataset, flags in zip(
+            self.datasets,
+            ({"enabled": False}, {"archived": True}, {"id": str(uuid4())}),
+            strict=True,
+        ):
+            self.records[dataset.dataset_id][0]["segment"]["document"].update(flags)
+        with patch.object(Dify, "search", side_effect=lambda dataset, *_: self.records[dataset]):
+            result = search(self.config, self.payload, 0.3)
+        self.assertEqual(result.status, "no_match")
+
     def test_below_threshold_and_disabled_results_are_no_match(self):
         for records in self.records.values():
             records[0]["score"] = 0.299
@@ -239,6 +250,12 @@ class KnowledgeSearchTest(unittest.TestCase):
             KnowledgeSearch(
                 account_id=1, query="Question?", datasets=[self.datasets[0], self.datasets[0]]
             )
+
+    def test_multiline_greeting_does_not_remove_the_question_or_its_constraints(self):
+        query = normalize_query("Hello, can I return a lamp?\nI am in Spain.\nKind regards,")
+        self.assertIn("can I return a lamp?", query)
+        self.assertIn("Spain", query)
+        self.assertNotIn("Kind regards", query)
 
     def test_hybrid_search_uses_the_server_reranker_and_only_the_retrieve_endpoint(self):
         requests = []

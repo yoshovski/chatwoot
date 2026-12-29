@@ -99,6 +99,22 @@ uv run --frozen uvicorn cwai.api:app --port 8010 --no-access-log
 uv run --frozen cwai-worker
 ```
 
+## Check Captain and Dify availability
+
+From an authorized Rails environment, set `ASSISTANT_ID` for one assistant and run
+`bundle exec rails captain:dify:availability`. The task lists the two configured
+datasets and prints counts only. It never provisions datasets, modifies bindings
+or schedules sync jobs. It stops on incomplete listings or duplicate bindings.
+
+Review `disabled_remote` separately from missing bindings, absent remote IDs and
+indexing failures. Check intended visibility, including FAQ parent restrictions,
+before considering any change. An available match is marked `unverified_revision`
+because the listing cannot prove content parity. Inventory can change while the
+pages are read. Use matched snapshots for a point-in-time comparison.
+
+The existing `captain:dify:reconcile` task schedules repairs for missing IDs and
+can change data. Keep it separate from this check.
+
 ## Shared Captain knowledge search (CWAI-23)
 
 `POST /v1/knowledge/search` is a private Rails-to-service endpoint using the same

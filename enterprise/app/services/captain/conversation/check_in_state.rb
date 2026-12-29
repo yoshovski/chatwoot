@@ -53,7 +53,7 @@ class Captain::Conversation::CheckInState
   def lead_guard?
     return false unless @assistant.leads_enabled?
     return false unless qualification_question_asked?
-    return false if lead_offer_sent? || lead_offer_skipped?
+    return false if lead_offer_closed?
     return false if Captain::Leads::CaptureState.new(@assistant, @conversation).captured?
     return false if Captain::Leads::FollowupFormService.new(@assistant, @conversation).pending?
 
@@ -76,6 +76,10 @@ class Captain::Conversation::CheckInState
 
   def initiated_messages
     @conversation.messages.outgoing.where(sender: @assistant).where('messages.additional_attributes ? :key', key: ATTRIBUTE_KEY)
+  end
+
+  def lead_offer_closed?
+    lead_offer_sent? || lead_offer_skipped? || Captain::Leads::ContactPermission.new(@conversation).declined?
   end
 
   def lead_offer_skipped?

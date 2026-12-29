@@ -438,6 +438,7 @@ RSpec.describe Account do
       end
 
       it 'returns defaults from llm.yml' do
+        account.disable_features!('captain_integration_v2')
         prefs = account.captain_preferences
 
         expect(prefs[:features].values).to all(be false)

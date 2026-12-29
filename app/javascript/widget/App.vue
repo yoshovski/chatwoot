@@ -336,6 +336,13 @@ export default {
           this.scrollConversationToBottom();
         } else if (message.event === 'change-url') {
           const { referrerURL, referrerHost, pageTitle } = message;
+          if (
+            this.activeCampaign.trigger_rules?.product_prompt &&
+            window.referrerURL !== referrerURL
+          ) {
+            this.$store.dispatch('campaign/resetCampaign');
+            emitter.emit('hide-preview-card');
+          }
           this.initCampaigns({
             currentURL: referrerURL,
             websiteToken,

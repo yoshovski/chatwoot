@@ -4,6 +4,10 @@
 composer) with the real models through LiteLLM and checks every reply with deterministic rules. Specs stub the LLM,
 so they can't see what the model writes; this is the check that does.
 
+The JSON record distinguishes the classifier's route from the final handler and agent for each successful repeat.
+Use a check such as `{ handler: faq_kb }` to catch a fallback even when the classifier chose knowledge.
+Only public greeting bubbles count as early welcomes. Review quantities, conditions and sources alongside automated checks.
+
 The report header names the action model resolved for the eval account (`CAPTAIN_ACTION_MODEL` while routing is
 on, else `Llm::FeatureRouter`, so `CAPTAIN_DEFAULT_ASSISTANT_MODEL` and account settings apply) and whether reply
 schema v2 was on. On the widget the router's early welcome is part of the observed reply, as its first message.
@@ -11,6 +15,31 @@ schema v2 was on. On the widget the router's early welcome is part of the observ
 A run writes nothing: each case builds its account, inbox, agent, contact and conversation inside one transaction that
 is rolled back, jobs go to the ActiveJob test adapter, and knowledge searches are answered from the suite's fixture
 documents instead of Dify. Only the LLM calls leave the process.
+
+## Check a sandbox route without inference
+
+In an isolated test process, source the reviewed alias settings and run
+`bundle exec rails captain:eval_preflight`. This builds the selected synthetic case in a rollback transaction.
+The test-only task prints requested model names and makes no inference requests. Copilot bypasses tiered routing,
+so setting only the action model leaves it on the assistant default. The optional comma-separated
+`CAPTAIN_EVAL_ALLOWED_MODELS` checks the effective aliases before a case runs, including account overrides.
+When present, an empty list blocks every route. The normal evaluation also checks an enabled judge.
+
+The example below is scoped to the subshell. It leaves service defaults untouched.
+
+```bash
+(
+  export RAILS_ENV=test
+  export CAPTAIN_INTENT_ROUTER_MODEL=gemini/gemini-3.5-flash-lite
+  export CAPTAIN_KNOWLEDGE_ANSWER_MODEL=gemini/gemini-3.5-flash-lite
+  export CAPTAIN_ACTION_MODEL=gpt-6-luna CAPTAIN_DEFAULT_ASSISTANT_MODEL=gpt-6-luna
+  export CAPTAIN_EVAL_ALLOWED_MODELS=gemini/gemini-3.5-flash-lite,gpt-6-luna
+  bundle exec rails captain:eval_preflight
+)
+```
+
+A matching alias cannot establish provider identity, permitted fallbacks or a hard spending limit.
+Verify those in the relay and obtain an approved budget before running metered cases.
 
 ## When to run it
 

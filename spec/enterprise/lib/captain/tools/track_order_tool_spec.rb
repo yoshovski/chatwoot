@@ -44,6 +44,7 @@ RSpec.describe Captain::Tools::TrackOrderTool do
     allow(Shopify::FeatureGate).to receive(:workspace_enabled?).and_return(true)
     allow(hooks_relation).to receive(:find_by).with(app_id: 'shopify').and_return(hook)
     allow(tool).to receive(:log_tool_usage)
+    allow(tool).to receive(:identity).and_return(instance_double(Captain::Conversation::OrderIdentity, matches?: true))
   end
 
   describe '#description and #parameters' do
@@ -89,12 +90,42 @@ RSpec.describe Captain::Tools::TrackOrderTool do
       ).and_return({ 'found' => false })
 
       result = tool.perform(tool_context, order_number: '#1001', customer_email: 'customer@example.com')
-      expect(result).to include('No order was found matching order number \'#1001\' and email \'customer@example.com\'')
+      expect(result).to eq(described_class::UNVERIFIED)
+      expect(result).not_to include('#1001', 'customer@example.com')
+    end
+
+    it 'rejects invented or malformed credentials before querying the store' do
+      allow(tool).to receive(:identity).and_return(instance_double(Captain::Conversation::OrderIdentity, matches?: false))
+      expect(sat_client).not_to receive(:track_order)
+      %w[#1001 fake].each do |number|
+        expect(tool.perform(tool_context, order_number: number, customer_email: 'other@example.org')).to eq(described_class::UNVERIFIED)
+      end
+    end
+
+    it 'accepts a verified store prefix but suppresses status if the visitor changes during the lookup' do
+      allow(sat_client).to receive(:track_order).and_return({ 'found' => true, 'verification' => 'unique_order_v1', 'order_number' => '#SHOP1001' })
+      expect(tool.perform(tool_context, order_number: '1001', customer_email: 'guest@example.test')).to include('Order: #SHOP1001')
+      before_lookup = instance_double(Captain::Conversation::OrderIdentity, matches?: true)
+      after_lookup = instance_double(Captain::Conversation::OrderIdentity, matches?: false)
+      allow(tool).to receive(:identity).and_return(before_lookup, after_lookup)
+      expect(tool.perform(tool_context, order_number: '1001', customer_email: 'guest@example.test')).to eq(described_class::UNVERIFIED)
+      expect(tool_context.state).not_to have_key(Captain::Assistant::ORDER_STATE_KEY)
+    end
+
+    it 'discards old and unknown verification receipts before formatting any detail' do
+      [nil, false, 'unknown'].each do |receipt|
+        tool_context.state[Captain::Assistant::ORDER_STATE_KEY] = { 'order_number' => 'prior' }
+        allow(sat_client).to receive(:track_order).and_return(
+          { 'found' => true, 'order_number' => '#1001', 'verification' => receipt, 'financial_status' => 'PAID' }.compact
+        )
+        expect(tool.perform(tool_context, order_number: '#1001', customer_email: 'customer@example.com')).to eq(described_class::UNVERIFIED)
+        expect(tool_context.state).not_to have_key(Captain::Assistant::ORDER_STATE_KEY)
+      end
     end
 
     it 'formats order details and tracking when order is found' do
       order_data = {
-        'found' => true,
+        'found' => true, 'verification' => 'unique_order_v1',
         'order_number' => '#1001',
         'fulfillment_status' => 'FULFILLED',
         'financial_status' => 'PAID',
@@ -144,7 +175,8 @@ RSpec.describe Captain::Tools::TrackOrderTool do
 
     it 'reports a cancelled order as cancelled' do
       allow(sat_client).to receive(:track_order).and_return(
-        'found' => true, 'order_number' => '#1002', 'cancelled_at' => '2026-10-02T09:00:00Z', 'financial_status' => 'REFUNDED'
+        'found' => true, 'verification' => 'unique_order_v1', 'order_number' => '#1002',
+        'cancelled_at' => '2026-10-02T09:00:00Z', 'financial_status' => 'REFUNDED'
       )
 
       result = tool.perform(tool_context, order_number: '#1002', customer_email: 'customer@example.com')

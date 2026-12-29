@@ -38,6 +38,30 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
                    body: { choices: [{ message: { role: 'assistant', content: 'Summary' } }] }.to_json)
     end
 
+    context 'with an explicit customer request during a paid pause' do
+      before do
+        account.enable_features!('captain_integration_v2')
+        Captain::Conversation::AutomationGuard.new(conversation).pause!
+        responding_to_message.update!(sender: conversation.contact, content: 'Quiero hablar con un agente.')
+      end
+
+      it 'hands off once without paid work or an intake form' do
+        expect(Captain::Assistant::AgentRunnerService).not_to receive(:new)
+        expect(Captain::Assistant::TieredLlmClient).not_to receive(:generate)
+        2.times { described_class.perform_now(conversation, assistant, responding_to_message.id) }
+        expect(conversation.reload).to be_open
+        expect(conversation.messages.outgoing.where(private: false).pluck(:content_type)).to eq(['text'])
+      end
+
+      it 'respects disabled transfer even during a pause' do
+        assistant.update!(config: { 'handoff_when_offline' => 'keep', 'handoff_when_online' => 'keep' })
+        expect(Captain::Assistant::AgentRunnerService).not_to receive(:new)
+        described_class.perform_now(conversation, assistant, responding_to_message.id)
+        expect(conversation.reload).to be_pending
+        expect(conversation.messages.outgoing.where(private: false).count).to eq(1)
+      end
+    end
+
     context 'when captain_v2 is disabled' do
       before do
         allow(account).to receive(:feature_enabled?).and_return(false)
@@ -711,8 +735,8 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
         before do
           allow(Resolv).to receive(:getaddresses).and_return(['93.184.216.34'])
 
-          first_document = create(:captain_document, assistant: assistant, external_link: 'https://help.example.com/password')
-          second_document = create(:captain_document, assistant: assistant, external_link: 'https://help.example.com/email')
+          first_document = create(:captain_document, account: account, assistant: assistant, status: :available, external_link: 'https://help.example.com/password')
+          second_document = create(:captain_document, account: account, assistant: assistant, status: :available, external_link: 'https://help.example.com/email')
           run_result = Agents::RunResult.new(
             output: { 'response_parts' => v2_response_parts, 'reasoning' => 'Used the FAQ results' },
             context: {
@@ -757,6 +781,7 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
           document = create(
             :captain_document,
             assistant: assistant,
+            account: account, status: :available,
             external_link: 'https://help.example.com/guides/reset_(new)'
           )
           citation_sources = mock_agent_runner_service.last_run_result.context[:state][Captain::Assistant::CITATION_SOURCES_STATE_KEY]
@@ -1140,7 +1165,6 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
                                                                                      'handoff_requested' => true,
                                                                                      'handoff_tool_called' => false
                                                                                    })
-        allow(Redis::Alfred).to receive(:set).and_return(true)
         allow(Captain::Conversation::HandoffNoteService).to receive(:new)
           .and_return(instance_double(Captain::Conversation::HandoffNoteService, generate_note_content: 'Note', post_note!: nil))
       end
@@ -1167,7 +1191,7 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
         conversation.reload
         expect(conversation.status).to eq('pending')
         expect(conversation.label_list).not_to include('needs-human')
-        expect(conversation.messages.outgoing.where(private: false).pluck(:content)).to eq([handoff_answer])
+        expect(conversation.messages.outgoing.where(private: false).pluck(:content)).to eq([I18n.t('conversations.captain.no_handoff')])
       end
 
       it 'sends the no-handoff message when the kept answer is empty' do
@@ -1200,7 +1224,6 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
         allow(account).to receive(:feature_enabled?).with('captain_integration_v2').and_return(true)
         allow(mock_agent_runner_service).to receive(:generate_response)
           .and_return({ 'response_parts' => [{ 'text' => promise, 'citation_indexes' => [] }], 'response' => promise, 'handoff_requested' => false })
-        allow(Redis::Alfred).to receive(:set).and_return(true)
         allow(Captain::Conversation::HandoffNoteService).to receive(:new)
           .and_return(instance_double(Captain::Conversation::HandoffNoteService, generate_note_content: 'Note', post_note!: nil))
       end
@@ -1230,7 +1253,6 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
                                                                                      'handoff_requested' => false,
                                                                                      'handoff_tool_called' => false
                                                                                    })
-        allow(Redis::Alfred).to receive(:set).and_return(true)
         allow(Captain::Conversation::HandoffNoteService).to receive(:new)
           .and_return(instance_double(Captain::Conversation::HandoffNoteService, generate_note_content: 'Note', post_note!: nil))
       end
@@ -1324,7 +1346,6 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
             'response_parts' => []
           }
         )
-        allow(Redis::Alfred).to receive(:set).and_return(true)
         allow(Captain::Conversation::HandoffNoteService).to receive(:new)
           .and_return(instance_double(Captain::Conversation::HandoffNoteService, generate_note_content: 'Note', post_note!: nil))
 
@@ -1641,6 +1662,9 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
 
     before do
       create(:message, conversation: conversation, content: 'Hello', message_type: :incoming)
+      allow(Captain::Conversation::HandoffNoteService).to receive(:new).and_wrap_original do |original, **params|
+        original.call(**params).tap { |service| allow(service).to receive(:generate_summary).and_return('Test summary') }
+      end
       allow(Captain::Llm::AssistantChatService).to receive(:new).and_return(mock_llm_chat_service)
       allow(account).to receive(:feature_enabled?).and_return(false)
       allow(account).to receive(:feature_enabled?).with('captain_integration_v2').and_return(false)

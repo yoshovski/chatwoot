@@ -74,7 +74,8 @@ module Captain::Behaviour
     def prompt_context
       identity = { name: assistant.name, product_name: assistant.product_name || 'this product', limits: limits }
       schema_v2 = Captain::ResponseSchema.v2?(assistant.account_id)
-      { **assistant.business_prompt_context, limits: limits, **assistant.lead_prompt_context, behaviour: identity, reply_schema_v2: schema_v2 }
+      { **assistant.business_prompt_context, limits: limits, hard_policy: Captain::ReplyPolicy.new(assistant).instruction,
+                                             **assistant.lead_prompt_context, behaviour: identity, reply_schema_v2: schema_v2 }
     end
   end
 

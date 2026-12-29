@@ -23,19 +23,19 @@ class Captain::Leads::FollowupFormService
     return false unless @conversation
 
     capture = Captain::Conversation::ContactCaptureService.new(conversation: @conversation, assistant: @assistant)
-    return false if capture.unsubmitted_turns_count >= 4
+    forms = @conversation.messages.where(content_type: :form, created_at: Captain::Conversation::ContactCaptureService::GUARD_TTL.seconds.ago..)
+    return false unless forms.any? { |message| message.content_attributes['purpose'] == 'business_followup' && capture.form_active?(message) }
 
-    @conversation.messages.where(content_type: :form, created_at: Captain::Conversation::ContactCaptureService::GUARD_TTL.seconds.ago..)
-                 .any? { |message| message.content_attributes['purpose'] == 'business_followup' && capture.form_active?(message) }
+    capture.unsubmitted_turns_count < 4
   end
 
   def perform(message, submitted)
     message.with_lock do
-      return false if message.content_attributes.to_h.values_at('contact_details_saved', 'followup_needs_review').include?(true)
+      return false unless eligible_submission?(message)
 
       values = submitted.to_h { |item| [item['name'], item['value']] }
       Captain::Leads::FollowupCaptureService.new(@conversation, @assistant).complete!(**values.slice('name', 'email').symbolize_keys)
-      return false unless @conversation.reload.additional_attributes['business_lead_captured']
+      return false unless Captain::Leads::CaptureState.new(@assistant, @conversation.reload).captured?
 
       message.update!(content_attributes: message.content_attributes.merge('contact_details_saved' => true))
     end
@@ -46,6 +46,20 @@ class Captain::Leads::FollowupFormService
   end
 
   private
+
+  def assistant_form?(message)
+    message.conversation_id == @conversation.id && message.sender == @assistant && message.outgoing? && !message.private? &&
+      message.content_attributes['purpose'] == 'business_followup'
+  end
+
+  def eligible_submission?(message)
+    @conversation.reload
+    return false unless assistant_form?(message)
+    return false unless Captain::Conversation::ContactCaptureService.new(conversation: @conversation, assistant: @assistant).form_active?(message)
+    return false if Captain::Leads::ContactPermission.new(@conversation).declined?
+
+    Captain::Leads::FollowupCaptureService.new(@conversation, @assistant).pending_details.present?
+  end
 
   def followup_copy(key, locale, **)
     field = CUSTOM_COPY_FIELDS[key]

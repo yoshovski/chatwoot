@@ -22,6 +22,8 @@ class Captain::Knowledge::FaqMatches
 
   def published_matches(relation, query)
     passages = Captain::Knowledge::Search.new(@assistant, for_agents: true).search(query, kinds: ['faq'])
-    passages.select { |passage| passage.score >= MATCH_SCORE }.filter_map(&:record) & relation.to_a
+    records = passages.select { |passage| passage.score >= MATCH_SCORE }.filter_map(&:record).uniq
+    allowed_ids = relation.where(id: records.map(&:id)).pluck(:id)
+    records.select { |record| allowed_ids.include?(record.id) }
   end
 end

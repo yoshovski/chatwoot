@@ -3,13 +3,11 @@ module Captain::Assistant::RunnerCallbacksHelper
 
   def prevent_scenario_reentry(runner)
     runner.on_chat_created do |chat, agent_name, _model, run_context|
-      visited = run_context.context[:captain_visited_scenarios] ||= []
-      # RubyLLM rebuilds the tool list at each hop. Remove only scenario tools already used in this run.
-      visited.each { |tool_name| chat.tools.delete(tool_name) }
-      if agent_name.start_with?("#{Captain::Scenario::HANDOFF_KEY_PREFIX}_")
-        name = Agents::Helpers::NameNormalizer.to_tool_name(agent_name)
-        visited << "#{Captain::Scenario::HANDOFF_TOOL_PREFIX}#{name}".to_sym
-      end
+      # An agent may return to the assistant, but no second workflow starts in this turn.
+      run_context.context[:captain_scenario_started] = true if agent_name.start_with?("#{Captain::Scenario::HANDOFF_KEY_PREFIX}_")
+      next unless run_context.context[:captain_scenario_started] || run_context.context.dig(:state, :scenario_reset)
+
+      chat.tools.delete_if { |key, _| key.to_s.start_with?("#{Captain::Scenario::HANDOFF_TOOL_PREFIX}scenario_") }
     end
   end
 

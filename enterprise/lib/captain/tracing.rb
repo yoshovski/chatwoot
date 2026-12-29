@@ -1,6 +1,8 @@
 module Captain::Tracing
   def self.operation(name, assistant:, conversation: nil, type: 'chain', input: nil)
     return yield(nil) unless ChatwootApp.otel_enabled?
+    # The SDK captures full messages, tool arguments and results. Do not export order-capable conversations.
+    return yield(nil) if assistant.shopify_order_tracking_available?
 
     OpentelemetryConfig.tracer.in_span(name, attributes: attributes(assistant, conversation, type)) do |span|
       span.set_attribute('langfuse.observation.input', input.to_json) unless input.nil?

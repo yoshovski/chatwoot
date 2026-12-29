@@ -15,7 +15,7 @@ import ChatOption from 'shared/components/ChatOption.vue';
 
 // The "anything else?" check-in. It is shown, not posted, so it never emails the visitor,
 // restarts the conversation clock or counts as an AI reply. The assistant writes the line and the
-// next-step choices for this conversation; the fixed line and the reply's own buttons are the fallback.
+// next-step choices for this conversation; the fixed fallback line has no choices.
 defineProps({
   // card: inside the closed-chat card. chat: an agent bubble at the end of the open conversation.
   variant: { type: String, default: 'chat' },
@@ -31,7 +31,7 @@ const text = computed(
 const suggestions = computed(() => attentionState.offer?.suggestions || []);
 
 const choose = async choice => {
-  if (sending.value) return;
+  if (sending.value || !suggestions.value.includes(choice)) return;
   sending.value = true;
   clearAttentionOffer();
   if (router.currentRoute.value.name !== 'messages') {
@@ -39,7 +39,7 @@ const choose = async choice => {
     await router.replace({ name: 'messages' });
   }
   await store.dispatch('conversation/sendMessage', {
-    content: choice.value || choice.title,
+    content: choice.value,
   });
   sending.value = false;
 };

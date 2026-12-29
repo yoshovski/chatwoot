@@ -32,6 +32,7 @@ RSpec.describe Widget::AttentionService do
   end
 
   it 'adds the check-in the assistant wrote for this conversation' do
+    assistant.update!(config: { 'suggested_replies' => true })
     reply = exchange('answer_complete')
     allow(check_in_writer).to receive(:generated).and_return(
       text: 'Want help choosing a battery?',
@@ -52,6 +53,72 @@ RSpec.describe Widget::AttentionService do
 
     expect(grant).to include(kind: 'check_in')
     expect(grant).not_to include(:text)
+  end
+
+  it 'respects opt-out before generation but keeps a required reminder' do
+    assistant.update!(config: { 'follow_up_questions' => false })
+    expect(service.perform(kind: 'check_in', message_id: exchange('answer_complete').id)).to be_nil
+    expect(check_in_writer).not_to have_received(:generated)
+    expect(service.perform(kind: 'question', message_id: exchange('awaiting_answer').id)).to be_present
+  end
+
+  it 'discards a late grant when the merchant opts out during generation' do
+    reply = exchange('answer_complete')
+    allow(check_in_writer).to receive(:generated) do
+      assistant.update!(config: { 'follow_up_questions' => false })
+      { text: 'Need help?' }
+    end
+    expect(service.perform(kind: 'check_in', message_id: reply.id)).to be_nil
+  end
+
+  it 'does not show a late grant for an edited reply with the same id' do
+    reply = exchange('answer_complete')
+    allow(check_in_writer).to receive(:generated) do
+      reply.update!(content: 'Revised reply', updated_at: 1.second.from_now)
+      { text: 'Need help?' }
+    end
+    expect(service.perform(kind: 'check_in', message_id: reply.id)).to be_nil
+  end
+
+  it 'discards the grant when staff takes over while the writer runs' do
+    reply = exchange('answer_complete')
+    allow(check_in_writer).to receive(:generated) do
+      conversation.update!(status: :open)
+      { text: 'Need help?' }
+    end
+    expect(service.perform(kind: 'check_in', message_id: reply.id)).to be_nil
+  end
+
+  it 'rechecks the inbox assignment even in a cached request' do
+    reply = exchange('answer_complete')
+    allow(check_in_writer).to receive(:generated) do
+      inbox.captain_inbox.destroy!
+      { text: 'Need help?' }
+    end
+    ActiveRecord::Base.cache { expect(service.perform(kind: 'check_in', message_id: reply.id)).to be_nil }
+  end
+
+  it 'does not prompt a visitor who revoked follow-up permission during generation' do
+    reply = exchange('answer_complete')
+    allow(check_in_writer).to receive(:generated) do
+      conversation.messages.incoming.first.update!(content: 'Chat only')
+      { text: 'Need help?' }
+    end
+    expect(service.perform(kind: 'check_in', message_id: reply.id)).to be_nil
+  end
+
+  proposed = %w[Shipping Shipping Refund Warranty Accessories Manuals]
+  allowed = %w[Shipping Warranty Accessories]
+  [0, 1, 2, 3, 4, 5].each do |cap|
+    it "applies the merchant and widget caps for #{cap} choices" do
+      assistant.update!(config: { 'suggested_replies' => cap.positive?, 'max_suggested_replies' => [cap, 1].max })
+      reply = exchange('answer_complete')
+      replies = proposed.map { |name| { 'label' => name, 'message' => "Tell me about #{name}" } }
+      allow(check_in_writer).to receive(:generated).and_return(text: 'What else would help?', suggested_replies: replies)
+      result = service.perform(kind: 'check_in', message_id: reply.id)
+      expect(result[:suggestions].pluck(:title)).to eq(allowed.take(cap))
+      expect(result[:suggestion_limit]).to eq([cap, 3].min)
+    end
   end
 
   # Each claim happens 40 seconds after its reply, well past the cooldowns, so only the caps can refuse it.

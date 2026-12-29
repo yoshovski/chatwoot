@@ -9,7 +9,8 @@ RSpec.describe Captain::PromptRenderer do
   let(:context) { { name: 'John', balance: 100 } }
 
   before do
-    allow(File).to receive(:exist?).and_return(false)
+    allow(File).to receive(:read).and_call_original
+    allow(File).to receive(:exist?).and_call_original
     allow(File).to receive(:exist?).with(template_path).and_return(true)
     allow(File).to receive(:read).with(template_path).and_return(template_content)
   end

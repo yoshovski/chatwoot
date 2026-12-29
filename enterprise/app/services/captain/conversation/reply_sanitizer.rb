@@ -21,6 +21,8 @@ class Captain::Conversation::ReplySanitizer
 
     text = content.dup
     text = strip_images(text)
+    # Keep the label when a generated Markdown destination ends abruptly, e.g. [guide](https://help..
+    text = text.gsub(%r{\[([^\]\n]+)\]\(https?://[^\s()]*[ \t]*$}i, '\1')
     text = filter_bare_urls(filter_autolinks(filter_markdown_links(text)))
     text = strip_stray_citation_numbers(text)
     text = cleanup_prose_formatting(text)
@@ -124,6 +126,9 @@ class Captain::Conversation::ReplySanitizer
 
     # Remove heading markers (# through ######) at the beginning of lines
     text = text.gsub(/^(\s*)\#{1,6}[ \t]+/, '\1')
+
+    # A range is a single fact. Preserve it when normalizing prose punctuation.
+    text = text.gsub(/(?<=\d)[ \t]*[–—][ \t]*(?=\d)/, '-')
 
     # Replace em dash and en dash punctuation with comma
     text = text.gsub(/[ \t]*[—–][ \t]*/, ', ')

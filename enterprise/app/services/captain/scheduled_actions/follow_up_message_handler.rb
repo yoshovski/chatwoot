@@ -9,14 +9,35 @@ class Captain::ScheduledActions::FollowUpMessageHandler
   end
 
   def perform
+    Captain::Conversation::AutomationGuard.proactive(@conversation, "scheduled_#{@action.id}") do
+      latest = last_message_id
+      text = content
+      @conversation.reload.with_lock do
+        next unless delivery_permitted?(text, latest)
+
+        post(text)
+      end
+    end || :suppressed
+  end
+
+  private
+
+  def delivery_permitted?(text, latest)
+    return false if text.blank? || latest != last_message_id || Captain::Conversation::AutomationGuard.interrupted?
+
+    policy = Captain::ReplyPolicy.new(@assistant.reload)
+    policy.optional? && !policy.unsafe?(text) && !Captain::Leads::ContactPermission.new(@conversation).declined?
+  end
+
+  def last_message_id = @conversation.messages.where(private: false).maximum(:id)
+
+  def post(text)
     @conversation.messages.create!(
-      content: content, content_type: 'text', message_type: :outgoing, account_id: @conversation.account_id,
+      content: text, content_type: 'text', message_type: :outgoing, account_id: @conversation.account_id,
       inbox_id: @conversation.inbox_id, sender: @assistant, preserve_waiting_since: true,
       additional_attributes: { 'agent_name' => @assistant.agent_name, Captain::Conversation::CheckInState::ATTRIBUTE_KEY => ATTRIBUTE_VALUE }
     )
   end
-
-  private
 
   def content
     template = @action.payload['template']

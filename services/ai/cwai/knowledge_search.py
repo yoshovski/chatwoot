@@ -30,7 +30,7 @@ MAX_QUERY_CHARS = 250
 GREETING = re.compile(
     r"^(hi|hello|hey|dear|good (morning|afternoon|evening)|thanks|thank you|"
     r"many thanks|regards|best regards|kind regards|sincerely|cheers|"
-    r"i look forward|looking forward)\b",
+    r"i look forward|looking forward)[\s,.!:-]*$",
     re.I,
 )
 # A one-line heading carries no content but matches queries well; it must not take a slot.
@@ -125,6 +125,13 @@ def passage(dataset, record):
         return None
     answer = segment.get("answer")
     document = segment["document"]
+    if (
+        document.get("enabled", True) is not True
+        or document.get("archived")
+        or document.get("indexing_status", "completed") != "completed"
+        or document.get("id", segment["document_id"]) != segment["document_id"]
+    ):
+        return None
     metadata = document.get("doc_metadata") or {}
     handle = None
     if dataset.kind == "catalog":

@@ -29,6 +29,7 @@ class Captain::Leads::CaptureService
 
   def validate_qualification!(lead_type, summary, fields)
     valid = valid_text?(summary, 2000) && @assistant.lead_types.pluck('name').include?(lead_type) && valid_fields?(fields)
+    valid &&= @assistant.required_lead_fields.all? { |field| fields[field['key']].present? }
     raise ArgumentError, 'Provide a summary, configured lead type and configured fields only' unless valid
   end
 

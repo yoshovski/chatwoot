@@ -83,8 +83,8 @@ RSpec.describe ShopifyAgentTools::Client do
   end
 
   describe '#track_order' do
-    it 'posts to /v1/tools/shopify/track-order and returns order tracking result' do
-      stub_request(:post, "#{api_url}/v1/tools/shopify/track-order")
+    it 'posts to /v1/tools/shopify/track-order/verified and returns order tracking result' do
+      stub_request(:post, "#{api_url}/v1/tools/shopify/track-order/verified")
         .with(
           headers: { 'Authorization' => "Bearer #{tool_key}", 'Content-Type' => 'application/json' },
           body: { order_number: '#1001', customer_email: 'buyer@example.com' }.to_json

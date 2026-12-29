@@ -95,6 +95,14 @@ RSpec.describe Captain::Conversation::LeadOfferService do
     end
 
     it 'posts only the offer when known contact details were reused' do
+      create(:message, conversation: conversation, account: conversation.account, inbox: conversation.inbox, sender: conversation.contact,
+                       message_type: :incoming, content: 'Please email me.')
+      allow(Captain::Leads::CaptureState).to receive(:new).and_call_original
+      allow(Captain::Leads::CaptureState).to receive(:new).with(assistant, conversation).and_wrap_original do |original, *args|
+        original.call(*args).tap do |state|
+          allow(state).to receive(:captured?).and_return(conversation.additional_attributes['business_lead_captured'])
+        end
+      end
       allow(Captain::Leads::FollowupCaptureService).to receive(:new).and_return(
         instance_double(Captain::Leads::FollowupCaptureService).tap do |capture|
           allow(capture).to receive(:stage!) do

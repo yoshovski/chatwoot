@@ -7,6 +7,9 @@ module Captain::Reply::Attention
 
   def self.stamp(payloads, response:, assistant:, suppressed: false)
     intent = suppressed ? 'none' : intent_for(payloads, response)
+    policy = Captain::ReplyPolicy.new(assistant)
+    intent = 'none' if intent == 'answer_complete' && !policy.optional?
+    intent = 'none' if intent == 'awaiting_answer' && !policy.reminder?
     delays = {
       'question' => Captain::Behaviour.widget_check_in_awaiting_seconds(assistant) * 1000,
       'check_in' => Captain::Behaviour.widget_check_in_completed_seconds(assistant) * 1000

@@ -13,9 +13,7 @@ class Captain::Knowledge::Search
       record.is_a?(Captain::AssistantResponse) ? record.documentable : record
     end
 
-    def customer_visible_source_url
-      source_url
-    end
+    def customer_visible_source_url = source_url
 
     def source_reference
       case kind
@@ -26,9 +24,7 @@ class Captain::Knowledge::Search
       end
     end
 
-    def citation_detail
-      { dataset_id: dataset_id, url: source_url }
-    end
+    def citation_detail = { dataset_id: dataset_id, url: source_url }
 
     def to_tool_result
       result = "\nKnowledge result:\nTitle: #{title}\n#{content}\n"
@@ -105,15 +101,18 @@ class Captain::Knowledge::Search
   # with indexed, enabled documents belonging to this assistant and audience.
   def find_named_documents(terms, passages, datasets)
     dataset = datasets.find { |item| item[:kind] == 'document' }
-    topic = terms - DOCUMENT_TASK_TERMS
-    return [] unless dataset && terms.size >= 2 && topic.any?
+    return [] unless dataset && named_topic?(terms)
 
     score = passages.map(&:score).max.to_f
-    named_document_scope(terms).order(:id).limit(NAMED_DOCUMENT_LIMIT).map do |record|
+    named_document_scope(terms).order(:id).limit(NAMED_DOCUMENT_LIMIT).filter_map do |record|
+      next unless record.current_search_revision?
+
       build_passage({ 'content' => '', 'score' => score, 'dataset_id' => dataset[:dataset_id] },
                     'document', record.metadata.fetch('dify_document_id'), record)
     end
   end
+
+  def named_topic?(terms) = terms.size >= 2 && (terms - DOCUMENT_TASK_TERMS).any?
 
   def named_document_scope(terms)
     scope = Captain::Document.for_assistant(@assistant.id).for_account(@account.id).enabled.available
@@ -166,14 +165,20 @@ class Captain::Knowledge::Search
     { dataset_id: hook.shopify_catalog_dataset_id, kind: 'catalog', limit: DATASET_TOP_K }
   end
 
+  def accessible_record?(kind, record)
+    return %w[faq document].exclude?(kind) unless record
+    return false if record.is_a?(Captain::Document) && !record.current_search_revision?
+
+    @for_agents || record.visible_to_customers?
+  end
+
   def canonical_passage(passage, datasets)
     kind = passage.fetch('kind')
     return unless passage_matched?(datasets, passage.fetch('dataset_id'), kind)
 
     document_id = passage.fetch('document_id')
     record = canonical_record(kind, document_id)
-    return if %w[faq document].include?(kind) && record.nil?
-    return if record && !@for_agents && !record.visible_to_customers?
+    return unless accessible_record?(kind, record)
 
     build_passage(passage, kind, document_id, record)
   end

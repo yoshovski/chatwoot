@@ -36,8 +36,12 @@ class Captain::Assistant::IntentRouter # rubocop:disable Metrics/ClassLength
     response = Captain::Assistant::TieredLlmClient.generate(
       'classify', @assistant, chat.with_instructions(instructions), router_input(message, context).to_json
     )
-    parsed = response.content.is_a?(Hash) ? response.content : JSON.parse(response.content)
+    content = response.content
+    parsed = content.is_a?(Hash) ? content : JSON.parse(content)
     normalize(parsed, context.dig(:state, Captain::Conversation::CustomerLocale::STATE_KEY))
+  rescue RubyLLM::BadRequestError, Faraday::BadRequestError
+    Rails.logger.warn '[Captain][IntentRouter] fallback=action_agent reason=classifier_bad_request status=400'
+    ACTION.merge('reason' => 'classifier_bad_request')
   rescue StandardError => e
     # Do not log provider error bodies: gateways can echo request headers or customer text.
     Rails.logger.warn "[Captain][IntentRouter] fallback=action_agent error=#{e.class.name}"
@@ -57,14 +61,16 @@ class Captain::Assistant::IntentRouter # rubocop:disable Metrics/ClassLength
   end
 
   def active_scenario?(context)
-    names = if @runtime_configuration
-              @runtime_configuration.scenarios.map { |scenario| @runtime_configuration.agent_name_for(scenario) }
-            else
-              @assistant.scenarios.enabled.map(&:handoff_key)
-            end
     active_name = context.dig(:state, :conversation_memory, :active_agent_name)
-    last_name = self.class.recent_history(context).reverse.find { |entry| entry[:role].to_s == 'assistant' }&.dig(:agent_name)
-    names.include?(active_name) || names.include?(last_name)
+    last = self.class.recent_history(context).reverse_each.find { |entry| entry[:role].to_s == 'assistant' && entry[:agent_name].present? }
+    name = last ? last[:agent_name] : active_name
+    name.present? && scenario_names.include?(name)
+  end
+
+  def scenario_names
+    return @assistant.scenarios.enabled.select { |s| s.account_id == @assistant.account_id }.map(&:handoff_key) unless @runtime_configuration
+
+    @runtime_configuration.scenarios.map { |scenario| @runtime_configuration.agent_name_for(scenario) }
   end
 
   def multimodal_history?(context)
@@ -144,9 +150,11 @@ class Captain::Assistant::IntentRouter # rubocop:disable Metrics/ClassLength
       A reply accepting a next step offered in recent history ("yes, book a demo", "yes please" to a follow-up) uses action_agent.
       action_agent also covers product discovery: the customer names a need, use case or product category without a specific product
       ("interested in", "do you have", "looking for", "what options", "which X for Y", "recommend"), or compares or chooses products.
+      Use the same live catalog tools for stock and price in every supported language. Language alone never requires a transfer.
       Mixed knowledge/live-data requests, ongoing workflows, and uncertain routing use action_agent. Queries must be empty.
       Business identity questions may use smalltalk when the configured description fully answers them, without inventing claims.
-      Honor configured guardrails and response guidelines, especially any transfer requirement.
+      Use action_agent when any configured handoff rule, guardrail, response guideline or limit requires a transfer,
+      even if the question can also be answered from knowledge. Honor all other guardrails and response guidelines.
       Configured business and routing policy: #{routing_policy.to_json}
       #{business_overview_instruction}
     PROMPT
@@ -160,7 +168,7 @@ class Captain::Assistant::IntentRouter # rubocop:disable Metrics/ClassLength
     'This is the first reply to this visitor. Also return "welcome": one short, warm welcome sentence in the customer\'s ' \
       "language (use reply_locale when provided). It is sent ahead of the answer. You may name #{@assistant.product_name || @assistant.name}. " \
       'Use the customer\'s name only when they gave it. Do not answer, promise or ask anything in it. When visitor_context marks a ' \
-      'returning visitor, it may say welcome back.'
+      'returning visitor, it may say welcome back. Greet only. Never promise a transfer, action, result or response time.'
   end
 
   def routing_policy
@@ -169,7 +177,7 @@ class Captain::Assistant::IntentRouter # rubocop:disable Metrics/ClassLength
     context = Captain::SegmentRules.new(@assistant, @conversation&.contact).apply(context)
     policy = context.slice(
       :description, :scenarios, :response_guidelines, :guardrails, :business_overview, :knowledge_topics, :knowledge_offerings,
-      :lead_capture
+      :lead_capture, :handoff_rules, :limits, :hard_policy
     )
     policy[:custom_capabilities] = @assistant.account.captain_custom_tools.enabled.pluck(:title, :description).map do |title, description|
       { title: title, description: description.to_s.truncate(300) }
@@ -187,7 +195,8 @@ class Captain::Assistant::IntentRouter # rubocop:disable Metrics/ClassLength
   end
 
   def valid_welcome?(welcome, locale)
-    @welcome && welcome.is_a?(String) && welcome.strip.present? && welcome.length <= MAX_WELCOME_CHARS && welcome.exclude?("\n") &&
+    @welcome && welcome.is_a?(String) && welcome.present? && welcome.length <= MAX_WELCOME_CHARS &&
+      !Captain::ReplyPolicy.new(@assistant).unsafe?(welcome) && !welcome.match?(%r{https?://|[?\n]}) &&
       !Captain::Conversation::CustomerLocale.mismatch?(welcome, locale)
   end
 

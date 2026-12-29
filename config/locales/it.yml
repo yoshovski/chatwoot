@@ -280,6 +280,7 @@ it:
     no_content: 'Nessun contenuto'
   conversations:
     captain:
+      automation_paused: 'Ho messo in pausa le risposte automatiche. Puoi chiedere di parlare con una persona o riprovare tra qualche minuto.'
       no_handoff: 'Al momento il nostro team non può unirsi alla chat. Posso continuare ad aiutarti qui. Se ci lasci il tuo indirizzo email, ti ricontatteremo.'
       empty_response_catalog_empty: 'Non ho trovato un prodotto corrispondente nel catalogo attuale.'
       empty_response_attachments: 'Scrivi un breve messaggio per spiegare cosa vuoi che controlli.'

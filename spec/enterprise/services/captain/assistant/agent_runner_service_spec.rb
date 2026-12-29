@@ -8,11 +8,11 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
   let(:contact) { create(:contact, account: account) }
   let(:conversation) { create(:conversation, account: account, inbox: inbox, contact: contact) }
   let(:assistant) { create(:captain_assistant, account: account) }
-  let(:scenario) { create(:captain_scenario, assistant: assistant, enabled: true) }
+  let(:scenario) { create(:captain_scenario, assistant: assistant, account: account, enabled: true) }
 
   let(:mock_runner) { instance_double(Agents::AgentRunner) }
-  let(:mock_agent) { instance_double(Agents::Agent) }
-  let(:mock_scenario_agent) { instance_double(Agents::Agent) }
+  let(:mock_agent) { instance_double(Agents::Agent, tools: []) }
+  let(:mock_scenario_agent) { instance_double(Agents::Agent, tools: []) }
   let(:mock_result) do
     instance_double(
       Agents::RunResult,
@@ -50,6 +50,26 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
     allow(mock_runner).to receive(:on_chat_created).and_return(mock_runner)
     allow(mock_agent).to receive(:register_handoffs)
     allow(mock_scenario_agent).to receive(:register_handoffs)
+  end
+
+  describe 'duplicate structured completions' do
+    let(:service) { described_class.new(assistant: assistant) }
+    let(:valid) { { response_parts: [{ text: '¿Cuántos?', citation_indexes: [] }], handoff_requested: false }.to_json }
+
+    before { allow(service).to receive(:response_schema_for_runner).and_return(Captain::ResponseSchema) }
+
+    it 'keeps one identical, valid response without another model call' do
+      result = Struct.new(:error, :output).new(nil, "#{valid}\n#{valid}")
+      service.send(:validate_agent_result!, result)
+      expect(result.output).to eq(JSON.parse(valid))
+    end
+
+    it 'rejects conflicting, incomplete or malformed completions' do
+      [valid + valid.sub('false', 'true'), '{}{}', '{bad}{bad}', valid * 3].each do |raw|
+        result = Struct.new(:error, :output).new(nil, raw)
+        expect { service.send(:validate_agent_result!, result) }.to raise_error(TypeError)
+      end
+    end
   end
 
   describe '#initialize' do
@@ -227,7 +247,7 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
       expect(scenario_chat.tools).to have_key(assistant_tool)
 
       callback.call(assistant_chat, 'rental_assistant', 'model', run_context)
-      expect(assistant_chat.tools).to eq(options.except(scenario_tool))
+      expect(assistant_chat.tools).to eq(handoff: :human)
 
       next_chat = instance_double(RubyLLM::Chat, tools: options.dup)
       callback.call(next_chat, 'rental_assistant', 'model', Agents::RunContext.new({}))
@@ -375,7 +395,7 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
           'error' => true,
           'error_reason' => 'standard_error'
         )
-        expect(result['reasoning']).to eq('Error occurred: Agent run failed')
+        expect(result['reasoning']).to eq('The assistant could not complete this request.')
       end
     end
 
@@ -433,7 +453,7 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
         expect(result).to eq({
                                'response' => 'conversation_handoff',
                                'response_parts' => [{ 'text' => 'conversation_handoff', 'citation_indexes' => [] }],
-                               'reasoning' => 'Error occurred: Captain agent returned invalid structured output',
+                               'reasoning' => 'The assistant could not complete this request.',
                                'error' => true,
                                'error_reason' => 'type_error',
                                'handoff_tool_called' => false
@@ -586,7 +606,7 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
         result = service.generate_response(message_history: message_history)
 
         expect(result['response']).to eq('conversation_handoff')
-        expect(result['reasoning']).to eq('Error occurred: Captain response rewrite changed the response part citation order')
+        expect(result['reasoning']).to eq('The assistant could not complete this request.')
       end
     end
 
@@ -608,7 +628,7 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
         expect(result).to eq({
                                'response' => 'conversation_handoff',
                                'response_parts' => [{ 'text' => 'conversation_handoff', 'citation_indexes' => [] }],
-                               'reasoning' => 'Error occurred: Test error',
+                               'reasoning' => 'The assistant could not complete this request.',
                                'error' => true,
                                'error_reason' => 'standard_error',
                                'handoff_tool_called' => false
@@ -616,7 +636,7 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
       end
 
       it 'logs error details' do
-        expect(Rails.logger).to receive(:error).with('[Captain V2] AgentRunnerService error: Test error')
+        expect(Rails.logger).to receive(:error).with('[Captain V2] AgentRunnerService error: StandardError')
         expect(Rails.logger).to receive(:error).with(kind_of(String))
 
         service.generate_response(message_history: message_history)
@@ -639,7 +659,7 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
           expect(result).to eq({
                                  'response' => 'conversation_handoff',
                                  'response_parts' => [{ 'text' => 'conversation_handoff', 'citation_indexes' => [] }],
-                                 'reasoning' => 'Error occurred: Test error',
+                                 'reasoning' => 'The assistant could not complete this request.',
                                  'error' => true,
                                  'error_reason' => 'standard_error',
                                  'handoff_tool_called' => false
@@ -666,7 +686,7 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
           expect(result).to eq({
                                  'response' => 'conversation_handoff',
                                  'response_parts' => [{ 'text' => 'conversation_handoff', 'citation_indexes' => [] }],
-                                 'reasoning' => 'Error occurred: Test error',
+                                 'reasoning' => 'The assistant could not complete this request.',
                                  'error' => true,
                                  'error_reason' => 'standard_error',
                                  'handoff_tool_called' => true

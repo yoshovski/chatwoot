@@ -20,8 +20,8 @@ class Captain::Knowledge::CitationSources
 
   def product_url(reference, allowed_handles: nil)
     handle = reference.to_s.delete_prefix('product:').strip
-    return if handle.blank?
-    return if allowed_handles.present? && allowed_handles.map(&:to_s).map(&:downcase).exclude?(handle.downcase)
+    return unless handle.match?(/\A[a-z0-9][a-z0-9_-]*\z/i)
+    return if !allowed_handles.nil? && allowed_handles.map(&:to_s).map(&:downcase).exclude?(handle.downcase)
 
     base_url = connected_storefront_url
     return if base_url.blank?
@@ -33,7 +33,7 @@ class Captain::Knowledge::CitationSources
     type, id = source_identity(reference)
     document = case type
                when 'doc' then @assistant.documents.find_by(id: id)
-               when 'faq' then @assistant.responses.approved.find_by(id: id)&.documentable
+               when 'faq' then faq_document(id)
                end
     document if owned_document?(document)
   end
@@ -57,6 +57,11 @@ class Captain::Knowledge::CitationSources
   end
 
   private
+
+  def faq_document(id)
+    faq = @assistant.responses.approved.enabled_for_search.by_account(@assistant.account_id).find_by(id: id)
+    faq.documentable if faq&.visible_to_customers? && faq.grounded_source_current?
+  end
 
   def extra_url(reference, detail)
     return unless reference.to_s.start_with?('extra:') && detail
@@ -82,9 +87,10 @@ class Captain::Knowledge::CitationSources
   end
 
   def owned_document?(document)
-    document.present? && document.is_a?(Captain::Document) &&
+    document.is_a?(Captain::Document) &&
       document.account_id == @assistant.account_id &&
-      document.assistant_id == @assistant.id
+      document.assistant_id == @assistant.id && document.enabled? && document.available? &&
+      document.visible_to_customers? && document.current_search_revision?
   end
 
   def document_url(document)

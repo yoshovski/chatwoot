@@ -27,6 +27,19 @@ RSpec.describe Captain::Scenario, type: :model do
       expect(prompt).not_to include('¿Necesitas ayuda con tu pedido?')
     end
 
+    it 'keeps the original trigger available after transfer to the scenario' do
+      scenario.description = 'Use for every trial question.'
+      expect(scenario.agent_instructions).to include(scenario.description)
+    end
+
+    it 'respects business transfers without reopening a pending handoff' do
+      rule = 'Transfer all school licensing requests'
+      scenario.assistant.handoff_rules = [rule]
+
+      expect(scenario.agent_instructions).to include(rule)
+      expect(scenario.agent_instructions(Agents::RunContext.new({ state: { handoff_tool_disabled: true } }))).not_to include(rule)
+    end
+
     it 'rejects an unsupported locale or a non-text entry' do
       scenario.localized_reply_copy = { 'xx' => 'Hello' }
       expect(scenario).not_to be_valid

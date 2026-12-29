@@ -36,13 +36,15 @@ class Captain::Evals::CaseRunner
     @case = test_case
   end
 
-  def run
+  def run(preflight: false)
     self.class.install!
     observation = nil
     with_routing(@case.fetch('routing', 'on')) do
       # requires_new: a savepoint, so the rollback also holds inside an outer transaction.
       ActiveRecord::Base.transaction(requires_new: true) do
-        observation = observe
+        assistant, conversation = build_records
+        models = Captain::Evals::ModelPreflight.new(assistant).perform
+        observation = preflight ? models : observe(assistant, conversation).merge(models)
         raise ActiveRecord::Rollback
       end
     end
@@ -53,23 +55,32 @@ class Captain::Evals::CaseRunner
 
   private
 
-  def observe
+  def observe(assistant, conversation)
     Thread.current[ROUTE_THREAD_KEY] = nil
     Thread.current[CALLS_THREAD_KEY] = 0
-    assistant, conversation = build_records
     runner = Captain::Assistant::AgentRunnerService.new(
       assistant: assistant, conversation: conversation,
       run_options: Captain::Assistant::AgentRunnerService::RunOptions.new(source: 'eval')
     )
     response = runner.generate_response(message_history: message_history)
-    observation_for(assistant, conversation, response, runner.last_run_result)
+    observation_for(assistant, conversation, response, runner.last_run_result).merge(schema_v2: Captain::ResponseSchema.v2?(assistant.account_id))
   ensure
     Thread.current[CALLS_THREAD_KEY] = nil
   end
 
+  # A failed direct attempt can fall through to the action runner without changing the classifier decision.
+  def handler_details(run_result)
+    context = run_result&.context
+    { handler: context&.dig(:state, :intent_route) || 'action_agent', agent: context&.dig(:current_agent) }
+  end
+
+  def observed_sources(messages)
+    messages.flat_map { |message| Array(message.dig(:content_attributes, Captain::Assistant::ResponseParts::SOURCES_ATTRIBUTE_KEY)) }
+  end
+
   def observation_for(assistant, conversation, response, run_result)
     base = { route: Thread.current[ROUTE_THREAD_KEY], llm_calls: Thread.current[CALLS_THREAD_KEY], response: response,
-             fixture_urls: fixture_urls, link_allowlist: assistant.link_allowlist, **setup(assistant) }
+             fixture_urls: fixture_urls, link_allowlist: assistant.link_allowlist }
     return base.merge(messages: [], handoff: false, error: run_error(response)) if response['error']
 
     composer = Captain::Conversation::ReplyComposer.new(
@@ -79,23 +90,19 @@ class Captain::Evals::CaseRunner
       assistant: assistant, response: response, customer_message: @case.fetch('message'), composer: composer
     ).source
     messages = early_welcome(conversation) + composer.messages(suppress_suggestions: handoff.present?, segment_kinds: true)
-    sources = messages.flat_map { |message| Array(message.dig(:content_attributes, Captain::Assistant::ResponseParts::SOURCES_ATTRIBUTE_KEY)) }
+    sources = observed_sources(messages)
+    base.merge!(handler_details(run_result))
     base.merge(messages: messages.map(&:deep_stringify_keys), handoff: handoff.present?, handoff_source: handoff, sources: sources)
   end
 
   # The welcome the runner posted before the answer on the first widget reply (Captain::Reply::EarlyWelcome).
   def early_welcome(conversation)
-    conversation.messages.outgoing.where(sender_type: 'Captain::Assistant').order(:id).map do |message|
+    conversation.messages.outgoing.where(sender_type: 'Captain::Assistant', private: false).order(:id).filter_map do |message|
+      kinds = Array(message.additional_attributes[Captain::Reply::Plan::SEGMENT_KINDS_KEY])
+      next unless kinds.include?('greeting')
+
       { content: message.content, content_type: message.content_type, additional_attributes: message.additional_attributes }
     end
-  end
-
-  # What the report names in its header: whether schema v2 was on and which model the action agent used, resolved
-  # for the eval account like a real one (CAPTAIN_ACTION_MODEL while routing is on, else Llm::FeatureRouter).
-  def setup(assistant)
-    routed_model = ENV['CAPTAIN_ACTION_MODEL'].presence if Captain::Assistant::TieredRoutingHelper.mode_for(assistant.account_id) == 'on'
-    { schema_v2: Captain::ResponseSchema.v2?(assistant.account_id),
-      action_model: routed_model || Llm::FeatureRouter.resolve(feature: 'assistant', account: assistant.account)[:model] }
   end
 
   # The runner returns its errors as a handoff response with error: true; the class and message say why the repeat is

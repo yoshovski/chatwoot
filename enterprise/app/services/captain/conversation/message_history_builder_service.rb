@@ -9,8 +9,7 @@ class Captain::Conversation::MessageHistoryBuilderService
       next [] if message_hash.blank?
 
       message_hash.merge!(source_attributes(message)) if include_message_ids
-      agent_name = agent_name_for_context(message)
-      message_hash[:agent_name] = agent_name if agent_name.present?
+      add_agent_context!(message_hash, message)
       result = [message_hash]
       if message.selected_option_text.present?
         result << message_hash.slice(:message_id, :source_digest).merge(role: 'user',
@@ -22,10 +21,19 @@ class Captain::Conversation::MessageHistoryBuilderService
 
   private
 
+  def add_agent_context!(entry, message)
+    name = agent_name_for_context(message)
+    return if name.blank?
+
+    entry[:agent_name] = name
+    progress = message.additional_attributes[Captain::Conversation::ScenarioProgress::KEY]
+    entry[:scenario_progress] = progress if progress.is_a?(Hash)
+  end
+
   def agent_name_for_context(message)
-    name = message.additional_attributes&.dig('agent_name')
+    name = message.additional_attributes.to_h['agent_name']
     # Forms in older releases stored the display name instead of the runtime identity.
-    return name unless message.sender_type == 'Captain::Assistant' && name.present?
+    return unless message.outgoing? && message.sender_type == 'Captain::Assistant' && name.present? && !message.deleted
 
     sender = message.sender
     sender && name == sender.name ? sender.agent_name : name

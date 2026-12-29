@@ -8,11 +8,14 @@ RSpec.describe Captain::ScheduledActions::FollowUpEmailHandler do
   let(:conversation) { create(:conversation, account: account, contact: contact) }
 
   it 'emails the template and raises when it cannot' do
+    create(:message, conversation: conversation, account: conversation.account, inbox: conversation.inbox, sender: contact, message_type: :incoming,
+                     content: 'Please email me.')
     action = create(:captain_scheduled_action, conversation: conversation, assistant: assistant, kind: 'follow_up_email',
                                                payload: { 'template' => 'nudge' })
 
     expect { described_class.new(action).perform }
-      .to have_enqueued_mail(Captain::ActionsMailer, :visitor_email).with(conversation, 'Still deciding?', 'Hi Jamie, any questions?', nil)
+      .to have_enqueued_mail(Captain::ActionsMailer, :visitor_email).with(conversation, 'Still deciding?', 'Hi Jamie, any questions?', nil,
+                                                                          Captain::Leads::ContactPermission.new(conversation).delivery_reference)
 
     contact.update!(email: nil)
     expect { described_class.new(action).perform }.to raise_error(/no_email/)

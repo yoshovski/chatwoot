@@ -9,6 +9,7 @@ class Captain::Tools::TrackOrderTool < Captain::Tools::BasePublicTool
   param :customer_email, type: 'string', desc: 'Customer email address used to verify ownership of the order', required: true
 
   def perform(tool_context, order_number:, customer_email:)
+    tool_context.state.delete(Captain::Assistant::ORDER_STATE_KEY)
     client = shopify_sat_client
     unless client && @assistant.shopify_order_tracking_available?
       return failure_result('Shopify is not connected for this account', tool_context.state)
@@ -17,11 +18,17 @@ class Captain::Tools::TrackOrderTool < Captain::Tools::BasePublicTool
     validation_error = validate_input(order_number, customer_email)
     return validation_error if validation_error
 
-    lookup_and_format_order(client, order_number.to_s.strip, customer_email.to_s.strip, tool_context.state)
+    number = order_number.to_s.strip
+    email = customer_email.to_s.strip
+    return UNVERIFIED unless identity(tool_context.state).matches?(number, email)
+
+    lookup_and_format_order(client, number, email, tool_context.state)
   rescue ShopifyAgentTools::Client::Error => e
-    Rails.logger.warn("SAT track_order failed: #{e.message}") if defined?(Rails) && Rails.respond_to?(:logger)
-    failure_result("Failed to track order: #{e.message}", tool_context.state)
+    Rails.logger.warn("SAT track_order failed error=#{e.class.name}")
+    failure_result(UNVERIFIED, tool_context.state)
   end
+
+  UNVERIFIED = 'Unable to verify those details. Please confirm the order number and checkout email. Do not disclose any order information.'
 
   def active?
     @assistant.shopify_order_tracking_available?
@@ -29,8 +36,9 @@ class Captain::Tools::TrackOrderTool < Captain::Tools::BasePublicTool
 
   private
 
-  def safe_to_run_after_new_customer_message?
-    true
+  def identity(state)
+    Captain::Conversation::OrderIdentity.new(account_id: @assistant.account_id, conversation_id: state.dig(:conversation, :id),
+                                             message_id: state[:responding_to_message_id])
   end
 
   def validate_input(order_number, customer_email)
@@ -40,24 +48,23 @@ class Captain::Tools::TrackOrderTool < Captain::Tools::BasePublicTool
       return 'Customer email is required to verify ownership of the order. Please ask the customer for their email address.'
     end
 
+    return UNVERIFIED unless order_number.to_s.strip.match?(Captain::Conversation::OrderIdentity::NUMBER)
+
     clean_email = customer_email.to_s.strip
     unless clean_email.match?(URI::MailTo::EMAIL_REGEXP)
-      return "The email address '#{clean_email}' is invalid. Please confirm the email address associated with the order."
+      return 'The email address is invalid. Please confirm the email address associated with the order.'
     end
 
     nil
   end
 
   def lookup_and_format_order(client, clean_order_number, clean_email, state)
-    log_tool_usage('tracking_order', { order_number: clean_order_number })
     result = client.track_order(order_number: clean_order_number, customer_email: clean_email)
-    unless result && result['found']
-      log_tool_usage('order_not_found', { order_number: clean_order_number })
-      return "No order was found matching order number '#{clean_order_number}' and email '#{clean_email}'. " \
-             'Please verify the details with the customer.'
-    end
+    return UNVERIFIED unless result.is_a?(Hash) && result['found'] == true
+    return UNVERIFIED unless result['verification'] == 'unique_order_v1'
+    return UNVERIFIED unless Captain::Conversation::OrderIdentity.store_match?(clean_order_number, result['order_number'])
+    return UNVERIFIED unless identity(state).matches?(clean_order_number, clean_email)
 
-    log_tool_usage('order_found', { order_number: clean_order_number, status: result['fulfillment_status'] })
     # The reply shows this order as a card; the last order looked up in a run wins.
     state[Captain::Assistant::ORDER_STATE_KEY] = result.slice(*Captain::Assistant::ORDER_CARD_FIELDS)
     format_order(result)

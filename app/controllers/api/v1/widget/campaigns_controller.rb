@@ -14,5 +14,15 @@ class Api::V1::Widget::CampaignsController < Api::V1::Widget::BaseController
                    []
                  end
     @campaigns = @campaigns.select { |campaign| campaign.matches_contact_segment?(@contact) }
+    @campaigns = @campaigns.select { |campaign| product_prompt_eligible?(campaign) }
+  end
+
+  private
+
+  def product_prompt_eligible?(campaign)
+    return true unless campaign.trigger_rules.to_h.key?('product_prompt')
+    return false unless ChatwootApp.enterprise?
+
+    Captain::ProductCampaign.new(@web_widget.inbox).eligible?(campaign)
   end
 end
