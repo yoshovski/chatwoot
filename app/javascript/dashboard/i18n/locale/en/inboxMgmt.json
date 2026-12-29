@@ -1617,7 +1617,7 @@
       },
       "BRAND": "Brand and color",
       "LAUNCHER": "Launcher",
-      "LAUNCHER_HELP": "The launcher is the chat button visitors click on your site. Changes to its position, style, or label are applied through the embed code.",
+      "LAUNCHER_DESCRIPTION": "Visitors see your saved style and text on the next page load. To change the position, update the embed code.",
       "REPLIES": "Greeting and reply time",
       "CHAT_OPTIONS": "Chat controls",
       "SENDER": "Sender identity",
@@ -1674,6 +1674,7 @@
         "POSITION": "Launcher position",
         "LAUNCHER_STYLE": {
           "LABEL": "Launcher style",
+          "EMBEDDED": "Website default",
           "STANDARD": "Icon only",
           "EXPANDED": "Icon and text"
         },
@@ -1684,7 +1685,7 @@
         "DESCRIPTION": "Paste this snippet before the closing body tag on every page where the chat should appear.",
         "COPY": "Copy code",
         "COPIED": "Snippet copied",
-        "SNIPPET_CHANGED": "The launcher settings changed. Save, then copy the snippet again and replace it on your website.",
+        "SNIPPET_CHANGED": "The launcher position or home screen setting changed. Save, then copy the code again and replace it on your website.",
         "CHECK": "Check installation"
       },
       "AI_AGENT": {

@@ -8,7 +8,7 @@ import Input from 'dashboard/components-next/input/Input.vue';
 import Editor from 'dashboard/components-next/Editor/Editor.vue';
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import { useBusinessExamples } from 'dashboard/components-next/captain/assistant/useBusinessExamples';
-import AssistantChatPreview from './AssistantChatPreview.vue';
+import AssistantWidgetTest from 'next/captain/assistant/AssistantWidgetTest.vue';
 import SettingsCard from './SettingsCard.vue';
 import SettingsSaveBar from './SettingsSaveBar.vue';
 import SettingsSplit from './SettingsSplit.vue';
@@ -29,10 +29,6 @@ const emit = defineEmits(['deleteAvatar']);
 
 const { t } = useI18n();
 const examples = useBusinessExamples(computed(() => props.assistant.id));
-const previewReply = computed(() =>
-  examples.reply(props.assistant.config?.tone)
-);
-
 const DESCRIPTION_MAX_LENGTH = 500;
 
 const state = reactive({
@@ -42,6 +38,11 @@ const state = reactive({
   avatar: null,
   avatarUrl: '',
 });
+
+const example = computed(() => [
+  { role: 'user', content: examples.question.value },
+  { role: 'assistant', content: examples.reply(props.assistant.config?.tone) },
+]);
 
 const validationRules = {
   name: { required, minLength: minLength(1) },
@@ -220,29 +221,14 @@ const setDescription = text => {
     />
 
     <template #preview>
-      <AssistantChatPreview
-        :name="state.name"
-        :avatar-url="state.avatarUrl"
-        :subtitle="
-          state.productName
-            ? `${t('CAPTAIN.ASSISTANTS.SETTINGS.PREVIEW.AI_AGENT')} · ${state.productName}`
-            : t('CAPTAIN.ASSISTANTS.SETTINGS.PREVIEW.AI_AGENT')
-        "
-      >
-        <p class="preview-bubble preview-bubble--agent">
-          {{
-            t('CAPTAIN.ASSISTANTS.SETTINGS.IDENTITY.PREVIEW_GREETING', {
-              name: state.name,
-            })
-          }}
-        </p>
-        <p class="preview-bubble preview-bubble--customer">
-          {{ examples.question.value }}
-        </p>
-        <p class="preview-bubble preview-bubble--agent">
-          {{ previewReply }}
-        </p>
-      </AssistantChatPreview>
+      <AssistantWidgetTest
+        v-if="assistant.id"
+        :key="assistant.id"
+        :assistant-id="assistant.id"
+        :preview-name="state.name"
+        :preview-avatar="state.avatarUrl"
+        :example="example"
+      />
     </template>
   </SettingsSplit>
 </template>

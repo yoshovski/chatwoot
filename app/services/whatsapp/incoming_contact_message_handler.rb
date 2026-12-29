@@ -1,9 +1,9 @@
 module Whatsapp::IncomingContactMessageHandler
-  def create_contact_messages(message)
+  def create_contact_messages(message, placeholder: nil)
     message = process_contact_info_response(message)
-    Array(message[:contacts]).each do |contact|
+    Array(message[:contacts]).each_with_index do |contact, index|
       # Pass source_id from parent message since contact objects don't have :id
-      create_message(contact, source_id: message[:id], content_attributes_source: message)
+      create_message(contact, source_id: message[:id], content_attributes_source: message, placeholder: index.zero? ? placeholder : nil)
       attach_contact(contact, contact_info_response_handled: message[:contact_info_response_handled])
       @message.save!
     end

@@ -20,6 +20,8 @@
         widgetIconColor: <%= @web_widget.widget_icon_color.to_json.html_safe %>,
         widgetHeight: <%= @web_widget.widget_height %>,
         widgetStyle: '<%= @web_widget.widget_style %>',
+        launcherStyle: <%= raw json_escape(@web_widget.launcher_style.to_json) %>,
+        launcherTitle: <%= raw json_escape(@web_widget.launcher_title.to_json) %>,
         conversationStarters: <%= @web_widget.conversation_starters.to_json.html_safe %>,
         portal: <%= @web_widget.inbox.portal.to_json.html_safe %>,
         enabledFeatures: <%= @web_widget.selected_feature_flags.to_json.html_safe %>,

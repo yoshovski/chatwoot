@@ -52,17 +52,19 @@ const onClickCancel = () => {
     <Button
       :label="buttonLabel"
       sm
-      slate
+      icon="i-lucide-plus"
       class="flex-shrink-0"
       @click="togglePopover(!showPopover)"
     />
     <div
       v-if="showPopover"
-      class="absolute w-[26.5rem] top-9 z-50 ltr:left-0 rtl:right-0 flex flex-col gap-5 bg-n-alpha-3 backdrop-blur-[100px] p-4 rounded-xl border border-n-weak shadow-md"
+      class="absolute w-[min(26rem,calc(100vw-3rem))] top-9 z-50 end-0 flex flex-col gap-5 bg-n-solid-2 p-4 rounded-xl border border-n-weak shadow-md"
     >
       <InlineInput
         v-model="modelValue"
+        focus-on-mount
         :placeholder="placeholder"
+        @escape-press="onClickCancel"
         @keyup.enter="onClickAdd"
       />
       <div class="flex gap-2 justify-between">

@@ -1223,7 +1223,7 @@
   "SETTINGS_HOME": {
     "TITLE": "Ajustes",
     "SUBTITLE": "Su equipo, respuestas, automatización y cuenta en un solo lugar.",
-    "SEARCH_PLACEHOLDER": "Ajustes de búsqueda, por ejemplo \"add a teammate\" o \"password\"",
+    "SEARCH_PLACEHOLDER": "Buscar ajustes por nombre o tarea",
     "NO_RESULTS": "No hay coincidencias de configuración \" {query}\".",
     "BACK": "Ajustes",
     "SECTIONS": {
@@ -1359,6 +1359,7 @@
         "HINT": "Trae a los clientes o llévalos.",
         "KEYWORDS": "datos de exportación csv"
       }
-    }
+    },
+    "OVERVIEW": "Vista general"
   }
 }

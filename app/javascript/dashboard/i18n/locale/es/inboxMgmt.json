@@ -1704,19 +1704,20 @@
       "ESSENTIALS": {
         "TITLE": "Esenciales",
         "DESCRIPTION": "Lo que los visitantes ven primero en su sitio web.",
-        "POSITION": "Posición de lanzamiento",
+        "POSITION": "Posición del botón",
         "LAUNCHER_STYLE": {
-          "LABEL": "Estilo de lanza",
-          "STANDARD": "Icon sólo",
-          "EXPANDED": "Icono y texto"
+          "LABEL": "Estilo del botón",
+          "STANDARD": "Solo icono",
+          "EXPANDED": "Icono y texto",
+          "EMBEDDED": "Predeterminado del sitio web"
         },
-        "LAUNCHER_TEXT": "Texto del lanzamiento"
+        "LAUNCHER_TEXT": "Texto del botón"
       },
       "INSTALLATION": {
         "TITLE": "Instalación",
         "DESCRIPTION": "Pruebe este snippet antes de la etiqueta del cuerpo de cierre en cada página donde debe aparecer el chat.",
         "COPY": "Copiado",
-        "SNIPPET_CHANGED": "La configuración del lanzador cambió. Guardar, luego copiar el snippet de nuevo y reemplazarlo en su sitio web.",
+        "SNIPPET_CHANGED": "Ha cambiado la posición del botón de chat o la configuración de la pantalla de inicio. Guarda los cambios, vuelve a copiar el código y sustitúyelo en tu sitio web.",
         "CHECK": "Instalación de comprobación",
         "COPIED": "Fragmento copiado",
         "SCRIPT": "Código de instalación"
@@ -1824,7 +1825,6 @@
       },
       "BRAND": "Marca y color",
       "LAUNCHER": "Botón de chat",
-      "LAUNCHER_HELP": "Los visitantes abren el chat con este botón en tu sitio. Para cambiar su posición, estilo o texto, actualiza el código de inserción.",
       "REPLIES": "Saludo y tiempo de respuesta",
       "CHAT_OPTIONS": "Controles del chat",
       "SENDER": "Identidad del remitente",
@@ -1861,7 +1861,8 @@
       "RATING_EMOJI": "Emojis",
       "RATING_STARS": "Estrellas",
       "AGENT_CONNECTION": "Conexión del agente",
-      "AGENT_CONNECTED": "Conectado a este canal"
+      "AGENT_CONNECTED": "Conectado a este canal",
+      "LAUNCHER_DESCRIPTION": "Los visitantes verán el estilo y el texto guardados la próxima vez que carguen la página. Para cambiar la posición, actualiza el código de inserción."
     }
   }
 }

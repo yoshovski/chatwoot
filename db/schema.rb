@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_11_21_090100) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_23_220000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1087,6 +1087,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_11_21_090100) do
     t.jsonb "conversation_starters", default: [], null: false
     t.boolean "demo_mode_enabled", default: false, null: false
     t.string "demo_slug"
+    t.string "launcher_style"
+    t.string "launcher_title"
     t.index ["demo_slug"], name: "index_channel_web_widgets_on_demo_slug", unique: true
     t.index ["hmac_token"], name: "index_channel_web_widgets_on_hmac_token", unique: true
     t.index ["website_token"], name: "index_channel_web_widgets_on_website_token", unique: true

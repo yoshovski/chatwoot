@@ -72,7 +72,7 @@
     "UNSUPPORTED_MESSAGE_FACEBOOK": "Este mensaje no es compatible. Puedes ver este mensaje en la aplicación de Facebook Messenger.",
     "UNSUPPORTED_MESSAGE_INSTAGRAM": "Este mensaje no es compatible. Puedes ver este mensaje en la aplicación de Instagram.",
     "UNSUPPORTED_MESSAGE_TIKTOK": "Este mensaje no está soportado. Puede ver este mensaje en la aplicación TikTok.",
-    "UNSUPPORTED_MESSAGE_WHATSAPP": "Este mensaje no es compatible. Puedes ver este mensaje en la aplicación de WhatsApp.",
+    "UNSUPPORTED_MESSAGE_WHATSAPP": "Mensaje de WhatsApp no disponible",
     "WHATSAPP_FLOW_RESPONSE": "Envió una respuesta de flujo",
     "WHATSAPP_REFERRAL": {
       "AD": "Publicidad"
@@ -465,7 +465,17 @@
       },
       "LEAD_SAVED": "Perspectiva de venta guardada: {type}"
     },
-    "AI_BADGE": "IA"
+    "AI_BADGE": "IA",
+    "WHATSAPP_UNAVAILABLE": {
+      "HELP": "WhatsApp no compartió el contenido. Pide al remitente que reenvíe el mensaje como texto.",
+      "CODE": "Error de Meta {code}",
+      "ACCOUNT": "Este enlace usa la cuenta de WhatsApp de este dispositivo. Comprueba primero que has iniciado sesión con el número de la empresa.",
+      "COPY": "Copiar solicitud de reenvío",
+      "REQUEST": "No hemos podido leer tu último mensaje de WhatsApp. ¿Podrías reenviarlo como texto sin formato?",
+      "COPIED": "Solicitud copiada. Pégala en una respuesta y revísala antes de enviarla.",
+      "COPY_FAILED": "No se pudo copiar la solicitud. Pide al remitente que reenvíe el mensaje como texto.",
+      "OPEN": "Abrir chat en WhatsApp"
+    }
   },
   "EMAIL_TRANSCRIPT": {
     "TITLE": "Enviar transcripción de la conversación",

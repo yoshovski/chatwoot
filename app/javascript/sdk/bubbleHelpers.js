@@ -18,21 +18,21 @@ export const chatBubble = document.createElement('button');
 export const closeBubble = document.createElement('button');
 export const notificationBubble = document.createElement('span');
 
+const bubbleLabel = document.createElement('div');
+bubbleLabel.id = 'woot-widget--expanded__text';
+
 export const setBubbleText = bubbleText => {
-  if (isExpandedView(window.$chatwoot.type)) {
-    const textNode = document.getElementById('woot-widget--expanded__text');
-    textNode.innerText = bubbleText;
+  const expanded = isExpandedView(window.$chatwoot.type);
+  chatBubble.classList.toggle('woot-widget--expanded', expanded);
+  if (expanded) {
+    bubbleLabel.innerText = bubbleText;
+    if (!bubbleLabel.parentNode) chatBubble.appendChild(bubbleLabel);
+  } else {
+    bubbleLabel.remove();
   }
 };
 
-export const createBubbleIcon = ({
-  className,
-  path,
-  target,
-  iconColor,
-  textColor,
-}) => {
-  let bubbleClassName = `${className} woot-elements--${window.$chatwoot.position}`;
+export const createBubbleIcon = ({ className, path, target, iconColor }) => {
   const bubbleIcon = document.createElementNS(
     'http://www.w3.org/2000/svg',
     'svg'
@@ -54,16 +54,7 @@ export const createBubbleIcon = ({
   bubbleIcon.appendChild(bubblePath);
   target.appendChild(bubbleIcon);
 
-  if (isExpandedView(window.$chatwoot.type)) {
-    const textNode = document.createElement('div');
-    textNode.id = 'woot-widget--expanded__text';
-    textNode.innerText = '';
-    textNode.style.color = textColor;
-    target.appendChild(textNode);
-    bubbleClassName += ' woot-widget--expanded';
-  }
-
-  target.className = bubbleClassName;
+  target.className = `${className} woot-elements--${window.$chatwoot.position}`;
   target.title = 'Open chat window';
   return target;
 };

@@ -12,7 +12,7 @@ defineProps({
   nameError: { type: String, default: '' },
 });
 
-defineEmits(['uploadAvatar', 'deleteAvatar']);
+defineEmits(['uploadAvatar', 'deleteAvatar', 'previewLauncher']);
 
 const form = defineModel('form', { type: Object, required: true });
 
@@ -72,7 +72,7 @@ const bubbleTypeOptions = computed(() => [
   </WidgetSection>
   <WidgetSection
     :title="$t('INBOX_MGMT.WEBSITE_SETTINGS.LAUNCHER')"
-    :help="$t('INBOX_MGMT.WEBSITE_SETTINGS.LAUNCHER_HELP')"
+    :description="$t('INBOX_MGMT.WEBSITE_SETTINGS.LAUNCHER_DESCRIPTION')"
   >
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div class="flex min-w-0 flex-col gap-1.5">
@@ -94,9 +94,17 @@ const bubbleTypeOptions = computed(() => [
           v-model="form.bubbleType"
           stretch
           :options="bubbleTypeOptions"
+          :placeholder="
+            form.bubbleType
+              ? ''
+              : $t(
+                  'INBOX_MGMT.WIDGET_SETTINGS.ESSENTIALS.LAUNCHER_STYLE.EMBEDDED'
+                )
+          "
           :aria-label="
             $t('INBOX_MGMT.WIDGET_SETTINGS.ESSENTIALS.LAUNCHER_STYLE.LABEL')
           "
+          @update:model-value="$emit('previewLauncher')"
         />
       </div>
     </div>
@@ -104,12 +112,14 @@ const bubbleTypeOptions = computed(() => [
     <Input
       v-if="form.bubbleType === 'expanded_bubble'"
       v-model="form.launcherTitle"
+      maxlength="120"
       :label="$t('INBOX_MGMT.WIDGET_SETTINGS.ESSENTIALS.LAUNCHER_TEXT')"
       :placeholder="
         $t(
           'INBOX_MGMT.WIDGET_BUILDER.WIDGET_OPTIONS.WIDGET_BUBBLE_LAUNCHER_TITLE.PLACE_HOLDER'
         )
       "
+      @focus="$emit('previewLauncher')"
     />
   </WidgetSection>
 </template>

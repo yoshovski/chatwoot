@@ -29,7 +29,7 @@ const CHANNEL_KEYS = [
   'widgetIconColor',
 ];
 
-// Settings the SDK applies on a website (from the install snippet); the preview applies them itself.
+// Settings the SDK applies on a website. The preview applies them itself.
 // opener is reserved for proactive openers and isn't drawn yet. testMode unlocks the composer.
 const LAUNCHER_KEYS = [
   'bubbleType',

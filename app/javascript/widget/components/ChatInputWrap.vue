@@ -80,7 +80,7 @@ export default {
       attentionState.draft = value;
     },
     isWidgetOpen(isWidgetOpen) {
-      if (isWidgetOpen) {
+      if (isWidgetOpen && !this.isPreview) {
         this.focusInput();
       }
     },
@@ -90,7 +90,7 @@ export default {
     attentionState.composing = false;
   },
   mounted() {
-    if (this.isWidgetOpen) {
+    if (this.isWidgetOpen && !this.isPreview) {
       this.focusInput();
     }
   },
@@ -189,6 +189,7 @@ export default {
       id="chat-input"
       ref="chatInput"
       v-model="userInput"
+      :focus-on-mount="!isPreview"
       :rows="1"
       :aria-label="$t('CHAT_PLACEHOLDER')"
       :placeholder="$t('CHAT_PLACEHOLDER')"

@@ -95,17 +95,11 @@ const readCollapsed = () => {
 };
 const collapsed = ref(readCollapsed());
 
-const panelItems = computed(() =>
-  websitePanel.value
-    ? websiteNavigation.value
-    : activeModule.value?.children || []
-);
-// A section without pages (Home) is the page itself: no panel, full width.
-const PANEL_LESS = ['Settings'];
-const hasPanel = item =>
-  Boolean(item?.children) &&
-  (!PANEL_LESS.includes(item.name) ||
-    (item.name === 'Settings' && websitePanel.value));
+const panelItems = computed(() => {
+  const pages = activeModule.value?.children || [];
+  return websitePanel.value ? [...websiteNavigation.value, ...pages] : pages;
+});
+const hasPanel = item => Boolean(item?.children?.length);
 const conversationSection = computed(
   () => activeModule.value?.name === 'Conversation'
 );
@@ -196,9 +190,8 @@ const selectModule = item => {
     toggleCollapsed(item.name);
     return;
   }
-  // A section without a panel opens its home again, e.g. back to the
-  // settings cards from a settings page.
-  if (isActive(item) && websitePanel.value && item.to) {
+  // The gear is also a shortcut back to the searchable overview.
+  if (item.name === 'Settings' && item.to) {
     router.push(item.to);
     emit('navigate');
     return;
@@ -284,16 +277,6 @@ watch(
       type="button"
       :aria-label="settingsModule.label"
       :aria-current="isActive(settingsModule) ? 'true' : undefined"
-      :aria-expanded="
-        isActive(settingsModule) && hasPanel(settingsModule)
-          ? showPanel
-          : undefined
-      "
-      :aria-controls="
-        isActive(settingsModule) && hasPanel(settingsModule)
-          ? 'co-section-panel'
-          : undefined
-      "
       class="flex size-12 shrink-0 items-center justify-center rounded-2xl transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
       :class="
         isActive(settingsModule)
@@ -436,14 +419,17 @@ watch(
                 :label="child.label"
                 :children="child.children"
                 :active-child="
-                  websitePanel
-                    ? activeWebsitePage
-                    : child.children.includes(activeLeaf)
-                      ? activeLeaf
+                  child.children.includes(activeLeaf)
+                    ? activeLeaf
+                    : websitePanel && child.children.includes(activeWebsitePage)
+                      ? activeWebsitePage
                       : undefined
                 "
                 is-expanded
-                collapsible
+                :collapsible="
+                  activeModule.name !== 'Settings' ||
+                  websiteNavigation.includes(child)
+                "
                 :sort-options="child.sortOptions"
                 :active-sort="child.activeSort"
                 @update-sort="child.onSortChange?.($event)"

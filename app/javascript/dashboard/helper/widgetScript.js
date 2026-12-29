@@ -8,7 +8,7 @@ export const dedentScript = text => {
   return lines.map(line => line.slice(shared)).join('\n');
 };
 
-// The install snippet with the launcher settings the SDK reads from window.chatwootSettings.
+// The install snippet with the options the SDK reads from window.chatwootSettings.
 export const buildInstallSnippet = (script, { showHome, ...settings }) => {
   if (!script) return '';
   const options = showHome ? settings : { ...settings, showHome };

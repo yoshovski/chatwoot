@@ -936,7 +936,9 @@
           "SAVE": "salvare",
           "SAVED": "Salvata. Chiedi di nuovo di vedere la nuova risposta.",
           "ERROR": "Non ho potuto salvare. Per favore, riprovate."
-        }
+        },
+        "INLINE_TITLE": "Chat di prova",
+        "INLINE_HINT": "Prosegui la conversazione di esempio. Le prove usano le impostazioni salvate e non appaiono in Conversazioni."
       }
     },
     "PAYWALL": {
@@ -3193,17 +3195,26 @@
         }
       },
       "RULES": {
-        "ALWAYS_TITLE": "sempre",
-        "ALWAYS_DESC": "Le abitudini di lavoro {name} vengono seguite in ogni risposta.",
-        "NEVER_TITLE": "Non discutere mai",
+        "ALWAYS_TITLE": "Linee guida per le risposte",
+        "ALWAYS_DESC": "Come deve rispondere {name} ai clienti.",
+        "NEVER_TITLE": "Temi esclusi",
         "NEVER_DESC": "Argomenti {name} rifiuta educatamente.",
-        "CANT_TITLE": "Non posso farlo, offri invece",
+        "CANT_TITLE": "Limiti e alternative",
         "CANT_DESC": "Le richieste {name} non possono essere gestite e cosa offrire invece.",
         "DECLINE_TITLE": "Come {name} dice di no",
-        "DECLINE_PANEL_DESC": "Da utilizzare quando un cliente chiede qualcosa nella sezione \"Non discutere mai\".",
+        "DECLINE_PANEL_DESC": "Usato quando un cliente fa una domanda su un tema escluso.",
         "DEFAULT_DECLINE": "Testo predefinito",
         "LIMIT_COUNT": "Nessun limite | 1 limite | {count} limiti",
-        "MANAGE_LIMITS": "gestire"
+        "MANAGE_LIMITS": "gestire",
+        "GUIDELINES": "Linee guida",
+        "TOPICS": "Temi esclusi",
+        "LIMITS": "Limiti",
+        "EDIT": "Modifica regola",
+        "DELETE": "Elimina regola",
+        "SAVE": "Salva regola",
+        "CANCEL": "Annulla modifica",
+        "ADD_RULE": "Aggiungi regola",
+        "APPLIES_TO": "Si applica a"
       },
       "CUSTOMER_DATA": {
         "TITLE": "Cosa può utilizzare {name} su un cliente",

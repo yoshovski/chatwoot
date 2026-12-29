@@ -151,7 +151,9 @@ const save = async () => {
 
   try {
     await store.dispatch('inboxes/updateInbox', payload);
-    LocalStorage.set(storageKey.value, scriptSettings.value);
+    if (hasUnsavedSnippet.value) {
+      LocalStorage.set(storageKey.value, scriptSettings.value);
+    }
     resetForm();
     useAlert(t('INBOX_MGMT.EDIT.API.SUCCESS_MESSAGE'));
   } catch (error) {
@@ -311,6 +313,7 @@ resetForm();
           v-model:form="form"
           inbox-icon="i-lucide-message-circle"
           :name-error="nameError"
+          @preview-launcher="selectPreviewView('launcher')"
           @upload-avatar="uploadAvatar"
           @delete-avatar="deleteAvatar"
         />

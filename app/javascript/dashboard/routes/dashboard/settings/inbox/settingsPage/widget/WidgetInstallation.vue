@@ -15,7 +15,6 @@ const props = defineProps({
   inboxId: { type: Number, required: true },
   snippet: { type: String, required: true },
   savedWebsiteUrl: { type: String, default: '' },
-  // The snippet's launcher settings differ from the saved ones until the page is saved.
   hasUnsavedSnippet: { type: Boolean, default: false },
 });
 

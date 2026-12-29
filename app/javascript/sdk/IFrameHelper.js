@@ -36,7 +36,11 @@ import {
   setMuted,
   watchHostAttention,
 } from './attentionHelper';
-import { getWidgetStyle, isFlatWidgetStyle } from './settingsHelper';
+import {
+  getBubbleView,
+  getWidgetStyle,
+  isFlatWidgetStyle,
+} from './settingsHelper';
 import { popoutChatWindow } from '../widget/helpers/popoutHelper';
 
 const updateAuthCookie = (cookieContent, baseDomain = '') =>
@@ -150,6 +154,11 @@ export const IFrameHelper = {
         channelConfig.widgetStyle || window.$chatwoot.widgetStyle
       );
       window.$chatwoot.widgetStyle = widgetStyle;
+      // An inbox choice replaces both snippet values, even when the title was cleared.
+      if (channelConfig.launcherStyle) {
+        window.$chatwoot.type = getBubbleView(channelConfig.launcherStyle);
+        window.$chatwoot.launcherTitle = channelConfig.launcherTitle || '';
+      }
       updateAuthCookie(message.config.authToken, window.$chatwoot.baseDomain);
       window.$chatwoot.hasLoaded = true;
       const campaignsSnoozedTill = Cookies.get('cw_snooze_campaigns_till');
@@ -178,6 +187,7 @@ export const IFrameHelper = {
         widgetHeight: channelConfig.widgetHeight,
         widgetStyle,
       });
+      setBubbleText(window.$chatwoot.launcherTitle);
       IFrameHelper.toggleCloseButton();
 
       if (window.$chatwoot.user) {
@@ -369,7 +379,6 @@ export const IFrameHelper = {
       path: bubbleSVG,
       target: chatBubble,
       iconColor,
-      textColor,
     });
 
     addClasses(closeBubble, closeBtnClassName);

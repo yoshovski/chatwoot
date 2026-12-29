@@ -66,6 +66,7 @@ const MessageControl = Symbol('MessageControl');
  * @property {EmailContent} [email] - Email content and metadata
  * @property {string|null} [ccEmail] - CC email addresses
  * @property {string|null} [bccEmail] - BCC email addresses
+ * @property {{code?: number, title?: string, details?: string}} [whatsappError] - Meta error for an unavailable WhatsApp message
  * @property {Object} [whatsappFlowResponse] - WhatsApp Flow response metadata
  * @property {Record<string, unknown>|string} [whatsappFlowResponse.responseJson] - Structured fields or the raw response submitted by the contact
  * @property {Object} [referral] - WhatsApp click-to-chat ad metadata

@@ -52,6 +52,7 @@ json.selected_feature_flags resource.channel.try(:selected_feature_flags)
 json.reply_time resource.channel.try(:reply_time)
 json.reply_time_message resource.channel.try(:reply_time_message)
 if resource.web_widget?
+  json.extract! resource.channel, :launcher_style, :launcher_title
   json.hmac_token resource.channel.try(:hmac_token) if Current.account_user&.administrator?
   json.pre_chat_form_enabled resource.channel.try(:pre_chat_form_enabled)
   json.pre_chat_form_options resource.channel.try(:pre_chat_form_options)
@@ -154,7 +155,7 @@ json.bot_name resource.channel.try(:bot_name) if resource.telegram?
 ### WhatsApp Channel
 if resource.whatsapp?
   json.connection_configured resource.channel.provider_config.to_h['api_key'].present?
-  json.phone_number_health resource.channel.phone_number_health.slice('status', 'quality_rating', 'platform_type', 'throughput_level')
+  json.phone_number_health resource.channel.phone_number_health.slice(*%w[status quality_rating platform_type throughput_level is_on_biz_app])
   json.health_check_failed resource.channel.phone_number_health_error.present?
   message_templates = resource.channel.try(:message_templates)
   json.message_templates message_templates.is_a?(Array) ? message_templates : []

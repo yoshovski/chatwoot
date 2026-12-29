@@ -1704,20 +1704,21 @@
       "ESSENTIALS": {
         "TITLE": "Elementi essenziali",
         "DESCRIPTION": "Quali visitatori vedono prima sul tuo sito web.",
-        "POSITION": "Posizione del lanciatore",
+        "POSITION": "Posizione del pulsante",
         "LAUNCHER_STYLE": {
-          "LABEL": "Stile Launcher",
-          "STANDARD": "Icon solo",
-          "EXPANDED": "Icona e testo"
+          "LABEL": "Stile del pulsante",
+          "STANDARD": "Solo icona",
+          "EXPANDED": "Icona e testo",
+          "EMBEDDED": "Predefinito del sito"
         },
-        "LAUNCHER_TEXT": "Testo del lanciatore"
+        "LAUNCHER_TEXT": "Testo del pulsante"
       },
       "INSTALLATION": {
         "TITLE": "Installazione",
         "DESCRIPTION": "Incollare questo snippet prima del tag del corpo di chiusura in ogni pagina in cui la chat dovrebbe apparire.",
         "COPY": "Copia",
         "COPIED": "Snippet copiato",
-        "SNIPPET_CHANGED": "Le impostazioni del lanciatore sono cambiate. Salvare, quindi copiare nuovamente lo snippet e sostituirlo sul tuo sito.",
+        "SNIPPET_CHANGED": "La posizione del pulsante della chat o la configurazione della schermata iniziale è cambiata. Salva le modifiche, copia di nuovo il codice e sostituiscilo sul sito.",
         "CHECK": "Controllare l'installazione",
         "SCRIPT": "Codice di installazione"
       },
@@ -1824,7 +1825,6 @@
       },
       "BRAND": "Marchio e colore",
       "LAUNCHER": "Pulsante di chat",
-      "LAUNCHER_HELP": "I visitatori aprono la chat con questo pulsante sul tuo sito. Per cambiarne la posizione, lo stile o il testo, aggiorna il codice di incorporamento.",
       "REPLIES": "Saluto e tempo di risposta",
       "CHAT_OPTIONS": "Controlli della chat",
       "SENDER": "Identità del mittente",
@@ -1861,7 +1861,8 @@
       "RATING_EMOJI": "Emoji",
       "RATING_STARS": "Stelle",
       "AGENT_CONNECTION": "Collegamento dell’agente",
-      "AGENT_CONNECTED": "Collegato a questo canale"
+      "AGENT_CONNECTED": "Collegato a questo canale",
+      "LAUNCHER_DESCRIPTION": "I visitatori vedranno lo stile e il testo salvati al prossimo caricamento della pagina. Per cambiare la posizione, aggiorna il codice di incorporamento."
     }
   }
 }
