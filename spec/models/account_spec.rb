@@ -60,7 +60,8 @@ RSpec.describe Account do
   end
 
   describe 'captain defaults for new accounts' do
-    it 'does not store Captain model overrides or enable premium Captain features' do
+    it 'keeps Captain disabled without saved overrides on unpaid self-hosted accounts' do
+      allow(ChatwootApp).to receive(:self_hosted_paid?).and_return(false)
       InstallationConfig.find_or_initialize_by(name: 'ACCOUNT_LEVEL_FEATURE_DEFAULTS').update!(
         value: Featurable::FEATURE_LIST,
         locked: true
@@ -446,21 +447,21 @@ RSpec.describe Account do
         end
       end
 
-      it 'returns GPT-5.2 for assistant when Captain V2 is enabled' do
+      it 'returns GPT-6 Luna for assistant when Captain V2 is enabled' do
         account.enable_features!('captain_integration_v2')
 
-        expect(account.captain_preferences[:models]['assistant']).to eq('gpt-5.2')
+        expect(account.captain_preferences[:models]['assistant']).to eq('gpt-6-luna')
         expect(account.reload.captain_models).to be_nil
       end
     end
 
     describe 'with saved model preferences' do
       it 'returns saved preferences merged with defaults' do
-        account.update!(captain_models: { 'editor' => 'gpt-4.1-mini', 'assistant' => 'gpt-5.2' })
+        account.update!(captain_models: { 'editor' => 'gpt-5-mini', 'assistant' => 'gpt-5.2' })
 
         prefs = account.captain_preferences
 
-        expect(prefs[:models]['editor']).to eq('gpt-4.1-mini')
+        expect(prefs[:models]['editor']).to eq('gpt-5-mini')
         expect(prefs[:models]['assistant']).to eq('gpt-5.2')
         expect(prefs[:models]['copilot']).to eq(Llm::Models.default_model_for('copilot'))
       end
@@ -479,6 +480,20 @@ RSpec.describe Account do
     end
 
     describe 'validation' do
+      it 'ignores a saved GPT-4.1 override without blocking updates to other settings' do
+        # Simulate a choice saved before GPT-4.1 was removed from the catalog.
+        account.captain_models = { 'editor' => 'gpt-4.1' }
+        account.save!(validate: false)
+        account.reload
+
+        expect(account.captain_editor_model).to eq('gpt-6-luna')
+        account.update!(captain_models: account.captain_models.merge('assistant' => 'gpt-5.2'))
+        expect(account.reload.captain_assistant_model).to eq('gpt-5.2')
+
+        account.captain_models = { 'editor' => 'gpt-4.1-mini' }
+        expect(account).not_to be_valid
+      end
+
       it 'rejects invalid model for a feature' do
         account.captain_models = { 'label_suggestion' => 'gpt-5.1' }
 
@@ -487,13 +502,13 @@ RSpec.describe Account do
       end
 
       it 'accepts valid model for a feature' do
-        account.captain_models = { 'editor' => 'gpt-4.1-mini', 'label_suggestion' => 'gpt-5-mini' }
+        account.captain_models = { 'editor' => 'gpt-5-mini', 'label_suggestion' => 'gpt-5-mini' }
 
         expect(account).to be_valid
       end
 
       it 'rejects unknown feature keys' do
-        account.captain_models = { 'unknown_feature' => 'gpt-4.1' }
+        account.captain_models = { 'unknown_feature' => 'gpt-5.1' }
 
         expect(account).not_to be_valid
         expect(account.errors[:captain_models]).to include("'unknown_feature' is not a known feature")

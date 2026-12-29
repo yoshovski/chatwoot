@@ -7,14 +7,6 @@ providers:
     display_name: 'Gemini'
 
 models:
-  gpt-4.1:
-    provider: openai
-    display_name: 'GPT-4.1'
-    credit_multiplier: 3
-  gpt-4.1-mini:
-    provider: openai
-    display_name: 'GPT-4.1 Mini'
-    credit_multiplier: 1
   gpt-5.1:
     provider: openai
     display_name: 'GPT-5.1'
@@ -79,9 +71,7 @@ features:
     models:
       [
         gpt-6-luna,
-        gpt-4.1-mini,
         gpt-5-mini,
-        gpt-4.1,
         gpt-5.1,
         gpt-5.2,
       ]
@@ -92,9 +82,7 @@ features:
       [
         gpt-6-luna,
         gemini-3.5-flash-lite,
-        gpt-4.1-mini,
         gpt-5-mini,
-        gpt-4.1,
         gpt-5.1,
         gpt-5.2,
         claude-haiku-4.5,
@@ -106,9 +94,7 @@ features:
     models:
       [
         gpt-6-luna,
-        gpt-4.1-mini,
         gpt-5-mini,
-        gpt-4.1,
         gpt-5.1,
         gpt-5.2,
         claude-haiku-4.5,
@@ -116,14 +102,12 @@ features:
         gemini-3-flash,
         gemini-3-pro,
       ]
-    default: gpt-4.1
+    default: gpt-6-luna
   copilot:
     models:
       [
         gpt-6-luna,
-        gpt-4.1-mini,
         gpt-5-mini,
-        gpt-4.1,
         gpt-5.1,
         gpt-5.2,
         claude-haiku-4.5,
@@ -131,13 +115,12 @@ features:
         gemini-3-flash,
         gemini-3-pro,
       ]
-    default: gpt-4.1
+    default: gpt-6-luna
   label_suggestion:
     models:
       [
         gpt-6-luna,
         gemini-3.5-flash-lite,
-        gpt-4.1-mini,
         gpt-5-mini,
         gemini-3-flash,
         claude-haiku-4.5,
@@ -147,9 +130,7 @@ features:
     models:
       [
         gpt-6-luna,
-        gpt-4.1-mini,
         gpt-5-mini,
-        gpt-4.1,
         gpt-5.1,
         gpt-5.2,
         claude-haiku-4.5,
@@ -162,9 +143,7 @@ features:
     models:
       [
         gpt-6-luna,
-        gpt-4.1-mini,
         gpt-5-mini,
-        gpt-4.1,
         gpt-5.1,
         gpt-5.2,
         claude-haiku-4.5,
@@ -177,9 +156,7 @@ features:
     models:
       [
         gpt-6-luna,
-        gpt-4.1-mini,
         gpt-5-mini,
-        gpt-4.1,
         gpt-5.1,
         gpt-5.2,
         claude-haiku-4.5,
@@ -193,9 +170,7 @@ features:
       [
         gpt-6-luna,
         gemini-3.5-flash-lite,
-        gpt-4.1-mini,
         gpt-5-mini,
-        gpt-4.1,
         gpt-5.1,
         gpt-5.2,
         claude-haiku-4.5,
@@ -208,9 +183,7 @@ features:
     models:
       [
         gpt-6-luna,
-        gpt-4.1-mini,
         gpt-5-mini,
-        gpt-4.1,
         gpt-5.1,
         gpt-5.2,
       ]
@@ -219,9 +192,7 @@ features:
     models:
       [
         gpt-6-luna,
-        gpt-4.1-mini,
         gpt-5-mini,
-        gpt-4.1,
         gpt-5.1,
         gpt-5.2,
         claude-haiku-4.5,
@@ -234,8 +205,6 @@ features:
     models:
       [
         gpt-6-luna,
-        gpt-4.1,
-        gpt-4.1-mini,
         gpt-5-mini,
         gpt-5.1,
         gpt-5.2,
@@ -246,7 +215,6 @@ features:
       [
         gpt-6-luna,
         gemini-3.5-flash-lite,
-        gpt-4.1-mini,
         gpt-5-mini,
       ]
     default: gpt-6-luna

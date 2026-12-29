@@ -11,6 +11,10 @@ RSpec.describe Llm::BaseAiService do
   end
 
   describe '#initialize' do
+    it 'defaults to Luna without a feature or installation model' do
+      expect(service.model).to eq('gpt-6-luna')
+    end
+
     it 'uses the installation model when no feature is provided' do
       create(:installation_config, name: 'CAPTAIN_OPEN_AI_MODEL', value: 'gpt-4.1-nano')
 
@@ -36,7 +40,7 @@ RSpec.describe Llm::BaseAiService do
       create(:installation_config, name: 'CAPTAIN_OPEN_AI_MODEL', value: 'gpt-4.1-nano')
       account.enable_features!('captain_integration_v2')
 
-      expect(described_class.new(feature: 'assistant', account: account).model).to eq('gpt-5.2')
+      expect(described_class.new(feature: 'assistant', account: account).model).to eq('gpt-6-luna')
       expect(account.reload.captain_models).to be_nil
     end
 
