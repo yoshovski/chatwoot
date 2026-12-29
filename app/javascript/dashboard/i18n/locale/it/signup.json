@@ -62,7 +62,7 @@
       "SPAM_HINT": "Nessun messaggio dopo pochi minuti? Controllare la cartella spam."
     },
     "DESCRIPTION": "Il tuo agente AI risponde ai tuoi clienti dal tuo negozio, tra pochi minuti.",
-    "PLAN_TRIAL": "{plan} prova · 14 giorni · nessuna carta",
+    "PLAN_TRIAL": "Prova di {plan} · 1 giorno · senza carta di credito | Prova di {plan} · {count} giorni · senza carta di credito",
     "PANEL": {
       "TITLE": "Il tuo agente dell'AI, vivi sul tuo sito",
       "DESCRIPTION": "Risponde ai vostri prodotti e pagine, nella lingua del vostro cliente, giorno e notte."

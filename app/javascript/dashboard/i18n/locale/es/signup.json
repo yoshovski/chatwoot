@@ -62,7 +62,7 @@
       "SPAM_HINT": "¿No hay email después de unos minutos? Revise su carpeta de spam."
     },
     "DESCRIPTION": "Su agente AI responde a sus clientes de su propia tienda, en minutos.",
-    "PLAN_TRIAL": "{plan} juicio · 14 días · no tarjeta",
+    "PLAN_TRIAL": "Prueba de {plan} · 1 día · sin tarjeta | Prueba de {plan} · {count} días · sin tarjeta",
     "PANEL": {
       "TITLE": "Su agente de inteligencia artificial, vive en su sitio",
       "DESCRIPTION": "Responde de sus productos y páginas, en el idioma, día y noche de su cliente."
