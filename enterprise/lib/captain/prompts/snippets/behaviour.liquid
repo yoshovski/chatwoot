@@ -1,13 +1,13 @@
 {% comment %}
 ChatOctave's fixed behaviour (Captain::Behaviour), the same in every reply prompt. Pass `behaviour` from the prompt context.
-section 'identity': the adaptive role and the first-reply welcome. section 'limits': what the agent can't do.
+Render the role and limits before turn-specific context so first and later replies share a cacheable prefix.
+Render the greeting separately because it depends on this turn.
 Route wording stays as flags: direct_answer (no tools this turn), scenario_agent (has its own role; offers through tools).
 {% endcomment -%}
 {% case section -%}
-{% when 'identity' -%}
-{% unless scenario_agent -%}
+{% when 'role' -%}
 {% render 'role', name: behaviour.name, product_name: behaviour.product_name -%}
-{% endunless -%}
+{% when 'greeting' -%}
 {% render 'greeting', first_ai_reply: first_ai_reply, welcomed_early: welcomed_early, returning_visitor: returning_visitor -%}
 {% when 'limits' -%}
 {% render 'limits', limits: behaviour.limits, direct_answer: direct_answer, scenario_agent: scenario_agent -%}
