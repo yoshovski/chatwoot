@@ -5,6 +5,7 @@ class Whatsapp::IncomingMessageBaseService
   include ::Whatsapp::IncomingMessageServiceHelpers
   include ::Whatsapp::IncomingMessageIdentifierHelper
   include ::Whatsapp::IncomingContactMessageHandler
+  include ::Whatsapp::UnsupportedMessageHandler
 
   pattr_initialize [:inbox!, :params!, :outgoing_echo, { locked_sender_id: nil }]
 
@@ -27,15 +28,12 @@ class Whatsapp::IncomingMessageBaseService
   private
 
   def process_messages
-    # We don't support reactions & ephemeral message now, we need to skip processing the message
-    # if the webhook event is a reaction or an ephermal message or an unsupported message.
     return if unprocessable_message_type?(message_type)
 
-    # Multiple webhook events can be received for the same message due to
-    # misconfigurations in the Meta business manager account.
-    # We use an atomic Redis SET NX to prevent concurrent workers from both
-    # processing the same message simultaneously.
-    return if find_message_by_source_id(messages_data.first[:id])
+    # A redelivery can fill an existing placeholder even while the original Redis
+    # dedup lock is still active. The database row serializes competing repairs.
+    return recover_unsupported_message if find_message_by_source_id(messages_data.first[:id])
+
     return unless lock_message_source_id!
 
     set_contact
@@ -67,7 +65,7 @@ class Whatsapp::IncomingMessageBaseService
     Messages::StatusUpdateService.new(message, status[:status], external_error).perform
   end
 
-  def create_messages
+  def create_messages(placeholder: nil)
     message = messages_data.first
     return create_unsupported_message(message) if message_type == 'unsupported'
 
@@ -75,25 +73,20 @@ class Whatsapp::IncomingMessageBaseService
 
     process_in_reply_to(message)
 
-    message_type == 'contacts' ? create_contact_messages(message) : create_regular_message(message)
+    if message_type == 'contacts'
+      create_contact_messages(message, placeholder: placeholder)
+    else
+      create_regular_message(message, placeholder: placeholder)
+    end
   end
 
-  # WhatsApp delivers messages it cannot render (e.g. coexistence companion-device syncs that
-  # fail with error 131060) as type: unsupported with no content. We still persist a placeholder
-  # so the contact/conversation isn't created "headless" and agents know to check the WhatsApp app.
-  def create_unsupported_message(message)
-    log_error(message) if error_webhook_event?(message)
-    process_in_reply_to(message)
-    create_message(message, source_id: message[:id])
-    @message.content = I18n.t('conversations.messages.whatsapp.unsupported_message')
-    @message.content_attributes = @message.content_attributes.merge(is_unsupported: true)
-    @message.save!
-  end
-
-  def create_regular_message(message)
-    create_message(message, source_id: message[:id])
+  def create_regular_message(message, placeholder: nil)
+    create_message(message, source_id: message[:id], placeholder: placeholder)
     attach_files
     attach_location if message_type == 'location'
+    # A failed media download must not consume the chance to recover on a later retry.
+    return if placeholder && MEDIA_TYPES.include?(message_type) && @message.attachments.empty?
+
     @message.save!
   end
 
@@ -161,18 +154,18 @@ class Whatsapp::IncomingMessageBaseService
     )
   end
 
-  def create_message(message, source_id: nil, content_attributes_source: message)
-    @message = @conversation.messages.build(
-      content: message_content(message),
+  def create_message(message, source_id: nil, content_attributes_source: message, placeholder: nil)
+    @message = placeholder || @conversation.messages.build(
       account_id: @inbox.account_id,
       inbox_id: @inbox.id,
       message_type: outgoing_echo ? :outgoing : :incoming,
       # Set status to :delivered for echo messages to prevent SendReplyJob from trying to send them
       status: outgoing_echo ? :delivered : :sent,
       sender: outgoing_echo ? nil : @contact,
-      source_id: (source_id || message[:id]).to_s,
-      content_attributes: message_content_attributes(content_attributes_source)
+      source_id: (source_id || message[:id]).to_s
     )
+    @message.content = message_content(message)
+    @message.content_attributes = @message.content_attributes.except('is_unsupported').merge(message_content_attributes(content_attributes_source))
   end
 
   def message_content_attributes(message)

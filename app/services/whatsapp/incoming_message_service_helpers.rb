@@ -73,7 +73,7 @@ module Whatsapp::IncomingMessageServiceHelpers
   end
 
   def error_webhook_event?(message)
-    message.key?('errors')
+    message[:errors].present?
   end
 
   def log_error(message)
@@ -97,9 +97,9 @@ module Whatsapp::IncomingMessageServiceHelpers
   end
 
   def find_message_by_source_id(source_id)
-    return unless source_id
+    return if source_id.blank?
 
-    @message = Message.find_by(source_id: source_id)
+    @message = inbox.messages.find_by(source_id: source_id)
   end
 
   def lock_message_source_id!

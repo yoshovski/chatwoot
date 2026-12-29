@@ -85,7 +85,12 @@
     "UNSUPPORTED_MESSAGE_FACEBOOK": "This message is unsupported. You can view this message on the Facebook Messenger app.",
     "UNSUPPORTED_MESSAGE_INSTAGRAM": "This message is unsupported. You can view this message on the Instagram app.",
     "UNSUPPORTED_MESSAGE_TIKTOK": "This message is unsupported. You can view this message on the TikTok app.",
-    "UNSUPPORTED_MESSAGE_WHATSAPP": "This message is unsupported. You can view this message on the WhatsApp app.",
+    "UNSUPPORTED_MESSAGE_WHATSAPP": "WhatsApp message unavailable",
+    "WHATSAPP_UNAVAILABLE": {
+      "HELP": "WhatsApp didn’t share the content. Check the chat in WhatsApp or ask the sender to resend it as text.",
+      "CODE": "Meta error {code}",
+      "OPEN": "Open chat in WhatsApp"
+    },
     "WHATSAPP_FLOW_RESPONSE": "Submitted a flow response",
     "WHATSAPP_REFERRAL": {
       "AD": "Ad"
