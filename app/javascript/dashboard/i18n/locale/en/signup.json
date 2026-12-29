@@ -2,7 +2,7 @@
   "REGISTER": {
     "TITLE": "Start your free trial",
     "DESCRIPTION": "Your AI agent answers your customers from your own shop, in minutes.",
-    "PLAN_TRIAL": "{plan} trial · 14 days · no card",
+    "PLAN_TRIAL": "{plan} trial · 1 day · no card | {plan} trial · {count} days · no card",
     "PANEL": {
       "TITLE": "Your AI agent, live on your site",
       "DESCRIPTION": "It answers from your products and pages, in your customer's language, day and night."

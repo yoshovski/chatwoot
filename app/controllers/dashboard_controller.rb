@@ -49,6 +49,11 @@ class DashboardController < ActionController::Base
   def set_global_config
     @global_config = GlobalConfig.get(*GLOBAL_CONFIG_KEYS).merge(app_config)
     @global_config['INSTALLATION_PRICING_PLAN'] = 'enterprise' if ChatwootApp.enterprise?
+    return unless @application_pack == 'v3app' && @global_config[:ENABLE_ACCOUNT_SIGNUP].to_s == 'true'
+
+    # Login can navigate to signup without reloading the auth app.
+    plan = BillingPlan.for_signup
+    @global_config[:SIGNUP_PLAN] = plan.slice(:name, :trial_days) if plan
   end
 
   def set_dashboard_scripts
