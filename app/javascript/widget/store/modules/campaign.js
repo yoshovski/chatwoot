@@ -1,3 +1,4 @@
+import { claimProductPrompt } from 'widget/helpers/productCampaign';
 import { API } from 'widget/helpers/axios';
 import { getCampaigns, triggerCampaign } from 'widget/api/campaign';
 import campaignTimer from 'widget/helpers/campaignTimer';
@@ -110,22 +111,27 @@ export const actions = {
     }
   },
   startCampaign: async (
-    {
-      commit,
-      rootState: {
-        appConfig: { isWidgetOpen },
-      },
-    },
-    { websiteToken, campaignId }
+    { commit, rootState },
+    { websiteToken, campaignId, revision }
   ) => {
-    // Disable campaign execution if widget is opened
-    if (!isWidgetOpen) {
+    if (!rootState.appConfig.isWidgetOpen) {
       const { data: campaigns } = await getCampaigns(websiteToken);
       // Check campaign is disabled or not
       const campaign = campaigns.find(item => item.id === campaignId);
-      if (campaign) {
-        commit('setActiveCampaign', campaign);
+      if (!campaign || rootState.appConfig.isWidgetOpen) return;
+      if (campaign.trigger_rules?.product_prompt) {
+        const isCurrent = () => revision === campaignTimer.revision;
+        if (!isCurrent()) return;
+        const claimed = await claimProductPrompt(
+          campaign.trigger_rules,
+          websiteToken,
+          rootState,
+          isCurrent
+        );
+        if (!claimed || !isCurrent() || rootState.appConfig.isWidgetOpen)
+          return;
       }
+      commit('setActiveCampaign', campaign);
     }
   },
 

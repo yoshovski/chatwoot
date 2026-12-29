@@ -15,6 +15,8 @@ module Captain::Reply::EarlyWelcome
 
       content = Captain::Conversation::ReplySanitizer.new(assistant: assistant).sanitize_prose(text)
       ownership = Captain::Conversation::OwnershipService.new(conversation: conversation, assistant: assistant)
+      next false if Captain::Conversation::AutomationGuard.interrupted?
+      next false if Captain::ReplyPolicy.new(assistant).unsafe?(content)
       next false if content.blank? || !ownership.may_reply? || newer_message?(conversation, responding_to_message_id)
 
       create(assistant, conversation, content, responding_to_message_id, preserve_waiting_since: ownership.waiting?)

@@ -25,6 +25,34 @@ RSpec.describe Captain::Evals::CaseRunner do
     end
   end
 
+  it 'resolves a fresh account without calling a model and blocks an unlisted Copilot before generation' do
+    check = described_class.new(suite: suite, test_case: test_case)
+    expect(Captain::Assistant::AgentRunnerService).not_to receive(:new)
+    with_modified_env CAPTAIN_EVAL_ALLOWED_MODELS: 'intent-router,knowledge-answer,gpt-6-luna',
+                      CAPTAIN_ACTION_MODEL: 'gpt-6-luna', CAPTAIN_DEFAULT_ASSISTANT_MODEL: 'gpt-5.2' do
+      expect { check.run }.to raise_error(Captain::Evals::Run::SetupError, /copilot_model/)
+      with_modified_env CAPTAIN_DEFAULT_ASSISTANT_MODEL: 'gpt-6-luna' do
+        resolved = nil
+        expect { resolved = check.run(preflight: true) }.not_to change(Account, :count)
+        expect(resolved).to include(action_model: 'gpt-6-luna', copilot_model: 'gpt-6-luna')
+      end
+    end
+  end
+
+  it 'honors account overrides and rejects an empty allowlist' do
+    assistant = create(:captain_assistant)
+    assistant.account.enable_features!('captain_integration_v2')
+    assistant.account.update!(captain_models: { 'assistant' => 'gpt-5.1' })
+    check = Captain::Evals::ModelPreflight.new(assistant)
+    with_modified_env CAPTAIN_EVAL_ALLOWED_MODELS: 'intent-router,knowledge-answer,gpt-6-luna',
+                      CAPTAIN_DEFAULT_ASSISTANT_MODEL: 'gpt-6-luna', CAPTAIN_ACTION_MODEL: 'gpt-6-luna', CAPTAIN_INTENT_ROUTING_MODE: 'on' do
+      expect { check.perform }.to raise_error(Captain::Evals::Run::SetupError, /copilot_model/)
+      with_modified_env CAPTAIN_EVAL_ALLOWED_MODELS: '' do
+        expect { check.perform }.to raise_error(Captain::Evals::Run::SetupError, /router_model/)
+      end
+    end
+  end
+
   it 'runs the case through the agent runner and returns what the widget would show' do
     observation = described_class.new(suite: suite, test_case: test_case).run
 
@@ -97,6 +125,8 @@ RSpec.describe Captain::Evals::CaseRunner do
       seen[:conversation].messages.create!(message_type: :outgoing, account: seen[:assistant].account, inbox: seen[:conversation].inbox,
                                            sender: seen[:assistant], content: 'Hi, welcome to Acme!',
                                            additional_attributes: { 'captain_segment_kinds' => ['greeting'] })
+      seen[:conversation].messages.create!(message_type: :outgoing, account: seen[:assistant].account, inbox: seen[:conversation].inbox,
+                                           sender: seen[:assistant], private: true, content: 'Internal transfer note')
       response.except('welcome')
     end
 

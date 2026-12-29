@@ -2,7 +2,7 @@
 # A check in a suite is a name (`welcome_once`) or a one-key hash with its argument (`{ bubbles: { min: 1, max: 2 } }`).
 module Captain::Evals::Checks # rubocop:disable Metrics/ModuleLength
   NAMES = %w[welcome_once starts_with_greeting greeting_first no_repeated_sentences no_empty_bubbles bubbles question_bubble max_questions
-             no_click_paths links_from_knowledge contains_video mentions_all language handoff route max_chars judge any_of].freeze
+             no_click_paths links_from_knowledge contains_video mentions_all language handoff route handler max_chars judge any_of].freeze
   NON_TEXT_TYPES = %w[form cards].freeze
   MARKDOWN_LINK = /!?\[([^\]]*)\]\(([^)\s]+)\)/
   URL = %r{https?://[^\s)\]>"']+}
@@ -118,7 +118,10 @@ module Captain::Evals::Checks # rubocop:disable Metrics/ModuleLength
   # Every term appears in the reply (case-insensitive), e.g. each browser a how-to covers.
   def mentions_all(observation, terms)
     text = full_text(observation).downcase
-    missing = Array(terms).reject { |term| text.include?(term.to_s.downcase) }
+    missing = Array(terms).reject do |term|
+      value = term.to_s.downcase
+      value.match?(/\A\d+\z/) ? text.match?(/(?<![\d.,])#{value}(?!\d|[.,]\d)/) : text.include?(value)
+    end
     [missing.empty?, missing.any? ? "missing: #{missing.join(', ')}" : nil]
   end
 
@@ -145,6 +148,11 @@ module Captain::Evals::Checks # rubocop:disable Metrics/ModuleLength
   def route(observation, expected)
     actual = observation.dig(:route, 'intent')
     [actual == expected.to_s, "route #{actual} (#{observation.dig(:route, 'reason')})"]
+  end
+
+  def handler(observation, expected)
+    actual = observation[:handler]
+    [actual == expected.to_s, "final handler #{actual}"]
   end
 
   def max_chars(observation, limit)

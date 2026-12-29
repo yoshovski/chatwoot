@@ -29,16 +29,31 @@ class Captain::ScheduledActions::DispatchJob < ApplicationJob
     reason = cancel_reason(action)
     return action.update!(status: :cancelled, cancelled_at: Time.current, cancel_reason: reason) if reason
 
-    Captain::ScheduledActions.handler_for(action).new(action).perform
+    result = Captain::ScheduledActions.handler_for(action).new(action).perform
+    return action.update!(status: :cancelled, cancelled_at: Time.current, cancel_reason: 'suppressed') if result == :suppressed
+
     action.update!(status: :done, executed_at: Time.current)
   rescue StandardError => e
     retry_or_fail(action, e)
   end
 
+  def permitted?(action)
+    return false unless Captain::ReplyPolicy.new(action.assistant).optional?
+
+    permission = Captain::Leads::ContactPermission.new(action.conversation)
+    action.kind == 'follow_up_email' ? permission.email_permitted? : !permission.declined?
+  end
+
   def cancel_reason(action)
+    return 'opt_out' unless permitted?(action)
+    return 'paused' if Captain::Conversation::AutomationGuard.new(action.conversation).limited?
     return 'resolved' if action.conversation.resolved? && action.cancels_on?('resolved')
 
-    reply_reason(action) || ('handoff' if action.cancels_on?('handoff') && !agent_may_reply?(action))
+    reply_reason(action) || handoff_reason(action)
+  end
+
+  def handoff_reason(action)
+    'handoff' if action.cancels_on?('handoff') && !agent_may_reply?(action)
   end
 
   # A visitor message or a human's public reply after scheduling, in case its event was missed.

@@ -20,6 +20,8 @@ module Captain::Assistant::TieredRoutingHelper
   end
 
   def prepare_memory_context(context)
+    return context if context[:state][:scenario_reset] || context[:state][:scenario_resumed]
+
     source = context[:captain_memory_source_history]
     return context unless source&.all? { |entry| entry[:message_id] }
 
@@ -40,9 +42,7 @@ module Captain::Assistant::TieredRoutingHelper
     ))
   end
 
-  def action_model
-    ENV['CAPTAIN_ACTION_MODEL'].presence if routing_mode == 'on'
-  end
+  def action_model = (ENV['CAPTAIN_ACTION_MODEL'].presence if routing_mode == 'on')
 
   def action_memory_enabled?(context)
     ENV.fetch('CAPTAIN_ACTION_MEMORY_ENABLED', 'false') == 'true' && context[:memory_usable] == true

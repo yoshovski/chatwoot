@@ -62,22 +62,24 @@ class Captain::Scenario < ApplicationRecord
     [handoff_id_key, compact_handoff_slug, HANDOFF_KEY_SUFFIX].compact.join('_')
   end
 
+  PROMPT_SETTINGS = %i[hard_policy lead_capture behaviour reply_schema_v2 answer_format answer_length answer_length_instruction
+                       follow_up_questions helpful_links_mode published_pricing_enabled].freeze
+
   def prompt_context
     behaviour = Captain::Behaviour.for(assistant).prompt_context
     {
-      **behaviour.slice(:lead_capture, :behaviour, :reply_schema_v2),
       title: title,
+      scenario_scope: description,
       instructions: resolved_instructions,
       tools: resolved_tools,
       commerce_enabled: assistant.commerce_enabled?,
-      **behaviour.slice(
-        :answer_format, :answer_length, :answer_length_instruction, :follow_up_questions, :helpful_links_mode, :published_pricing_enabled
-      ),
+      **behaviour.slice(*PROMPT_SETTINGS),
       feature_citation: assistant.citations_enabled?,
       # Same normalization the agents gem uses for handoff tool names, so the prompt names a tool that exists.
       assistant_name: Agents::Helpers::NameNormalizer.to_tool_name(assistant.agent_name),
       response_guidelines: response_guidelines || [],
       guardrails: guardrails || [],
+      handoff_rules: assistant.handoff_rules || [],
       off_limits_message: assistant.off_limits_message.presence,
       product_name: product_name || 'this product',
       limits: behaviour.fetch(:limits)

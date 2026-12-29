@@ -29,8 +29,19 @@ RSpec.describe Captain::Tools::SaveLeadDetailsTool, type: :model do
 
   describe '#perform' do
     before do
+      create(:message, conversation: conversation, account: account, inbox: inbox, sender: contact, message_type: :incoming,
+                       content: 'Please email me.')
+      create(:message, conversation: conversation, account: account, inbox: inbox, sender: contact,
+                       message_type: :incoming, content: 'alex.doe@example.com')
       create(:label, account: account, title: 'prospect')
       create(:label, account: account, title: 'quote')
+    end
+
+    it 'blocks a model-substituted address even after a visitor requests email' do
+      outcome = tool.perform(tool_context, name: 'Alex Doe', email: 'different@example.test', lead_type: 'Quote',
+                                           summary: 'A new quotation', fields_json: '{}')
+      expect(outcome).to include('No lead saved')
+      expect(conversation.reload.additional_attributes).not_to have_key('business_lead_captured')
     end
 
     it 'saves contact attributes and updates contact name and email' do

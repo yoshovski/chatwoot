@@ -159,9 +159,9 @@ RSpec.describe Captain::Assistant::SessionCaptureService do
     end
 
     it 'stores only selected customer-visible document citations' do
-      cited_document = create(:captain_document, assistant: assistant, external_link: 'https://help.example.com/reset-password')
+      cited_document = create(:captain_document, assistant: assistant, account: account, status: :available, external_link: 'https://help.example.com/reset-password')
       cited_faq = create(:captain_assistant_response, assistant: assistant, documentable: cited_document)
-      retrieved_document = create(:captain_document, assistant: assistant, external_link: 'https://help.example.com/change-email')
+      retrieved_document = create(:captain_document, assistant: assistant, account: account, status: :available, external_link: 'https://help.example.com/change-email')
       retrieved_faq = create(:captain_assistant_response, assistant: assistant, documentable: retrieved_document)
       user = create(:user, account: account)
       used_faq = create(:captain_assistant_response, assistant: assistant, documentable: user, status: :approved)
@@ -191,7 +191,7 @@ RSpec.describe Captain::Assistant::SessionCaptureService do
     end
 
     it 'does not store citations when citations are disabled' do
-      document = create(:captain_document, assistant: assistant, external_link: 'https://help.example.com/reset-password')
+      document = create(:captain_document, assistant: assistant, account: account, status: :available, external_link: 'https://help.example.com/reset-password')
       run_context[:state][Captain::Assistant::CITATION_SOURCES_STATE_KEY] = { 1 => document.id }
       run_result.output = {
         'response_parts' => [{ 'text' => 'Reset your password from settings.', 'citation_indexes' => [1] }]

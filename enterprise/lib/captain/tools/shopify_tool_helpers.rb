@@ -15,24 +15,21 @@ module Captain::Tools::ShopifyToolHelpers
   end
 
   def hide_stock?
-    shopify_hook&.settings&.dig('hide_stock') == true ||
-      @assistant.config&.dig('hide_stock') == true ||
+    Captain::ReplyPolicy.new(@assistant).hide_stock? || shopify_hook&.settings&.dig('hide_stock') == true ||
       @assistant.account.custom_attributes&.dig('hide_stock') == true
   end
 
   def sanitize_product_stock!(product)
-    return product unless hide_stock? && product.is_a?(Hash)
+    return product unless product.is_a?(Hash)
 
-    product.delete('available')
-    product.delete('stock')
-    product.delete('inventory')
-    Array(product['variants']).each do |variant|
-      next unless variant.is_a?(Hash)
-
-      variant.delete('available')
-      variant.delete('stock')
-      variant.delete('inventory')
+    policy = Captain::ReplyPolicy.new(@assistant)
+    variants = Array(product['variants']).grep(Hash)
+    if policy.hide_prices?
+      product.except!('price', 'price_range', 'compare_at_price')
+      variants.each { |variant| variant.except!('price', 'compare_at_price') }
     end
+    product.except!('product_url', 'image_url') if policy.hide_links?
+    [product, *variants].each { |item| item.except!('available', 'stock', 'inventory') } if hide_stock?
     product
   end
 

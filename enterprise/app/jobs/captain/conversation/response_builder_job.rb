@@ -11,12 +11,7 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
   retry_on Faraday::BadRequestError, attempts: 3, wait: 2.seconds
 
   def perform(conversation, assistant, responding_to_message_id = nil)
-    @conversation = conversation
-    @account = conversation.account
-    @inbox = conversation.inbox
-    @assistant = assistant
-    @responding_to_message_id = responding_to_message_id if captain_v2_enabled?
-
+    prepare_turn(conversation, assistant, responding_to_message_id)
     @conversation.reload
     return log_non_pending unless may_reply?
 
@@ -26,7 +21,9 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
 
     return log_pre_generation_discard if newer_customer_message_arrived?
 
-    generate_response_with_v2
+    return unless @assistant.account_id == @conversation.account_id
+
+    run_guarded_turn
   rescue ActiveStorage::FileNotFoundError, Faraday::BadRequestError => e
     handle_error(e)
     raise e
@@ -38,6 +35,42 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
   end
 
   private
+
+  def prepare_turn(conversation, assistant, message_id)
+    @conversation = conversation
+    @account = conversation.account
+    @inbox = conversation.inbox
+    @assistant = assistant
+    @responding_to_message_id = message_id if captain_v2_enabled?
+  end
+
+  def run_guarded_turn
+    message = responding_to_customer_message
+    return if @responding_to_message_id && !message&.incoming?
+
+    @guard = Captain::Conversation::AutomationGuard.new(@conversation)
+    result = @guard.run(message&.id || job_id) { handle_current_turn(message) }
+    self.class.set(wait: 2.seconds).perform_later(@conversation, @assistant, message&.id) if result == :busy
+  end
+
+  def handle_current_turn(message)
+    return :stale if newer_customer_message_arrived? || !may_reply?
+
+    reason = Captain::ReplyPolicy.new(@assistant).priority_reason(message&.content)
+    return priority_handoff(reason) if reason
+    return pause_automation if @guard.limited?
+
+    generate_response_with_v2
+  end
+
+  def pause_automation
+    return unless @guard.pause! && may_reply? && !newer_customer_message_arrived?
+
+    locale = reply_locale || Captain::Conversation::CustomerLocale.resolve(conversation: @conversation, assistant: @assistant)
+    text = Captain::Conversation::CustomerLocale.translate('conversations.captain.automation_paused',
+                                                           locale: locale, assistant: @assistant)
+    create_outgoing_message(text)
+  end
 
   def start_reply
     Rails.logger.info "[Captain][ResponseBuilder] queue_ms=#{((Time.current - enqueued_at) * 1000).round}" if enqueued_at
@@ -80,6 +113,28 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
     process_response
   end
 
+  # Explicit requests bypass all model calls, including the handoff summary and lead classifier.
+  def priority_handoff(reason)
+    return if delegate_ownership_service.waiting? || newer_customer_message_arrived?
+    return create_outgoing_message(handoff_policy.keep_message) if handoff_policy.keep?
+
+    state = { conversation: { id: @conversation.id }, priority_handoff: true, responding_to_message_id: @responding_to_message_id }
+    context = Agents::ToolContext.new(run_context: Agents::RunContext.new({ state: state }))
+    Captain::Tools::HandoffTool.new(@assistant).perform(context, reason_category: reason, reason: reason.humanize)
+    acknowledge_priority_handoff(context.state[:captain_v2_handoff_tool_completed])
+  end
+
+  def acknowledge_priority_handoff(completed)
+    @conversation.reload
+    return if !@guard.active? || newer_customer_message_arrived? || delegate_ownership_service.human_taken_over?
+
+    if completed && @conversation.open?
+      create_handoff_message(preserve_waiting_since: true)
+    elsif conversation_pending?
+      create_outgoing_message(handoff_policy.keep_message)
+    end
+  end
+
   def generate_response_with_v2
     runner_service = v2_runner_service
     include_ids = Captain::Assistant::TieredRoutingHelper.mode_for(@assistant.account_id).in?(%w[shadow on])
@@ -90,6 +145,9 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
 
     @v2_handoff_tool_completed = runner_service.handoff_completed?
     @v2_response_discarded = runner_service.response_discarded?
+    return unless @guard.active?
+    return pause_automation if @guard.exhausted? && !v2_handoff_tool_completed?
+
     deliver_v2_response
   end
 
@@ -157,7 +215,7 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
   end
 
   def kept_answer_deliverable?
-    return false if @response['error'] || legacy_v1_handoff_token?
+    return false if @response['error'] || legacy_v1_handoff_token? || v2_handoff_declared?
 
     Captain::Assistant::ResponseParts.from_response(@response).plain_text.present?
   end
@@ -245,9 +303,11 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
         "source=#{@response&.dig('action_source') || 'legacy'} reason=#{@response&.dig('action_reason')}"
       )
       apply_handoff_extras
-      create_handoff_message
+      @conversation.waiting_since = Time.current
       @conversation.bot_handoff!
-      report_v1_handoff_not_executed if conversation_pending?
+      return report_v1_handoff_not_executed if conversation_pending?
+
+      create_handoff_message(preserve_waiting_since: true)
       send_out_of_office_message_if_applicable
       trigger_handoff_contact_form
       apply_v2_reply_labels(handed_off: true, answer: @handoff_message&.content) if captain_v2_enabled?
@@ -284,10 +344,14 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
     @conversation.messages.find_by(id: note_id) if note_id
   end
 
-  # The agent declared a handoff in its answer but never called the handoff tool,
-  # so the customer was promised a colleague nobody was told about. Deliver the
-  # answer, then run the handoff the tool would have run. While a handoff is
-  # already waiting for a human, the answer is all that is needed.
+  def handoff_reply(custom_message)
+    return create_outgoing_message(custom_message, preserve_waiting_since: true) if custom_message.present?
+
+    create_messages(preserve_waiting_since: true)
+  end
+
+  # When a pending conversation has a declared transfer but no completed tool
+  # receipt, confirm the handoff before acknowledging it to the visitor.
   def process_v2_declared_handoff(source: Captain::ConversationEvents::Sources::DECLARED, custom_message: nil)
     return process_standard_response unless conversation_pending?
 
@@ -296,13 +360,11 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
         "[CAPTAIN][ResponseBuilderJob] Handoff #{source} without the handoff tool for account=#{account.id} " \
         "conversation=#{@conversation.display_id}"
       )
-      @handoff_message = if custom_message.present?
-                           create_outgoing_message(custom_message, agent_name: @response&.dig('agent_name'))
-                         else
-                           create_messages
-                         end
       apply_handoff_extras
       @conversation.bot_handoff!
+      return report_v1_handoff_not_executed if conversation_pending?
+
+      @handoff_message = handoff_reply(custom_message)
       record_v2_declared_handoff(source: source)
       send_out_of_office_message_if_applicable
       trigger_handoff_contact_form
@@ -409,9 +471,13 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
     true
   end
 
+  def stale_failure?
+    @guard&.exhausted? || (captain_v2_enabled? && newer_customer_message_arrived?)
+  end
+
   def process_error_handoff
-    return unless conversation_pending?
-    return if captain_v2_enabled? && newer_customer_message_arrived?
+    return unless conversation_pending? && !handoff_policy.keep?
+    return if stale_failure?
 
     process_v1_handoff
     record_v2_failure_handoff(source: Captain::ConversationEvents::Sources::GENERATION_FAILURE) if captain_v2_enabled?

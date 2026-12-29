@@ -14,6 +14,7 @@ class Captain::Conversation::SuggestionFinalizer
 
   def initialize(assistant:, response:, run_result: nil, **options)
     @assistant = assistant
+    @policy = Captain::ReplyPolicy.new(assistant)
     @response = response
     @run_result = run_result
     @customer_message = options[:customer_message]
@@ -88,7 +89,11 @@ class Captain::Conversation::SuggestionFinalizer
   end
 
   def valid_unique_suggestion?(cleaned, seen_titles, seen_values, customer_norm)
-    return false unless cleaned && !unrequested_cancellation?(cleaned['title'], cleaned['value'])
+    return false unless cleaned
+
+    text = cleaned.values.join(' ')
+    return false if @policy.unsafe?(text) || text.match?(Captain::ReplyPolicy::LINK)
+    return false if unrequested_cancellation?(cleaned['title'], cleaned['value'])
 
     title_key = canonical_key(cleaned['title'])
     val_key = canonical_key(cleaned['value'])
@@ -98,18 +103,28 @@ class Captain::Conversation::SuggestionFinalizer
   end
 
   def duplicate_or_echoed?(title_key, val_key, customer_norm)
-    title_key.blank? || val_key.blank? || (customer_norm.present? && val_key == customer_norm)
+    title_key.blank? || val_key.blank? || (customer_norm.present? && [title_key, val_key].include?(customer_norm))
+  end
+
+  def suggestion_pair(item)
+    return [item, nil] if item.is_a?(String)
+    return unless item.is_a?(Hash)
+
+    label, message = item.values_at('label', 'message')
+    [label, message] if label.is_a?(String) && (message.nil? || message.is_a?(String))
   end
 
   def clean_item(item)
-    label, message = item.is_a?(Hash) ? item.values_at('label', 'message') : [item, nil]
-    label = label.to_s.strip
+    label, message = suggestion_pair(item)
     return if label.blank?
 
+    label = label.strip
     raw_msg = message.to_s.strip
     return if label.match?(BARE_LABELS) && (raw_msg.blank? || raw_msg.match?(BARE_LABELS))
 
-    final_message = (raw_msg.presence || label).first(Captain::ResponseSchema::SUGGESTION_MESSAGE_MAX_LENGTH)
+    final_message = raw_msg.presence || label
+    return if final_message.length > Captain::ResponseSchema::SUGGESTION_MESSAGE_MAX_LENGTH
+
     final_label = label.truncate(Captain::ResponseSchema::SUGGESTION_LABEL_MAX_LENGTH, separator: ' ')
     { 'title' => final_label, 'value' => final_message }
   end
@@ -117,8 +132,7 @@ class Captain::Conversation::SuggestionFinalizer
   def unrequested_cancellation?(title, value)
     return false unless "#{title} #{value}".match?(PROACTIVE_EXCLUSION_PATTERN)
 
-    context_text = "#{customer_text} #{prose_text}"
-    !context_text.match?(PROACTIVE_EXCLUSION_PATTERN)
+    !customer_text.match?(PROACTIVE_EXCLUSION_PATTERN)
   end
 
   def customer_text

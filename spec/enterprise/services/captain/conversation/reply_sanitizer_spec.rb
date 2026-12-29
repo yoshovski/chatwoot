@@ -14,6 +14,16 @@ RSpec.describe Captain::Conversation::ReplySanitizer do
       )
     end
 
+    it 'keeps a label when a generated link ends with a partial URL' do
+      expect(sanitizer.sanitize_prose('See [the guide](https://shop..')).to eq('See the guide')
+      expect(sanitizer.sanitize_prose("See [the guide](https://shop.\nNext step.")).to eq("See the guide\nNext step.")
+    end
+
+    it 'preserves numeric ranges while cleaning punctuation' do
+      text = '10,000–500,000 subscribers — 8 – 12 days, 1.5—2 kg.'
+      expect(sanitizer.sanitize_prose(text)).to eq('10,000-500,000 subscribers, 8-12 days, 1.5-2 kg.')
+    end
+
     it 'keeps the text of a disallowed markdown link' do
       expect(sanitizer.sanitize_prose('Read [the guide](https://evil.example.net/guide).')).to eq('Read the guide.')
     end

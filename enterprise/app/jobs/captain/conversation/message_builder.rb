@@ -28,6 +28,7 @@ module Captain::Conversation::MessageBuilder
     return create_v1_message(preserve_waiting_since: preserve_waiting_since) unless captain_v2_enabled?
 
     payloads = reply_composer.messages(suppress_suggestions: waiting_for_human? || handoff_active_or_requested?, segment_kinds: true)
+    payloads = enforce_delivery_policy(payloads)
     # Buttons-only bubbles may have no text; every text bubble must.
     payloads.each { |payload| validate_message_content!(payload[:content]) if payload[:content_type].in?([nil, 'text']) }
     payloads = stamp_widget_reply(payloads) if inbox.web_widget?
@@ -35,6 +36,14 @@ module Captain::Conversation::MessageBuilder
     primary_message = create_composed_message(answer, preserve_waiting_since: preserve_waiting_since)
     cards.each { |payload| create_composed_message(payload, preserve_waiting_since: preserve_waiting_since) }
     primary_message
+  end
+
+  def enforce_delivery_policy(payloads)
+    policy = Captain::ReplyPolicy.new(@assistant.reload)
+    captured = @run_result&.context&.dig(:state, :lead_summary_saved_this_run) == true
+    return payloads unless payloads.any? { |item| policy.unsafe?(item.slice(:content, :content_attributes).to_json, captured: captured) }
+
+    [{ content: policy.fallback(reply_locale), content_type: 'text' }]
   end
 
   def stamp_widget_reply(payloads)
@@ -67,11 +76,17 @@ module Captain::Conversation::MessageBuilder
   end
 
   def create_outgoing_message(message_content, agent_name: nil, preserve_waiting_since: false)
+    policy = Captain::ReplyPolicy.new(@assistant)
+    message_content = policy.fallback(reply_locale) if policy.unsafe?(message_content)
     additional_attrs = agent_name.present? ? { agent_name: agent_name } : {}
     create_composed_message({ content: message_content, additional_attributes: additional_attrs }, preserve_waiting_since: preserve_waiting_since)
   end
 
   def create_composed_message(payload, preserve_waiting_since: false)
+    progress = @response&.dig(Captain::Conversation::ScenarioProgress::KEY)
+    if progress && payload.dig(:additional_attributes, :agent_name) == @response['agent_name']
+      payload = payload.deep_merge(additional_attributes: { Captain::Conversation::ScenarioProgress::KEY => progress })
+    end
     @conversation.messages.create!(
       payload.merge(
         message_type: :outgoing,

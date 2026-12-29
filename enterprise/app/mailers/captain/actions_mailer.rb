@@ -4,7 +4,10 @@ class Captain::ActionsMailer < ApplicationMailer
   # SMTP errors reach the job so delivery can be retried rather than reported as sent.
   rescue_from(*ExceptionList::SMTP_EXCEPTIONS) { |error| raise error }
 
-  def visitor_email(conversation, subject, body, html = nil)
+  def visitor_email(conversation, subject, body, html = nil, reference = nil)
+    # A queue entry may outlive consent, a contact merge or an address change.
+    return unless reference.present? && Captain::Leads::ContactPermission.new(conversation.reload).delivery_reference == reference
+
     from = Mail::Address.new(self.class.default[:from])
     from.display_name = conversation.inbox.name
     mail(to: conversation.contact.email, from: from.to_s, subject: subject) { |format| formats(format, body, html) }

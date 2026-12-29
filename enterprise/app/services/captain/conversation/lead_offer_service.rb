@@ -16,6 +16,8 @@ class Captain::Conversation::LeadOfferService
 
   # One model call, made before the conversation is locked. Nil when the model fails or returns something unusable.
   def proposal
+    return if Captain::Leads::ContactPermission.new(@conversation).declined?
+
     history = check_in_state.recent_history
     return if history.empty? || lead_types.empty?
 
@@ -48,7 +50,8 @@ class Captain::Conversation::LeadOfferService
     return unless output.is_a?(Hash)
 
     offer = output['offer'].to_s.strip
-    return if offer.blank? || offer.length > Captain::Behaviour::CHECK_IN_MAX_LENGTH
+    return unless offer.length.between?(1, Captain::Behaviour::CHECK_IN_MAX_LENGTH)
+    return if Captain::ReplyPolicy.new(@assistant).unsafe?(offer)
     return if Captain::Conversation::CustomerLocale.mismatch?(offer, reply_locale)
     return unless lead_types.include?(output['lead_type']) && output['summary'].to_s.strip.present?
 

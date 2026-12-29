@@ -31,6 +31,21 @@ RSpec.describe Captain::Tools::FaqLookupTool, type: :model do
     end
   end
 
+  describe '#perform_queries' do
+    it 'searches once when removing the business name makes both queries identical' do
+      assistant.update!(config: { 'product_name' => 'Acme' })
+      allow(account).to receive(:dify_knowledge_enabled?).and_return(true)
+      allow(assistant).to receive(:ensure_dify_datasets!)
+      search = instance_double(Captain::Knowledge::Search, search_prepared: [])
+      allow(Captain::Knowledge::Search).to receive(:new).with(assistant).and_return(search)
+
+      result = tool.perform_queries(tool_context, queries: ['Acme shipping', 'shipping'])
+
+      expect(result).to eq(described_class::NO_DIRECT_RESULTS)
+      expect(search).to have_received(:search_prepared).with('shipping').once
+    end
+  end
+
   describe '#perform' do
     context 'when FAQs exist' do
       let(:document) { create(:captain_document, assistant: assistant) }
@@ -137,8 +152,8 @@ RSpec.describe Captain::Tools::FaqLookupTool, type: :model do
       end
 
       it 'logs tool usage for search' do
-        expect(tool).to receive(:log_tool_usage).with('searching', { query: 'password reset' })
-        expect(tool).to receive(:log_tool_usage).with('found_results', { query: 'password reset', count: 2 })
+        expect(tool).to receive(:log_tool_usage).with('searching')
+        expect(tool).to receive(:log_tool_usage).with('found_results', { count: 2 })
 
         tool.perform(tool_context, query: 'password reset')
       end
@@ -179,8 +194,8 @@ RSpec.describe Captain::Tools::FaqLookupTool, type: :model do
       end
 
       it 'logs tool usage for no results' do
-        expect(tool).to receive(:log_tool_usage).with('searching', { query: 'nonexistent topic' })
-        expect(tool).to receive(:log_tool_usage).with('no_results', { query: 'nonexistent topic' })
+        expect(tool).to receive(:log_tool_usage).with('searching')
+        expect(tool).to receive(:log_tool_usage).with('no_results')
 
         tool.perform(tool_context, query: 'nonexistent topic')
       end
@@ -225,6 +240,23 @@ RSpec.describe Captain::Tools::FaqLookupTool, type: :model do
                                                   source_url: "https://example.com/#{record.name.downcase}")
         end
       )
+    end
+
+    it 'keeps a failed or empty second topic out of direct answers and shared citations' do
+      first = Concurrent::Promises.fulfilled_future(search.search_prepared('first'))
+      [Concurrent::Promises.fulfilled_future([]), Concurrent::Promises.rejected_future(StandardError.new)].each do |second|
+        allow(tool).to receive(:parallel_queries).and_return([first, second])
+        expect(tool.perform_queries(tool_context, queries: %w[first second])).to eq(described_class::NO_DIRECT_RESULTS)
+        expect(tool_context.state).to be_empty
+      end
+    end
+
+    it 'keeps both topics after a complete parallel read' do
+      hits = search.search_prepared('first')
+      both = [hits.take(1), hits.last(1)].map { |group| Concurrent::Promises.fulfilled_future(group) }
+      allow(tool).to receive(:parallel_queries).and_return(both)
+      answer = tool.perform_queries(tool_context, queries: %w[first second])
+      expect(answer).to include('Apple part one', 'Vizio part one')
     end
 
     it "gives every matching guide's best passage before a second passage of any guide" do

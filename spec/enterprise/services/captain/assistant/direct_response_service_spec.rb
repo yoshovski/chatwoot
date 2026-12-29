@@ -33,6 +33,19 @@ RSpec.describe Captain::Assistant::DirectResponseService do
       allow(chat).to receive_messages(with_schema: chat, with_instructions: chat, add_message: chat)
     end
 
+    it 'carries the transfer policy into a direct answer unless the conversation must stay with its owner' do
+      rule = 'Transfer all school licensing requests'
+      assistant.update!(handoff_rules: [rule])
+      allow(Captain::Assistant::TieredLlmClient).to receive(:generate).and_return(answer)
+
+      service.run(message: 'Who can license this?', context: context, route: route)
+      context[:state][:handoff_tool_disabled] = true
+      service.run(message: 'Who can license this?', context: context, route: route)
+
+      expect(chat).to have_received(:with_instructions).with(a_string_including(rule)).once
+      expect(chat).to have_received(:with_instructions).with(a_string_including('Do not promise or start a new transfer.')).once
+    end
+
     it 'asks once more with the knowledge in scope and sends that answer' do
       allow(Captain::Assistant::TieredLlmClient).to receive(:generate).and_return(decline, answer)
 
@@ -41,6 +54,16 @@ RSpec.describe Captain::Assistant::DirectResponseService do
       expect(result.output['response_parts'].first['text']).to eq('Open your browser settings and clear the cache and cookies.')
       expect(result.context[:state][:declined_with_knowledge]).to be(true)
       expect(chat).to have_received(:with_instructions).with(described_class::DECLINE_RETRY_INSTRUCTION, append: true)
+    end
+
+    it 'does not retry a refusal that requires a human handoff' do
+      decline.content['handoff_requested'] = true
+      allow(Captain::Assistant::TieredLlmClient).to receive(:generate).and_return(decline, answer)
+
+      result = service.run(message: 'Please involve a colleague', context: context, route: route)
+
+      expect(result.output['handoff_requested']).to be(true)
+      expect(Captain::Assistant::TieredLlmClient).to have_received(:generate).once
     end
 
     it 'keeps the decline when the second answer declines too' do

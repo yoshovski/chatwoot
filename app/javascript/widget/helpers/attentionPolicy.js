@@ -59,6 +59,27 @@ export const attentionCandidate = (messages, now = Date.now()) => {
   };
 };
 
+// The server rechecks current settings after generation. An empty result also
+// revokes choices cached on an earlier bubble, including on timeout.
+export const grantedSuggestions = grant => {
+  const limit = Number.isInteger(grant.suggestion_limit)
+    ? Math.max(0, Math.min(3, grant.suggestion_limit))
+    : 0;
+  if (!Array.isArray(grant.suggestions)) return [];
+  const seen = new Set();
+  return grant.suggestions
+    .filter(choice => {
+      if (typeof choice?.value !== 'string' || !choice.value.trim())
+        return false;
+      const key = choice.value.trim().toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, limit)
+    .map(choice => ({ title: choice.value, value: choice.value }));
+};
+
 // A deadline belongs to one exact reply and activity revision. Async grants arriving after
 // typing, navigation or a newer message are consumed without being displayed or replayed.
 export const createAttentionTimer = ({

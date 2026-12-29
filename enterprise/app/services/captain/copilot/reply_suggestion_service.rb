@@ -11,11 +11,7 @@ class Captain::Copilot::ReplySuggestionService
     @account = assistant.account
     @conversation_id = conversation_id
     @user = @account.users.find(user_id)
-    @copilot_thread = @account.copilot_threads.find_by!(
-      id: copilot_thread_id,
-      user_id: user_id,
-      assistant_id: assistant.id
-    )
+    @copilot_thread = @account.copilot_threads.find_by!(id: copilot_thread_id, user_id: user_id, assistant_id: assistant.id)
     @discarded = false
     @credit_used = false
   end
@@ -31,7 +27,15 @@ class Captain::Copilot::ReplySuggestionService
     with_trace(conversation, target_message) do
       next persist_discarded_response unless target_message&.incoming?
 
+      guarded_draft(conversation, target_message) || discarded_response
+    end
+  end
+
+  def guarded_draft(conversation, target_message)
+    Captain::Conversation::AutomationGuard.proactive(conversation, "copilot_#{@copilot_thread.id}") do
       response, runner = generate_reply(conversation)
+      guard = Captain::Conversation::AutomationGuard.current
+      next unless guard.active? && !guard.exhausted?
       raise GenerationError, response['reasoning'] if response['error']
 
       persist_response(response, runner, conversation, target_message)
@@ -39,12 +43,7 @@ class Captain::Copilot::ReplySuggestionService
   end
 
   def persist_failure_response
-    @copilot_thread.with_lock do
-      existing_message = @copilot_thread.copilot_messages.assistant.first
-      return response_from(existing_message) if existing_message
-
-      create_failure_response
-    end
+    @copilot_thread.with_lock { completed_response || create_failure_response }
   end
 
   private
@@ -86,13 +85,20 @@ class Captain::Copilot::ReplySuggestionService
     )
 
     @copilot_thread.with_lock do
-      existing_message = @copilot_thread.copilot_messages.assistant.first
-      return response_from(existing_message) if existing_message
+      existing = completed_response
+      return existing if existing
       return create_failure_response unless conversation_accessible?(conversation)
-      return create_discarded_response if latest_public_message(conversation)&.id != target_message.id
+      return create_failure_response if Captain::ReplyPolicy.new(@assistant.reload).unsafe?(content)
+
+      return create_discarded_response unless current_target?(conversation, target_message)
 
       create_reply_suggestion(response, content)
     end
+  end
+
+  def current_target?(conversation, target_message)
+    latest = latest_public_message(conversation)
+    latest&.incoming? && latest.id == target_message.id && latest.updated_at == target_message.updated_at
   end
 
   def create_reply_suggestion(response, content)
@@ -111,41 +117,23 @@ class Captain::Copilot::ReplySuggestionService
   end
 
   def persist_discarded_response
-    @copilot_thread.with_lock do
-      existing_message = @copilot_thread.copilot_messages.assistant.first
-      return response_from(existing_message) if existing_message
-
-      create_discarded_response
-    end
+    @copilot_thread.with_lock { completed_response || create_discarded_response }
   end
 
   def create_discarded_response
     @discarded = true
-    response = discarded_response
-    @copilot_thread.copilot_messages.create!(
-      message_type: :assistant,
-      message: { content: response['response'] }
-    )
-
-    response
+    store_status(discarded_response)
   end
 
-  def create_failure_response
-    response = failure_response
-    @copilot_thread.copilot_messages.create!(
-      message_type: :assistant,
-      message: { content: response['response'] }
-    )
+  def create_failure_response = store_status(failure_response)
 
+  def store_status(response)
+    @copilot_thread.copilot_messages.create!(message_type: :assistant, message: { content: response['response'] })
     response
   end
 
   def conversation_accessible?(conversation)
-    accessible_conversation(
-      account: @account,
-      user: @user,
-      display_id: conversation.display_id
-    )&.id == conversation.id
+    accessible_conversation(account: @account, user: @user, display_id: conversation.display_id)&.id == conversation.id
   end
 
   def completed_response
@@ -163,7 +151,7 @@ class Captain::Copilot::ReplySuggestionService
   end
 
   def with_trace(conversation, target_message)
-    return yield unless ChatwootApp.otel_enabled?
+    return yield unless ChatwootApp.otel_enabled? && !@assistant.shopify_order_tracking_available?
 
     OpentelemetryConfig.tracer.in_span(TRACE_NAME, attributes: trace_attributes(conversation, target_message)) do |span|
       response = yield

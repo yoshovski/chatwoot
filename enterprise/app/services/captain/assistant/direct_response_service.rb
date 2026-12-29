@@ -85,6 +85,7 @@ class Captain::Assistant::DirectResponseService
     end
     return '' unless route['intent'] == 'faq_kb'
 
+    Captain::Conversation::AutomationGuard.current&.research! if route.fetch('queries').uniq.size > 1
     started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     tool_context = Agents::ToolContext.new(run_context: Agents::RunContext.new(context))
     Captain::Tools::FaqLookupTool.new(@assistant).perform_queries(tool_context, queries: route.fetch('queries'))
@@ -98,7 +99,7 @@ class Captain::Assistant::DirectResponseService
   # The knowledge decides what is in scope: a decline despite matching passages usually comes from a broad guardrail.
   def declined?(output, knowledge)
     off_limits_words = decline_words(@assistant.off_limits_message)
-    return false if knowledge.blank? || off_limits_words.empty?
+    return false if knowledge.blank? || off_limits_words.empty? || output['handoff_requested'] == true
 
     reply_words = decline_words(Array(output['response_parts']).pluck('text').join(' '))
     return false if reply_words.size > off_limits_words.size + 8
@@ -118,6 +119,7 @@ class Captain::Assistant::DirectResponseService
   end
 
   def generate(message, context, knowledge, retry_instruction: nil)
+    knowledge = Captain::ReplyPolicy.new(@assistant).redact(knowledge.to_s)
     chat = generation_chat(context, knowledge)
     chat.with_instructions(retry_instruction, append: true) if retry_instruction
     response = Captain::Assistant::TieredLlmClient.generate('knowledge_answer', @assistant, chat, message)
@@ -178,19 +180,15 @@ class Captain::Assistant::DirectResponseService
       contact = @assistant.account.contacts.find_by(id: context.dig(:state, :contact, :id))
       base = Captain::SegmentRules.new(@assistant, contact).apply(base)
     end
-    base.merge(
-      message_length_limit: context.dig(:state, :message_length_limit),
-      reply_locale: context.dig(:state, Captain::Conversation::CustomerLocale::STATE_KEY),
-      ownership_instruction: context.dig(:state, :ownership_instruction),
-      suggested_replies_enabled: context.dig(:state, :suggested_replies_enabled),
-      max_suggested_replies: @assistant.max_suggested_replies,
-      product_cards_enabled: context.dig(:state, :product_cards_enabled) || @assistant.product_cards?,
-      conversation_memory: context.dig(:state, :conversation_memory),
-      lead_questions_remaining: context.dig(:state, :lead_questions_remaining),
-      first_ai_reply: context.dig(:state, :first_ai_reply),
-      welcomed_early: context.dig(:state, :welcomed_early),
-      visitor_context: Captain::Assistant::VisitorContext.from_state(context[:state])
-    )
+    state = context.fetch(:state)
+    turn = state.slice(:message_length_limit, :ownership_instruction, :handoff_tool_disabled, :suggested_replies_enabled,
+                       :conversation_memory, :lead_questions_remaining, :first_ai_reply, :welcomed_early)
+    base.merge(turn, {
+                 reply_locale: state[Captain::Conversation::CustomerLocale::STATE_KEY],
+                 max_suggested_replies: @assistant.max_suggested_replies,
+                 product_cards_enabled: state.fetch(:product_cards_enabled) { @assistant.product_cards? },
+                 visitor_context: Captain::Assistant::VisitorContext.from_state(state)
+               })
   end
 
   def canned_result(message, context, text)

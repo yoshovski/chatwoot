@@ -25,19 +25,44 @@ class Captain::Tools::SaveLeadDetailsTool < Captain::Tools::BasePublicTool
 
   def save_and_deliver(tool_context, contact, details, fields_json)
     conversation = find_conversation(tool_context.state)
+    return failure_result('No lead saved. Contact does not match.', tool_context.state) unless conversation&.contact_id == contact.id
+
     captured = Captain::Leads::CaptureState.new(@assistant, conversation).captured?
-    if conversation&.inbox&.channel_type == 'Channel::WebWidget' && !captured
-      return 'No lead saved. Initial web follow-up must go through request_lead_followup, which checks business interest and ' \
-             'uses known contact details or collects missing details with a form. Do not bypass that flow with a direct save.'
-    end
+    error = capture_rejection(conversation, captured, details[:email])
+    return failure_result(error, tool_context.state) if error
+
+    persist_lead(conversation, details, JSON.parse(fields_json), captured, tool_context)
+  end
+
+  def capture_rejection(conversation, captured, email)
+    permission = Captain::Leads::ContactPermission.new(conversation).decision
+    return 'No lead saved. Respect the refusal.' if permission == :declined
+    return if captured
+    return 'No lead saved. Use request_lead_followup for first intake.' if conversation.inbox.web_widget?
+    return 'No lead saved. The visitor has not requested email follow-up.' unless permission == :email
+    return if email.blank? || visitor_address?(conversation, email)
+
+    'No lead saved. Do not invent or replace the visitor’s address.'
+  end
+
+  def visitor_address?(conversation, email)
+    contact = conversation.contact
+    return contact.email.casecmp?(email.to_s.strip) if contact.email.present?
+
+    conversation.messages.incoming.where(sender: contact, private: false, account_id: conversation.account_id, inbox_id: conversation.inbox_id)
+                .where(created_at: 24.hours.ago..).reorder(id: :desc).limit(10).pluck(:content)
+                .any? { |text| text.to_s.strip.casecmp?(email.to_s.strip) }
+  end
+
+  def persist_lead(conversation, details, fields, captured, tool_context)
+    contact = conversation.contact
     identity = stored_identity(contact, details, captured)
     result = Captain::Leads::CaptureService.new(@assistant, contact).perform(
-      **details.slice(:lead_type, :summary), **identity, fields: JSON.parse(fields_json)
+      **details.slice(:lead_type, :summary), **identity, fields: fields
     )
-    if conversation
-      Captain::Leads::DeliveryService.new(@assistant, conversation).perform(lead_type: details[:lead_type], summary: details[:summary],
-                                                                            fields: JSON.parse(fields_json), notify: !captured)
-    end
+    Captain::Leads::DeliveryService.new(@assistant, conversation).perform(
+      lead_type: details[:lead_type], summary: details[:summary], fields: fields, notify: !captured
+    )
     tool_context.state[:lead_summary_saved_this_run] = true
     captured ? 'Existing lead updated using its stored identity. Continue helping; do not restart intake or repeat the confirmation.' : result
   end

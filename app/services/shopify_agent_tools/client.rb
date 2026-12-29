@@ -59,7 +59,7 @@ class ShopifyAgentTools::Client
 
   def track_order(order_number:, customer_email:)
     payload = { order_number: order_number, customer_email: customer_email }
-    request(:post, 'v1/tools/shopify/track-order', payload)
+    request(:post, 'v1/tools/shopify/track-order/verified', payload)
   end
 
   private

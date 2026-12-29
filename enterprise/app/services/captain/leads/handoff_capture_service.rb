@@ -15,6 +15,7 @@ class Captain::Leads::HandoffCaptureService
     payload = { 'conversation_id' => @conversation.id, 'account_id' => @assistant.account_id, 'assistant_id' => @assistant.id,
                 'lead_type' => lead_type, 'summary' => summary, 'fields' => fields }
     @conversation.with_lock do
+      return if Captain::Leads::ContactPermission.new(@conversation).declined?
       return if @conversation.additional_attributes['business_lead_captured']
 
       @conversation.update!(additional_attributes: @conversation.additional_attributes.merge(
@@ -34,7 +35,7 @@ class Captain::Leads::HandoffCaptureService
       contact = @conversation.contact.reload
       name ||= contact_identity_name(contact)
       email ||= contact.email
-      return if name.blank? || email.blank?
+      return if [name, email].any?(&:blank?)
 
       capture!(contact, payload, name: name, email: email)
     end
@@ -47,6 +48,8 @@ class Captain::Leads::HandoffCaptureService
   end
 
   def verified_payload
+    return if Captain::Leads::ContactPermission.new(@conversation).declined?
+
     payload = verifier.verified(@conversation.additional_attributes[attribute_key], purpose: self.class::PURPOSE)
     payload if payload && payload.values_at('conversation_id', 'account_id', 'assistant_id') ==
                           [@conversation.id, @assistant.account_id, @assistant.id]

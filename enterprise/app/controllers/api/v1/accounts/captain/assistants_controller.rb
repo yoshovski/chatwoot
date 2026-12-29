@@ -150,6 +150,7 @@ class Api::V1::Accounts::Captain::AssistantsController < Api::V1::Accounts::Base
       :handoff_when_online, :handoff_when_offline, :offline_handoff_message, :no_handoff_message,
       :summary_private_note, :lead_private_note, :action_private_note,
       { link_allowlist: [], image_allowlist: [], handoff_rules: [], lead_fields: %i[key label required], lead_types: %i[name rule],
+        reply_policy: [*Captain::ReplyPolicy::SWITCHES, { transfer_phrases: [], scenario_steps: %i[scenario_id field locale question] }],
         limits: %i[cannot offer value] }
     ]
   end

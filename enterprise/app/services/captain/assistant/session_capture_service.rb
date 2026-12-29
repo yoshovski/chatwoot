@@ -20,7 +20,7 @@ class Captain::Assistant::SessionCaptureService
     capture!
   rescue StandardError => e
     ChatwootExceptionTracker.new(e, account: @assistant.account).capture_exception
-    Rails.logger.error("[CAPTAIN][SessionCaptureService] Capture failed for conversation=#{@conversation.display_id}: #{e.message}")
+    Rails.logger.error("[CAPTAIN][SessionCaptureService] Capture failed for conversation=#{@conversation.display_id}: #{e.class.name}")
   end
 
   def capture!
@@ -39,7 +39,7 @@ class Captain::Assistant::SessionCaptureService
       document_ids: metadata[:document_ids] || [],
       scenario_ids: scenario_ids,
       sources: captured_sources,
-      run_context: current_turn_history
+      run_context: @assistant.shopify_order_tracking_available? ? current_turn_history.map { |m| m.slice(:role, :agent_name) } : current_turn_history
     )
     record_sources_found(captured_sources.size)
     record_knowledge_gap(captured_sources)

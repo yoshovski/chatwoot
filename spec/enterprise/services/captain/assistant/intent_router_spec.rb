@@ -24,6 +24,15 @@ RSpec.describe Captain::Assistant::IntentRouter do
     end
   end
 
+  it 'stays in an active scenario even on a greeting, until resolution' do
+    scenario = create(:captain_scenario, account: account, assistant: assistant)
+    context[:conversation_history] << { role: :assistant, agent_name: scenario.handoff_key, content: 'Which model?' }
+
+    expect(router.classify(message: 'Thanks!', context: context)).to include('intent' => 'action_agent', 'reason' => 'active_scenario')
+    context[:conversation_history] << { role: :assistant, content: Captain::Conversation::MessageHistoryBuilderService::RESOLUTION_MARKER }
+    expect(router.classify(message: 'Thanks!', context: context)).to include('intent' => 'smalltalk')
+  end
+
   describe 'early welcome' do
     let(:chat) { instance_double(RubyLLM::Chat) }
     let(:instructions) { [] }
@@ -35,6 +44,14 @@ RSpec.describe Captain::Assistant::IntentRouter do
       allow(chat).to receive(:with_instructions) { |text| instructions << text and chat }
       allow(Captain::Assistant::TieredLlmClient).to receive(:generate)
         .and_return(instance_double(RubyLLM::Message, content: classified))
+    end
+
+    it 'gives the classifier the business transfer conditions with its scenario policy' do
+      assistant.update!(handoff_rules: ['Transfer all school licensing requests'])
+
+      router.classify(message: 'Can a school use your service?', context: context)
+
+      expect(instructions.first).to include('"handoff_rules":["Transfer all school licensing requests"]')
     end
 
     it 'asks for the welcome and returns it on the first widget reply' do

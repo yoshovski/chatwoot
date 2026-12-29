@@ -8,8 +8,14 @@ class Captain::Tools::BasePublicTool < Agents::Tool
   end
 
   def execute(tool_context, **params)
+    if tool_context.state.to_h[:captain_v2_handoff_tool_completed]
+      return failure_result('The conversation is already with the team.',
+                            tool_context.state)
+    end
+
+    return failure_result('The generation is no longer active.', tool_context.state) if Captain::Conversation::AutomationGuard.interrupted?
     return super unless captain_v2_enabled?
-    return super if safe_to_run_after_new_customer_message?
+    return super if !Captain::Conversation::AutomationGuard.current && safe_to_run_after_new_customer_message?
     if newer_customer_message_arrived?(tool_context.state)
       return failure_result('Tool skipped because a newer customer message arrived', tool_context.state)
     end

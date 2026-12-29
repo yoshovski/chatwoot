@@ -30,13 +30,15 @@ class Captain::Tools::HandoffTool < Captain::Tools::BasePublicTool
     conversation = find_conversation(tool_context.state)
     return failure_result('Conversation not found', tool_context.state) unless conversation
 
+    return CONTINUE_INTAKE if Captain::Conversation::HandoffPolicy.new(assistant: @assistant, conversation: conversation).keep?
+
     rejection = handoff_rejection(tool_context, conversation, reason_category)
     return rejection if rejection
 
     # Log the handoff with reason
     log_tool_usage('tool_handoff', {
                      conversation_id: conversation.id,
-                     reason: reason || 'Agent requested handoff'
+                     reason_category: normalize_reason_category(reason_category)
                    })
 
     # Use existing handoff mechanism from ResponseBuilderJob
@@ -73,6 +75,10 @@ class Captain::Tools::HandoffTool < Captain::Tools::BasePublicTool
     end
   end
 
+  def accepted_handoff?(conversation)
+    conversation.open? && conversation.ai_assignee.nil?
+  end
+
   def trigger_handoff(tool_context, conversation, reason_category, reason)
     return trigger_legacy_handoff(tool_context, conversation, reason_category, reason) unless captain_v2_enabled?
 
@@ -87,6 +93,8 @@ class Captain::Tools::HandoffTool < Captain::Tools::BasePublicTool
 
       note = handoff_service.apply_extras!(lock: false)
       conversation.bot_handoff!(dispatch_event: false)
+      raise ActiveRecord::Rollback unless accepted_handoff?(conversation)
+
       :completed
     end
 
@@ -113,6 +121,7 @@ class Captain::Tools::HandoffTool < Captain::Tools::BasePublicTool
   def handoff_rejection(tool_context, conversation, category)
     message = find_triggering_message(tool_context.state, conversation)
     return failure_result(ATTACHMENT_HANDOFF_ERROR, tool_context.state) if attachment_only_request?(message)
+    return if tool_context.state[:priority_handoff]
     return unless category == 'customer_request' && @assistant.leads_enabled? && @assistant.required_lead_fields.any?
 
     CONTINUE_INTAKE unless Captain::Leads::CustomerHandoffRequest.new(@assistant, conversation).confirmed?(message)

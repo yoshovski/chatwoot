@@ -3,7 +3,13 @@ module Captain::Assistant::AgentRunResponse
 
   def validate_agent_result!(run_result)
     raise run_result.error if run_result.error
-    raise TypeError, 'Captain agent returned invalid structured output' unless run_result.output.is_a?(Hash)
+    return if run_result.output.is_a?(Hash)
+
+    recovered = Captain::Assistant::DuplicateReply.recover(run_result.output, response_schema_for_runner)
+    raise TypeError, 'Captain agent returned invalid structured output' unless recovered
+
+    run_result.output = recovered
+    Rails.logger.info '[Captain V2] Recovered duplicate structured reply'
   end
 
   def finalize_response(run_result)
@@ -17,19 +23,26 @@ module Captain::Assistant::AgentRunResponse
 
   def process_agent_result(run_result)
     log_agent_result(run_result)
-    model_output = run_result.output
-    structured_response = model_output.with_indifferent_access
-    response_parts = Captain::Assistant::ResponseParts.from_response(structured_response)
-    structured_response['response_parts'] = response_parts.to_a
-    structured_response['response'] = response_parts.plain_text
+    structured_response = run_result.output.with_indifferent_access
+    scenario_progress.apply!(structured_response, run_result.context) unless reply_suggestion?
+    state = run_result.context&.dig(:state)
+    policy = Captain::ReplyPolicy.new(@assistant)
+    policy.enforce!(structured_response, state)
+    normalize_parts!(structured_response)
     structured_response['handoff_tool_called'] = run_result.context&.dig(:captain_v2_handoff_tool_called) || false
     apply_lead_recovery_response(structured_response, run_result)
-    if run_result.context&.dig(:state, :lead_failure_handoff)
+    if state&.dig(:lead_failure_handoff)
       structured_response['handoff_requested'] = true
       structured_response['suggested_replies'] = []
     end
     structured_response['agent_name'] = resolved_agent_name(structured_response, run_result)
-    structured_response
+    policy.enforce!(structured_response, state)
+  end
+
+  def normalize_parts!(structured_response)
+    response_parts = Captain::Assistant::ResponseParts.from_response(structured_response)
+    structured_response['response_parts'] = response_parts.to_a
+    structured_response['response'] = response_parts.plain_text
   end
 
   def resolved_agent_name(response, run_result)
@@ -49,7 +62,6 @@ module Captain::Assistant::AgentRunResponse
   # The reply text and tool results are customer data: keep them out of production (info) logs.
   def log_agent_result(run_result)
     Rails.logger.info "[Captain V2] Agent result: agent=#{run_result.context&.dig(:current_agent)} keys=#{run_result.output.keys.join(',')}"
-    Rails.logger.debug { "[Captain V2] Agent result: #{run_result.inspect}" }
   end
 
   def rewrite_oversized_response(run_result)
@@ -97,7 +109,7 @@ module Captain::Assistant::AgentRunResponse
     {
       'response' => 'conversation_handoff',
       'response_parts' => [{ 'text' => 'conversation_handoff', 'citation_indexes' => [] }],
-      'reasoning' => "Error occurred: #{error.message}",
+      'reasoning' => 'The assistant could not complete this request.',
       'error' => true,
       'error_reason' => error.class.name.underscore.tr('/', '_'),
       'handoff_tool_called' => @handoff_tool_called

@@ -1,6 +1,7 @@
 import {
   attentionCandidate,
   createAttentionTimer,
+  grantedSuggestions,
   CHECK_IN_DELAY_MS,
   QUESTION_DELAY_MS,
 } from '../attentionPolicy';
@@ -192,5 +193,27 @@ describe('createAttentionTimer', () => {
     await vi.advanceTimersByTimeAsync(35000);
 
     expect(present).not.toHaveBeenCalled();
+  });
+});
+
+describe('grantedSuggestions', () => {
+  const choice = { title: 'Plans', value: 'Compare the two plans' };
+  const suggestions = [choice, choice, { value: 'Check the warranty' }];
+  it('keeps the submitted intent visible and applies both caps', () => {
+    expect(grantedSuggestions({ suggestions, suggestion_limit: 1 })).toEqual([
+      { title: choice.value, value: choice.value },
+    ]);
+    expect(
+      grantedSuggestions({ suggestions, suggestion_limit: 5 })
+    ).toHaveLength(2);
+  });
+  it('never restores cached options on a revoked or empty grant', () => {
+    expect(grantedSuggestions({ suggestions, suggestion_limit: 0 })).toEqual(
+      []
+    );
+    expect(grantedSuggestions({ suggestions })).toEqual([]);
+    expect(
+      grantedSuggestions({ suggestions: [], suggestion_limit: 2 })
+    ).toEqual([]);
   });
 });

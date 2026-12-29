@@ -26,6 +26,13 @@ module Captain::Dify::Document
     !pdf_document? && assistant.knowledge_processing_version >= 3
   end
 
+  def current_search_revision?
+    return false if dify_indexing_status.present? && dify_indexing_status != 'completed'
+    return false if sync_failed?
+
+    dify_content_fingerprint.blank? || dify_content_fingerprint == dify_source_fingerprint
+  end
+
   def knowledge_state
     return unless account.dify_knowledge_enabled?
     return 'paused' unless enabled?

@@ -8,6 +8,7 @@ import { attentionState } from 'widget/helpers/attentionState';
 import {
   attentionCandidate,
   createAttentionTimer,
+  grantedSuggestions,
   publicMessages,
   replyKey,
 } from 'widget/helpers/attentionPolicy';
@@ -88,9 +89,7 @@ export const startWidgetAttention = ({ store, router }) => {
           ...candidate,
           grant,
           text: grant.text,
-          suggestions: grant.suggestions?.length
-            ? grant.suggestions
-            : candidate.suggestions,
+          suggestions: grantedSuggestions(grant),
         };
         if (!isOpen() && !isPreviewCard() && IFrameHelper.isIFrame()) {
           router

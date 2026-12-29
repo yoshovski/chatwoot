@@ -43,7 +43,7 @@ class Captain::Assistant::AgentRunnerService # rubocop:disable Metrics/ClassLeng
   rescue StandardError => e
     # In rake/local runs, conversation may not be present, so account is optional here.
     ChatwootExceptionTracker.new(e, account: @conversation&.account).capture_exception
-    Rails.logger.error "[Captain V2] AgentRunnerService error: #{e.message}"
+    Rails.logger.error "[Captain V2] AgentRunnerService error: #{e.class.name}"
     Rails.logger.error e.backtrace.join("\n")
 
     error_response(e)
@@ -66,7 +66,7 @@ class Captain::Assistant::AgentRunnerService # rubocop:disable Metrics/ClassLeng
         role: msg[:role].to_sym,
         content: content,
         agent_name: msg[:agent_name]
-      }.merge(msg.slice(:message_id, :source_digest))
+      }.merge(msg.slice(:message_id, :source_digest, :scenario_progress))
     end
     reset_resolved_scenario_attribution!(conversation_history)
     state = build_state
@@ -145,7 +145,9 @@ class Captain::Assistant::AgentRunnerService # rubocop:disable Metrics/ClassLeng
 
   def default_agent_graph
     assistant_agent = build_assistant_agent
-    scenario_agents = @assistant.scenarios.enabled.map do |scenario|
+    scenario_agents = @assistant.scenarios.enabled.filter_map do |scenario|
+      next if scenario.account_id != @assistant.account_id
+
       build_scenario_agent(scenario)
     end
 
@@ -158,11 +160,15 @@ class Captain::Assistant::AgentRunnerService # rubocop:disable Metrics/ClassLeng
       runtime_agent_name: runtime_agent_name,
       response_schema: response_schema_for_runner
     )
-    return agent unless waiting_for_human? || handoff_kept?
+    if scenario_progress.pending?(scenario)
+      allowed = [Captain::Tools::FaqLookupTool, Captain::Tools::CatalogProductSearchTool, Captain::Tools::HandoffTool]
+      agent = agent.clone(tools: agent.tools.select { |tool| allowed.any? { |klass| tool.is_a?(klass) } })
+    end
+    restrict_tools(agent)
+  end
 
-    agent.clone(
-      tools: agent.tools.reject { |tool| tool.is_a?(Captain::Tools::HandoffTool) }
-    )
+  def scenario_progress
+    @scenario_progress ||= Captain::Conversation::ScenarioProgress.new(@assistant, @conversation)
   end
 
   def build_assistant_agent(runtime_configuration: nil)
@@ -170,11 +176,25 @@ class Captain::Assistant::AgentRunnerService # rubocop:disable Metrics/ClassLeng
       runtime_configuration: runtime_configuration,
       response_schema: response_schema_for_runner
     )
-    return agent unless waiting_for_human? || handoff_kept?
+    restrict_tools(agent)
+  end
 
-    agent.clone(
-      tools: agent.tools.reject { |tool| tool.is_a?(Captain::Tools::HandoffTool) }
-    )
+  def restrict_tools(agent)
+    tools = agent.tools.reject do |tool|
+      case tool
+      when Captain::Tools::HandoffTool then waiting_for_human? || handoff_kept?
+      when Captain::Tools::TrackOrderTool then !order_identity_supplied?
+      else false
+      end
+    end
+    tools.size == agent.tools.size ? agent : agent.clone(tools: tools)
+  end
+
+  def order_identity_supplied?
+    return false unless @conversation && @conversation.account_id == @assistant.account_id
+
+    Captain::Conversation::OrderIdentity.new(account_id: @assistant.account_id, conversation_id: @conversation.id,
+                                             message_id: @responding_to_message_id).supplied?
   end
 
   def suggested_replies_enabled?
@@ -254,6 +274,9 @@ class Captain::Assistant::AgentRunnerService # rubocop:disable Metrics/ClassLeng
   def run_payload(message_history)
     message_to_process = extract_last_user_message(message_history)
     context = build_context(message_history_without_last_user_message(message_history))
+    transition = scenario_progress.restore!(context[:conversation_history], message_to_process)
+    context[:state][:scenario_reset] = true if transition == :reset
+    context[:state][:scenario_resumed] = true if transition == :resumed
     if !reply_suggestion? && Captain::Conversation::CustomerLocale.configured?(@assistant)
       text = message_to_process.is_a?(RubyLLM::Content) ? message_to_process.text : message_to_process
       history = Captain::Assistant::IntentRouter.recent_history(context)
@@ -261,7 +284,7 @@ class Captain::Assistant::AgentRunnerService # rubocop:disable Metrics/ClassLeng
         conversation: @conversation, assistant: @assistant, customer_message: text, history: history
       )
     end
-    enrich_context_with_trace_payload!(context, message_history, message_to_process)
+    enrich_context_with_trace_payload!(context, message_history, message_to_process) unless @assistant.shopify_order_tracking_available?
     [message_to_process, context.merge(captain_memory_source_history: message_history)]
   end
 end

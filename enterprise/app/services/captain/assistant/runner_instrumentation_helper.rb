@@ -16,6 +16,7 @@ module Captain::Assistant::RunnerInstrumentationHelper
 
   def install_instrumentation(runner)
     return unless ChatwootApp.otel_enabled?
+    return if @assistant.shopify_order_tracking_available?
 
     config = trace_config
     Agents::Instrumentation.install(

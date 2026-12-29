@@ -14,7 +14,7 @@ class Captain::Leads::CaptureState
 
   def prompt_context
     { captured: captured?, identity_available: identity_available?,
-      form_pending: form_pending?,
+      form_pending: form_pending?, email_permission: Captain::Leads::ContactPermission.new(@conversation).decision,
       unsubmitted_turns: unsubmitted_turns }
   end
 

@@ -70,7 +70,7 @@ class Captain::Evals::Report
       status: result[:repeats].any? { |item| item[:blocked] } ? 'blocked' : 'completed',
       verdict: result[:passed] == @run.repeat ? 'pass' : 'fail', failure_stage: failure_stage(result),
       actual: actual(result[:repeats].find { |item| !item[:pass] } || result[:repeats].first),
-      checks: result[:repeats].map { |item| item.slice(:repeat, :route, :llm_calls, :error, :checks) }
+      checks: result[:repeats].map { |item| item.slice(:repeat, :route, :handler, :agent, :llm_calls, :error, :checks) }
     }
   end
 
@@ -93,14 +93,15 @@ class Captain::Evals::Report
     {
       router: ENV.fetch('CAPTAIN_INTENT_ROUTER_MODEL', 'intent-router'),
       direct: ENV.fetch('CAPTAIN_KNOWLEDGE_ANSWER_MODEL', 'knowledge-answer'),
-      action: run_setup[:action_model] || 'unknown'
+      action: run_setup[:action_model] || 'unknown',
+      copilot_configured: run_setup[:copilot_model] || 'unknown'
     }
   end
 
   # The case runner resolves these for the eval account, so the header shows what the run really used.
   def run_setup
     @run_setup ||= @run.results.flat_map { |result| result[:repeats] }.find { |item| item.key?(:action_model) }.to_h
-                       .slice(:schema_v2, :action_model)
+                       .slice(:schema_v2, :action_model, :copilot_model)
   end
 
   # IMAGE_TAG when the run passes it (docker exec -e IMAGE_TAG=...), else the commit: GIT_HASH reads the image's

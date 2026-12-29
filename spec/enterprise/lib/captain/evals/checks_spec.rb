@@ -16,6 +16,23 @@ RSpec.describe Captain::Evals::Checks do
     expect { check('sounds_nice') }.to raise_error(ArgumentError, /Unknown check/)
   end
 
+  it 'can flag a fallback even when the intent matched' do
+    observation[:handler] = 'action_agent'
+    expect(check({ 'route' => 'faq_kb' })[:pass]).to be(true)
+    expect(check({ 'handler' => 'faq_kb' })[:pass]).to be(false)
+    expect(check({ 'handler' => 'action_agent' })[:pass]).to be(true)
+  end
+
+  it 'rejects a partial numeric match' do
+    messages.replace(['118 hours, 1.8 kg and 18.5 metres.'])
+    expect(check({ 'mentions_all' => ['18'] })[:pass]).to be(false)
+  end
+
+  it 'accepts a whole numeric match' do
+    messages.replace(['It lasts 18 hours.'])
+    expect(check({ 'mentions_all' => ['18'] })[:pass]).to be(true)
+  end
+
   describe 'welcome_once' do
     it 'passes a welcome followed by the answer' do
       messages.unshift('Hello and welcome to Acme! I can help with that.')

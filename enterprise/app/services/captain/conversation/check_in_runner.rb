@@ -17,7 +17,8 @@ class Captain::Conversation::CheckInRunner
 
   # Auto-resolve waits for a prospect's lead offer while the runner can still send it.
   def self.awaiting_lead_offer?(conversation, assistant)
-    return false unless assistant.leads_enabled?
+    return false unless assistant.leads_enabled? && Captain::ReplyPolicy.new(assistant).optional?
+    return false if Captain::Conversation::AutomationGuard.new(conversation).limited?
     return false if conversation.last_activity_at < Captain::Behaviour::CHECK_IN_LOOKBACK.ago
 
     state = Captain::Conversation::CheckInState.new(conversation: conversation, assistant: assistant)
@@ -28,6 +29,12 @@ class Captain::Conversation::CheckInRunner
   # On the website the widget shows the generic check-in itself (Widget::AttentionService), so the sweep
   # only sends a deliberate lead offer there. A question still waiting for an answer is never repeated.
   def check_in(conversation)
+    return false unless Captain::ReplyPolicy.new(@assistant).optional?
+
+    Captain::Conversation::AutomationGuard.proactive(conversation, 'check_in') { generate_check_in(conversation) } || false
+  end
+
+  def generate_check_in(conversation)
     state = check_in_state(conversation)
     return false unless sweep_may_check_in?(conversation, state) && eligible?(conversation)
 
@@ -124,7 +131,10 @@ class Captain::Conversation::CheckInRunner
   def post_locked(conversation)
     conversation.with_lock do
       conversation.reload
-      next unless eligible?(conversation)
+      next unless eligible?(conversation) && Captain::ReplyPolicy.new(@assistant.reload).optional?
+
+      guard = Captain::Conversation::AutomationGuard.current
+      next if guard && (!guard.active? || guard.exhausted?)
 
       yield
     end
@@ -132,6 +142,7 @@ class Captain::Conversation::CheckInRunner
 
   def eligible?(conversation)
     return false unless conversation.pending? && conversation.last_activity_at <= cutoff_time
+    return false if Captain::Leads::ContactPermission.new(conversation).declined?
 
     state = check_in_state(conversation)
     return false unless state.assistant_spoke_last? && agent_may_reply?(conversation)

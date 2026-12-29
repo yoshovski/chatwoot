@@ -7,7 +7,7 @@ RSpec.describe Captain::PlaygroundRunJob do
   let(:assistant) { create(:captain_assistant, account: account) }
   let(:message_history) { [{ role: 'user', content: 'How long does shipping take?' }] }
   let(:mock_runner) { instance_double(Agents::AgentRunner) }
-  let(:mock_agent) { instance_double(Agents::Agent) }
+  let(:mock_agent) { instance_double(Agents::Agent, tools: []) }
   let(:run_result) do
     instance_double(
       Agents::RunResult,
