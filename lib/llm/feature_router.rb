@@ -1,7 +1,6 @@
 module Llm::FeatureRouter
   class UnknownFeatureError < StandardError; end
 
-  CAPTAIN_V2_ASSISTANT_MODEL = 'gpt-5.2'.freeze
   DEFAULT_ASSISTANT_MODEL_KEY = 'CAPTAIN_DEFAULT_ASSISTANT_MODEL'.freeze
 
   class << self
@@ -20,10 +19,10 @@ module Llm::FeatureRouter
     end
 
     # The assistant model of Captain V2 accounts without their own setting: CAPTAIN_DEFAULT_ASSISTANT_MODEL from the
-    # installation config or the environment, else CAPTAIN_V2_ASSISTANT_MODEL.
+    # installation config or the environment, else the assistant feature default.
     def default_assistant_model
       InstallationConfig.find_by(name: DEFAULT_ASSISTANT_MODEL_KEY)&.value.presence || ENV[DEFAULT_ASSISTANT_MODEL_KEY].presence ||
-        CAPTAIN_V2_ASSISTANT_MODEL
+        Llm::Models.default_model_for('assistant')
     end
 
     private

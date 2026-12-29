@@ -22,14 +22,14 @@ RSpec.describe Llm::FeatureRouter do
     end
 
     it 'uses a valid account model override' do
-      account.update!(captain_models: { 'editor' => 'gpt-4.1' })
+      account.update!(captain_models: { 'editor' => 'gpt-5.1' })
 
       resolved = described_class.resolve(feature: 'editor', account: account)
 
       expect(resolved).to include(
         feature: 'editor',
         provider: 'openai',
-        model: 'gpt-4.1',
+        model: 'gpt-5.1',
         source: :account_override
       )
     end
@@ -87,7 +87,7 @@ RSpec.describe Llm::FeatureRouter do
       )
     end
 
-    it 'resolves GPT-5.2 as the assistant default when Captain V2 is enabled without storing an account override' do
+    it 'resolves GPT-6 Luna as the assistant default when Captain V2 is enabled without storing an account override' do
       account.enable_features!('captain_integration_v2')
 
       resolved = described_class.resolve(feature: 'assistant', account: account)
@@ -95,7 +95,7 @@ RSpec.describe Llm::FeatureRouter do
       expect(resolved).to include(
         feature: 'assistant',
         provider: 'openai',
-        model: 'gpt-5.2',
+        model: 'gpt-6-luna',
         source: :default
       )
       expect(account.reload.captain_models).to be_nil
@@ -104,19 +104,19 @@ RSpec.describe Llm::FeatureRouter do
     it 'uses CAPTAIN_DEFAULT_ASSISTANT_MODEL as the Captain V2 assistant default' do
       account.enable_features!('captain_integration_v2')
 
-      resolved = with_modified_env(CAPTAIN_DEFAULT_ASSISTANT_MODEL: 'gpt-6-luna') { described_class.resolve(feature: 'assistant', account: account) }
+      resolved = with_modified_env(CAPTAIN_DEFAULT_ASSISTANT_MODEL: 'gpt-5.2') { described_class.resolve(feature: 'assistant', account: account) }
 
-      expect(resolved).to include(model: 'gpt-6-luna', provider: 'openai', source: :default)
+      expect(resolved).to include(model: 'gpt-5.2', provider: 'openai', source: :default)
     end
 
     it 'prefers the installation config of CAPTAIN_DEFAULT_ASSISTANT_MODEL to the environment' do
       account.enable_features!('captain_integration_v2')
-      create(:installation_config, name: 'CAPTAIN_DEFAULT_ASSISTANT_MODEL', value: 'gpt-6-luna')
+      create(:installation_config, name: 'CAPTAIN_DEFAULT_ASSISTANT_MODEL', value: 'gpt-5.2')
 
       resolved = with_modified_env(CAPTAIN_DEFAULT_ASSISTANT_MODEL: 'gpt-5.1') { described_class.resolve(feature: 'assistant', account: account) }
 
-      expect(resolved[:model]).to eq('gpt-6-luna')
-      expect(described_class.default_assistant_model).to eq('gpt-6-luna')
+      expect(resolved[:model]).to eq('gpt-5.2')
+      expect(described_class.default_assistant_model).to eq('gpt-5.2')
     end
 
     it 'keeps account model overrides ahead of CAPTAIN_DEFAULT_ASSISTANT_MODEL' do

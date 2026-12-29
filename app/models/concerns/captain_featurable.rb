@@ -53,10 +53,16 @@ module CaptainFeaturable
       end
 
       next if Llm::Models.valid_model_for?(feature_key, model_name)
+      next if saved_retired_model?(feature_key, model_name)
 
       allowed_models = Llm::Models.models_for(feature_key)
       errors.add(:captain_models, "'#{model_name}' is not a valid model for #{feature_key}. Allowed: #{allowed_models.join(', ')}")
     end
+  end
+
+  # The router ignores retired overrides. Allow unchanged values through unrelated saves.
+  def saved_retired_model?(feature_key, model_name)
+    %w[gpt-4.1 gpt-4.1-mini].include?(model_name) && settings_in_database&.dig('captain_models', feature_key) == model_name
   end
 
   def normalize_captain_models
