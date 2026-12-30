@@ -1,0 +1,86 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+ru:
+  captain:
+    action_confirmation:
+      cancel: Отмена
+      cancelled: Хорошо, я не буду этого делать.
+      confirm: Подтвердить
+      confirm_prompt: 'Выполнить это действие: %{title}?'
+      failure: Извините, не удалось это сделать (%{title}). Вам может помочь наш сотрудник.
+      success: 'Готово: %{title}.'
+    check_in:
+      default: Могу ли я еще чем-нибудь помочь?
+    leads:
+      question_limit_reply: Мы можем и дальше подбирать здесь подходящее решение для вашего бизнеса.
+    order_card:
+      arrival_date_format: "%-d.%m"
+      arrives: 'Доставка: %{date}'
+      date_format: "%-d.%m.%Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        few: "+ еще %{count} товара"
+        many: "+ еще %{count} товаров"
+        one: "+ еще %{count} товар"
+        other: "+ еще %{count} товара"
+      title: Заказ %{order} · %{date}
+      track_package: Отследить посылку
+      view_order: Посмотреть заказ
+    order_status:
+      cancelled: Отменен
+      fulfillment:
+        fulfilled: Отправлен
+        in_progress: Готовится к отправке
+        on_hold: Приостановлен
+        open: Еще не отправлен
+        partially_fulfilled: Частично отправлен
+        pending_fulfillment: Готовится к отправке
+        request_declined: Еще не отправлен
+        restocked: Возвращен на склад
+        scheduled: Запланирован
+        unfulfilled: Еще не отправлен
+      payment:
+        authorized: Платеж авторизован
+        expired: Срок оплаты истек
+        paid: Оплачен
+        partially_paid: Частично оплачен
+        partially_refunded: Средства частично возвращены
+        pending: Ожидает оплаты
+        refunded: Средства возвращены
+        voided: Платеж аннулирован
+      shipment:
+        attempted_delivery: Была попытка доставки
+        canceled: Отправление отменено
+        carrier_picked_up: Передан перевозчику
+        confirmed: Отправление подтверждено
+        delivered: Доставлен
+        failure: Доставка не удалась
+        fulfilled: Отправлен
+        in_transit: В пути
+        label_printed: Этикетка напечатана
+        label_purchased: Этикетка создана
+        label_voided: Этикетка аннулирована
+        marked_as_fulfilled: Отправлен
+        not_delivered: Не доставлен
+        out_for_delivery: Передан курьеру
+        picked_up: Получен
+        ready_for_pickup: Готов к выдаче
+        submitted: Отправление оформлено
+    product_card:
+      recommendation: 'Вот товар:'
+      recommendations: 'Вот рекомендуемые товары:'
+      view_product: Посмотреть товар
+    reply_languages:
+      retry: Можете спросить об этом по-другому?
+  conversations:
+    captain:
+      automation_paused: Автоматические ответы приостановлены. Вы можете попросить связать вас с человеком или попробовать снова через несколько минут.
+      empty_response_attachments: Напишите, пожалуйста, коротко, что нужно проверить.
+      empty_response_catalog_empty: Мне не удалось найти подходящий товар в нашем текущем каталоге.
+      empty_response_handoff: Мне не удалось выполнить этот запрос. Наш сотрудник продолжит помогать вам в этом чате.
+      empty_response_unusable: Извините, я не понимаю. Можете сформулировать иначе?
+      no_handoff: Сейчас наша команда не может подключиться к этому чату, но я продолжу помогать вам здесь. Вы также можете оставить свой email, и мы свяжемся с вами.
+    messages:
+      whatsapp:
+        request_contact_info: Хотите поделиться с нами своим номером телефона?
+    templates:
+      over_conversations_limit_message_body: Спасибо за сообщение. Наша команда ответит вам по электронной почте.

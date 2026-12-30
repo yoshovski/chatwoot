@@ -21,7 +21,14 @@ module Enterprise::Message
   def push_event_data
     data = super
     data[:call] = call.push_event_data if content_type == 'voice_call' && call.present?
+    # The visitor's browser gets this too, and must not know a follow-up that may never be sent.
+    data[:additional_attributes] = data[:additional_attributes].except(Captain::Reply::Nudge::KEY) if data[:additional_attributes].is_a?(Hash)
     data
+  end
+
+  # A widget follow-up is for a visitor who is on the page.
+  def email_notifiable_message?
+    super && !widget_follow_up?
   end
 
   def captain_response_triggering?

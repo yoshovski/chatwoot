@@ -10,44 +10,69 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "വീണ്ടും സന്ദേശം അയയ്‌ക്കുക",
       "ERROR_MESSAGE": "അയയ്‌ക്കാനായില്ല, വീണ്ടും ശ്രമിക്കുക"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "മുമ്പത്തെ ഉൽപ്പന്നങ്ങൾ",
+      "NEXT": "കൂടുതൽ ഉൽപ്പന്നങ്ങൾ"
     }
   },
   "THUMBNAIL": {
     "AUTHOR": {
-      "NOT_AVAILABLE": "Not available"
+      "NOT_AVAILABLE": "ലഭ്യമല്ല"
     }
   },
   "TEAM_AVAILABILITY": {
     "ONLINE": "ഞങ്ങൾ ഓൺലൈനിലാണ്",
     "OFFLINE": "ഞങ്ങൾ ഇപ്പോൾ അകലെയാണ്",
-    "BACK_AS_SOON_AS_POSSIBLE": "We will be back as soon as possible"
+    "BACK_AS_SOON_AS_POSSIBLE": "ഞങ്ങൾ എത്രയും വേഗം തിരിച്ചെത്തും"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "ഞങ്ങൾ ഉടൻ മറുപടി നൽകും",
     "IN_A_FEW_MINUTES": "സാധാരണയായി കുറച്ച് മിനിറ്റിനുള്ളിൽ മറുപടി നൽകുന്നു",
     "IN_A_FEW_HOURS": "സാധാരണയായി കുറച്ച് മണിക്കൂറിനുള്ളിൽ മറുപടി നൽകുന്നു",
     "IN_A_DAY": "സാധാരണയായി ഒരു ദിവസത്തിൽ മറുപടി നൽകുന്നു",
-    "BACK_IN_HOURS": "We will be back online in {n} hour | We will be back online in {n} hours",
-    "BACK_IN_MINUTES": "We will be back online in {time} minutes",
-    "BACK_AT_TIME": "We will be back online at {time}",
-    "BACK_ON_DAY": "We will be back online on {day}",
-    "BACK_TOMORROW": "We will be back online tomorrow",
-    "BACK_IN_SOME_TIME": "We will be back online in some time"
+    "BACK_IN_HOURS": "{n} മണിക്കൂറിനുള്ളിൽ ഞങ്ങൾ വീണ്ടും ഓൺലൈനിലെത്തും | {n} മണിക്കൂറിനുള്ളിൽ ഞങ്ങൾ വീണ്ടും ഓൺലൈനിലെത്തും",
+    "BACK_IN_MINUTES": "{time} മിനിറ്റിനുള്ളിൽ ഞങ്ങൾ വീണ്ടും ഓൺലൈനിലെത്തും",
+    "BACK_AT_TIME": "{time}-ന് ഞങ്ങൾ വീണ്ടും ഓൺലൈനിലെത്തും",
+    "BACK_ON_DAY": "{day} ഞങ്ങൾ വീണ്ടും ഓൺലൈനിലെത്തും",
+    "BACK_TOMORROW": "നാളെ ഞങ്ങൾ വീണ്ടും ഓൺലൈനിലെത്തും",
+    "BACK_IN_SOME_TIME": "കുറച്ച് സമയത്തിന് ശേഷം ഞങ്ങൾ വീണ്ടും ഓൺലൈനിലെത്തും"
   },
   "DAY_NAMES": {
-    "SUNDAY": "Sunday",
-    "MONDAY": "Monday",
-    "TUESDAY": "Tuesday",
-    "WEDNESDAY": "Wednesday",
-    "THURSDAY": "Thursday",
-    "FRIDAY": "Friday",
-    "SATURDAY": "Saturday"
+    "SUNDAY": "ഞായറാഴ്ച",
+    "MONDAY": "തിങ്കളാഴ്ച",
+    "TUESDAY": "ചൊവ്വാഴ്ച",
+    "WEDNESDAY": "ബുധനാഴ്ച",
+    "THURSDAY": "വ്യാഴാഴ്ച",
+    "FRIDAY": "വെള്ളിയാഴ്ച",
+    "SATURDAY": "ശനിയാഴ്ച"
+  },
+  "WELCOME": {
+    "TITLE": "നമസ്കാരം 👋",
+    "DESCRIPTION": "ഇന്ന് ഞങ്ങൾ എങ്ങനെയാണ് സഹായിക്കേണ്ടത്?",
+    "CHAT_DESCRIPTION": "ചോദ്യം ചോദിക്കൂ. സഹായിക്കാൻ ഞങ്ങൾ ഇവിടെയുണ്ട്.",
+    "NAVIGATION": "സഹായ മെനു",
+    "HOME": "ഹോം",
+    "CHAT": "ചാറ്റ്"
   },
   "START_CONVERSATION": "സംഭാഷണം ആരംഭിക്കുക",
-  "END_CONVERSATION": "End Conversation",
-  "CONTINUE_CONVERSATION": "Continue conversation",
+  "END_CONVERSATION": "സംഭാഷണം അവസാനിപ്പിക്കുക",
+  "CONTINUE_CONVERSATION": "സംഭാഷണം തുടരുക",
   "YOU": "You",
   "START_NEW_CONVERSATION": "ഒരു പുതിയ സംഭാഷണം ആരംഭിക്കുക",
-  "VIEW_UNREAD_MESSAGES": "You have unread messages",
+  "VIEW_UNREAD_MESSAGES": "നിങ്ങൾക്ക് വായിക്കാത്ത സന്ദേശങ്ങളുണ്ട്",
+  "MESSAGE_VIDEO": {
+    "PLAY": "വീഡിയോ പ്ലേ ചെയ്യുക"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "ഉറവിടങ്ങൾ"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "ചാറ്റ് തുറക്കുക",
+    "NEW_REPLY": "നിങ്ങൾക്ക് പുതിയൊരു മറുപടിയുണ്ട്",
+    "MUTE": "അറിയിപ്പ് ശബ്ദം ഓഫാക്കുക",
+    "UNMUTE": "അറിയിപ്പ് ശബ്ദം ഓണാക്കുക"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "പുതിയ സന്ദേശങ്ങൾ കാണുക",
     "CLOSE_MESSAGES_BUTTON": "അടയ്ക്കുക",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "ഞങ്ങളുമായി ചാറ്റുചെയ്യുക"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "പ്രിവ്യൂ",
+    "SAMPLE": {
+      "AGENT_NAME": "AI അസിസ്റ്റന്റ്",
+      "GREETING": "നമസ്കാരം! ഓർഡറുകൾ, ഡെലിവറി, റിട്ടേണുകൾ എന്നിവയിൽ സഹായിക്കാൻ ഞാൻ ഇവിടെയുണ്ട്. എന്ത് സഹായമാണ് വേണ്ടത്?",
+      "QUESTION": "ഡെലിവറിക്ക് എത്ര സമയമെടുക്കും?",
+      "ANSWER": "ഓർഡറുകൾ സാധാരണയായി 2 മുതൽ 4 വരെ പ്രവൃത്തി ദിവസങ്ങൾക്കുള്ളിൽ എത്തും. പാഴ്സൽ അയച്ചാലുടൻ ട്രാക്കിംഗ് ലിങ്ക് ഇമെയിൽ വഴി ലഭിക്കും.",
+      "SOURCE_TITLE": "ഡെലിവറിയും ഷിപ്പിംഗും",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "എന്റെ ഓർഡർ ട്രാക്ക് ചെയ്യുക",
+          "VALUE": "എന്റെ ഓർഡർ എങ്ങനെ ട്രാക്ക് ചെയ്യാം?"
+        },
+        "RETURNS": {
+          "TITLE": "റിട്ടേണുകൾ",
+          "VALUE": "ഒരു ഉൽപ്പന്നം എങ്ങനെ തിരികെ നൽകാം?"
+        }
+      }
+    }
+  },
   "POWERED_BY": "പ്രായോജകർ Chatwoot",
   "EMAIL_PLACEHOLDER": "ദയവായി നിങ്ങളുടെ ഇമെയിൽ നൽകുക",
   "CHAT_PLACEHOLDER": "നിങ്ങളുടെ സന്ദേശം ടൈപ്പുചെയ്യുക",
+  "SEND_MESSAGE": "സന്ദേശം അയയ്ക്കുക",
   "TODAY": "ഇന്ന്",
   "YESTERDAY": "ഇന്നലെ",
   "PRE_CHAT_FORM": {
@@ -72,17 +118,17 @@
       "EMAIL_ADDRESS": {
         "LABEL": "ഇമെയിൽ വിലാസം",
         "PLACEHOLDER": "ദയവായി നിങ്ങളുടെ ഇമെയിൽ വിലാസം നൽകുക",
-        "REQUIRED_ERROR": "Email Address is required",
+        "REQUIRED_ERROR": "ഇമെയിൽ വിലാസം ആവശ്യമാണ്",
         "VALID_ERROR": "ദയവായി സാധുവായ ഒരു ഇമെയിൽ വിലാസം നൽകുക"
       },
       "PHONE_NUMBER": {
         "LABEL": "ഫോൺ നമ്പർ",
-        "PLACEHOLDER": "Please enter your phone number",
-        "REQUIRED_ERROR": "Phone Number is required",
-        "DIAL_CODE_VALID_ERROR": "Please select a country code",
-        "VALID_ERROR": "Please enter a valid phone number",
+        "PLACEHOLDER": "ദയവായി നിങ്ങളുടെ ഫോൺ നമ്പർ നൽകുക",
+        "REQUIRED_ERROR": "ഫോൺ നമ്പർ ആവശ്യമാണ്",
+        "DIAL_CODE_VALID_ERROR": "ദയവായി ഒരു രാജ്യ കോഡ് തിരഞ്ഞെടുക്കുക",
+        "VALID_ERROR": "ദയവായി സാധുവായ ഒരു ഫോൺ നമ്പർ നൽകുക",
         "DROPDOWN_EMPTY": "ഒരു ഫലവും കണ്ടെത്താനായില്ല",
-        "DROPDOWN_SEARCH": "Search country"
+        "DROPDOWN_SEARCH": "രാജ്യം തിരയുക"
       },
       "MESSAGE": {
         "LABEL": "സന്ദേശം",
@@ -91,9 +137,9 @@
       }
     },
     "CAMPAIGN_HEADER": "സംഭാഷണം ആരംഭിക്കുന്നതിന് മുമ്പ് ദയവായി നിങ്ങളുടെ പേരും ഇമെയിലും നൽകുക",
-    "IS_REQUIRED": "is required",
-    "REQUIRED": "Required",
-    "REGEX_ERROR": "Please provide a valid input"
+    "IS_REQUIRED": "ആവശ്യമാണ്",
+    "REQUIRED": "ആവശ്യമാണ്",
+    "REGEX_ERROR": "ദയവായി സാധുവായ വിവരം നൽകുക"
   },
   "FILE_SIZE_LIMIT": "ഫയൽ {MAXIMUM_FILE_UPLOAD_SIZE} അറ്റാച്ച്‌മെന്റ് പരിധി കവിഞ്ഞു",
   "CHAT_FORM": {
@@ -102,14 +148,14 @@
     }
   },
   "EMOJI": {
-    "PLACEHOLDER": "Search emojis",
-    "NOT_FOUND": "No emoji match your search",
-    "ARIA_LABEL": "Emoji picker"
+    "PLACEHOLDER": "ഇമോജികൾ തിരയുക",
+    "NOT_FOUND": "നിങ്ങളുടെ തിരയലുമായി പൊരുത്തപ്പെടുന്ന ഇമോജികളില്ല",
+    "ARIA_LABEL": "ഇമോജി പിക്കർ"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
-    "NO_EMOJI": "No emoji match your search"
+    "SEARCH_EMOJI": "ഇമോജി തിരയുക…",
+    "FREQUENTLY_USED": "പതിവായി ഉപയോഗിക്കുന്നവ",
+    "NO_EMOJI": "നിങ്ങളുടെ തിരയലുമായി പൊരുത്തപ്പെടുന്ന ഇമോജികളില്ല"
   },
   "CSAT": {
     "TITLE": "നിങ്ങളുടെ സംഭാഷണം റേറ്റുചെയ്യുക",
@@ -123,14 +169,14 @@
   },
   "INTEGRATIONS": {
     "DYTE": {
-      "CLICK_HERE_TO_JOIN": "Click here to join",
-      "LEAVE_THE_ROOM": "Leave the call"
+      "CLICK_HERE_TO_JOIN": "ചേരാൻ ഇവിടെ ക്ലിക്ക് ചെയ്യുക",
+      "LEAVE_THE_ROOM": "കോളിൽ നിന്ന് പുറത്തുപോകുക"
     }
   },
   "PORTAL": {
-    "POPULAR_ARTICLES": "Popular Articles",
-    "VIEW_ALL_ARTICLES": "View all articles",
-    "IFRAME_LOAD_ERROR": "There was an error loading the article, please refresh the page and try again."
+    "POPULAR_ARTICLES": "ജനപ്രിയ ലേഖനങ്ങൾ",
+    "VIEW_ALL_ARTICLES": "എല്ലാ ലേഖനങ്ങളും കാണുക",
+    "IFRAME_LOAD_ERROR": "ലേഖനം ലോഡ് ചെയ്യുന്നതിൽ പിശകുണ്ടായി, ദയവായി പേജ് പുതുക്കി വീണ്ടും ശ്രമിക്കുക."
   },
   "ATTACHMENTS": {
     "image": {
@@ -150,9 +196,10 @@
     },
     "fallback": {
       "CONTENT": "ഒരു യു. ആർ. എൽ പങ്കിട്ടു"
-    }
+    },
+    "REMOVE": "അറ്റാച്ച്‌മെന്റ് നീക്കം ചെയ്യുക"
   },
   "FOOTER_REPLY_TO": {
-    "REPLY_TO": "Replying to:"
+    "REPLY_TO": "മറുപടി നൽകുന്നത്:"
   }
 }

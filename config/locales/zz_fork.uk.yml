@@ -1,0 +1,89 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+uk:
+  captain:
+    action_confirmation:
+      cancel: Скасувати
+      cancelled: Гаразд, я цього не робитиму.
+      confirm: Підтвердити
+      confirm_prompt: 'Виконати цю дію: %{title}?'
+      failure: Вибачте, не вдалося це зробити (%{title}). Вам може допомогти хтось із нашої команди.
+      success: 'Готово: %{title}.'
+    check_in:
+      default: Чи можу я ще чимось допомогти?
+    leads:
+      question_limit_reply: Ми можемо й далі шукати тут найкраще рішення для вашого бізнесу.
+    order_card:
+      arrival_date_format: "%-d.%m"
+      arrives: 'Доставка: %{date}'
+      date_format: "%-d.%m.%Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        few: "+ ще %{count} товари"
+        many: "+ ще %{count} товарів"
+        one: "+ ще %{count} товар"
+        other: "+ ще %{count} товару"
+      title: Замовлення %{order} · %{date}
+      track_package: Відстежити посилку
+      view_order: Переглянути замовлення
+    order_status:
+      cancelled: Скасовано
+      fulfillment:
+        fulfilled: Відправлено
+        in_progress: Готується до відправлення
+        on_hold: Призупинено
+        open: Ще не відправлено
+        partially_fulfilled: Частково відправлено
+        pending_fulfillment: Готується до відправлення
+        request_declined: Ще не відправлено
+        restocked: Повернено на склад
+        scheduled: Заплановано
+        unfulfilled: Ще не відправлено
+      payment:
+        authorized: Платіж авторизовано
+        expired: Термін оплати минув
+        paid: Оплачено
+        partially_paid: Частково оплачено
+        partially_refunded: Кошти частково повернено
+        pending: Очікує оплати
+        refunded: Кошти повернено
+        voided: Платіж анульовано
+      shipment:
+        attempted_delivery: Була спроба доставки
+        canceled: Відправлення скасовано
+        carrier_picked_up: Передано перевізнику
+        confirmed: Відправлення підтверджено
+        delivered: Доставлено
+        failure: Не вдалося доставити
+        fulfilled: Відправлено
+        in_transit: У дорозі
+        label_printed: Етикетку надруковано
+        label_purchased: Етикетку створено
+        label_voided: Етикетку анульовано
+        marked_as_fulfilled: Відправлено
+        not_delivered: Не доставлено
+        out_for_delivery: Передано кур’єру
+        picked_up: Отримано
+        ready_for_pickup: Готово до видачі
+        submitted: Відправлення оформлено
+    product_card:
+      recommendation: 'Ось товар:'
+      recommendations: 'Ось рекомендовані товари:'
+      view_product: Переглянути товар
+    reply_languages:
+      retry: Можете запитати про це інакше?
+  conversations:
+    activity:
+      auto_resolution_message: Закриваємо розмову, оскільки вона певний час була неактивною. Якщо вам знадобиться додаткова допомога, розпочніть нову розмову.
+    captain:
+      automation_paused: Автоматичні відповіді призупинено. Ви можете попросити зв’язати вас із людиною або спробувати ще раз за кілька хвилин.
+      empty_response_attachments: Напишіть, будь ласка, коротко, що потрібно перевірити.
+      empty_response_catalog_empty: Мені не вдалося знайти відповідний товар у нашому поточному каталозі.
+      empty_response_handoff: Мені не вдалося виконати цей запит. Хтось із нашої команди й надалі допомагатиме вам у цьому чаті.
+      empty_response_unusable: Вибачте, я не розумію. Можете сформулювати інакше?
+      handoff: Передаю розмову нашій команді, яка допоможе вам далі.
+      no_handoff: Зараз наша команда не може приєднатися до цього чату, але я й надалі допомагатиму вам тут. Ви також можете залишити свою електронну адресу, і ми з вами зв’яжемося.
+    messages:
+      whatsapp:
+        request_contact_info: Бажаєте поділитися з нами своїм номером телефону?
+    templates:
+      over_conversations_limit_message_body: Дякуємо за повідомлення. Наша команда відповість вам електронною поштою.

@@ -10,6 +10,10 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "دوباره پیام بدید",
       "ERROR_MESSAGE": "ارسال نشد، دوباره امتحان کنید"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "محصولات قبلی",
+      "NEXT": "محصولات بیشتر"
     }
   },
   "THUMBNAIL": {
@@ -23,6 +27,7 @@
     "BACK_AS_SOON_AS_POSSIBLE": "در سریعترین زمان ممکن باز خواهیم گشت"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "بلافاصله پاسخ می‌دهیم",
     "IN_A_FEW_MINUTES": "معمولاً در عرض چند دقیقه پاسخ می دهند",
     "IN_A_FEW_HOURS": "معمولاً در عرض چند ساعت پاسخ می دهند",
     "IN_A_DAY": "به طور معمول در یک روز پاسخ می دهند",
@@ -42,12 +47,32 @@
     "FRIDAY": "جمعه",
     "SATURDAY": "شنبه"
   },
+  "WELCOME": {
+    "TITLE": "سلام 👋",
+    "DESCRIPTION": "امروز چطور می‌توانیم به شما کمک کنیم؟",
+    "CHAT_DESCRIPTION": "سؤال خود را بپرسید. برای کمک در کنار شما هستیم.",
+    "NAVIGATION": "منوی پشتیبانی",
+    "HOME": "خانه",
+    "CHAT": "گفتگو"
+  },
   "START_CONVERSATION": "شروع گفتگو",
   "END_CONVERSATION": "پایان گفتگو",
   "CONTINUE_CONVERSATION": "ادامه گفتگو",
   "YOU": "شما",
   "START_NEW_CONVERSATION": "یک مکالمه جدید را شروع کنید",
   "VIEW_UNREAD_MESSAGES": "شما پیام خوانده نشده دارید",
+  "MESSAGE_VIDEO": {
+    "PLAY": "پخش ویدیو"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "منابع"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "باز کردن گفتگو",
+    "NEW_REPLY": "یک پاسخ جدید دارید",
+    "MUTE": "خاموش کردن صدای اعلان",
+    "UNMUTE": "روشن کردن صدای اعلان"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "مشاهده پیام‌های جدید",
     "CLOSE_MESSAGES_BUTTON": "بستن",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "با ما گفتگو کنید"
   },
-  "POWERED_BY": "قدرت گرفته از چت ووت",
+  "PREVIEW": {
+    "COMPOSER_HINT": "پیش‌نمایش",
+    "SAMPLE": {
+      "AGENT_NAME": "دستیار هوش مصنوعی",
+      "GREETING": "سلام! برای سفارش، ارسال و مرجوعی کالا می‌توانم کمک کنم. چه کاری می‌توانم برایتان انجام دهم؟",
+      "QUESTION": "ارسال چقدر طول می‌کشد؟",
+      "ANSWER": "سفارش‌ها معمولاً ظرف ۲ تا ۴ روز کاری می‌رسند. به محض ارسال بسته، لینک رهگیری را با ایمیل دریافت می‌کنید.",
+      "SOURCE_TITLE": "ارسال و تحویل",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "پیگیری سفارش",
+          "VALUE": "چطور می‌توانم سفارشم را پیگیری کنم؟"
+        },
+        "RETURNS": {
+          "TITLE": "مرجوع کردن کالا",
+          "VALUE": "چطور می‌توانم کالایی را مرجوع کنم؟"
+        }
+      }
+    }
+  },
+  "POWERED_BY": "قدرت‌گرفته از Chatwoot",
   "EMAIL_PLACEHOLDER": "لطفا ایمیل خود را وارد کنید",
   "CHAT_PLACEHOLDER": "پیام خود را وارد کنید",
+  "SEND_MESSAGE": "ارسال پیام",
   "TODAY": "امروز",
   "YESTERDAY": "دیروز",
   "PRE_CHAT_FORM": {
@@ -107,8 +153,8 @@
     "ARIA_LABEL": "انتخاب اموجی"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
+    "SEARCH_EMOJI": "جستجوی ایموجی…",
+    "FREQUENTLY_USED": "پرکاربرد",
     "NO_EMOJI": "هیچ اموجی با جستجوی شما مطابقت ندارد"
   },
   "CSAT": {
@@ -150,7 +196,8 @@
     },
     "fallback": {
       "CONTENT": "یک آدرس URL به اشتراک گذاشته شده"
-    }
+    },
+    "REMOVE": "حذف پیوست"
   },
   "FOOTER_REPLY_TO": {
     "REPLY_TO": "در حال پاسخ دهی به:"

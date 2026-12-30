@@ -1,0 +1,88 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+ta:
+  captain:
+    action_confirmation:
+      cancel: ரத்து செய்யவும்
+      cancelled: சரி, நான் அதைச் செய்யவில்லை.
+      confirm: உறுதிப்படுத்தவும்
+      confirm_prompt: 'நான் இதைச் செய்யட்டுமா: %{title}?'
+      failure: மன்னிக்கவும், அதை என்னால் முடிக்க முடியவில்லை (%{title}). எங்கள் குழுவில் ஒருவர் உதவ முடியும்.
+      success: 'முடிந்தது: %{title}.'
+    check_in:
+      default: வேறு ஏதாவது உதவி வேண்டுமா?
+    leads:
+      question_limit_reply: உங்கள் வணிகத்திற்குப் பொருத்தமான அமைப்பை நாம் இங்கே தொடர்ந்து ஆராயலாம்.
+    order_card:
+      arrival_date_format: "%-d/%-m"
+      arrives: 'வந்து சேரும் நாள்: %{date}'
+      date_format: "%-d/%-m/%Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        one: மேலும் %{count} பொருள்
+        other: மேலும் %{count} பொருட்கள்
+      title: ஆர்டர் %{order} · %{date}
+      track_package: பார்சலைக் கண்காணிக்கவும்
+      view_order: ஆர்டரைப் பார்க்கவும்
+    order_status:
+      cancelled: ரத்து செய்யப்பட்டது
+      fulfillment:
+        fulfilled: அனுப்பப்பட்டது
+        in_progress: தயாராகிறது
+        on_hold: நிறுத்தி வைக்கப்பட்டுள்ளது
+        open: இன்னும் அனுப்பப்படவில்லை
+        partially_fulfilled: பகுதியளவு அனுப்பப்பட்டது
+        pending_fulfillment: தயாராகிறது
+        request_declined: இன்னும் அனுப்பப்படவில்லை
+        restocked: மீண்டும் இருப்பில் சேர்க்கப்பட்டது
+        scheduled: திட்டமிடப்பட்டுள்ளது
+        unfulfilled: இன்னும் அனுப்பப்படவில்லை
+      payment:
+        authorized: கட்டணம் அங்கீகரிக்கப்பட்டது
+        expired: கட்டணம் காலாவதியானது
+        paid: பணம் செலுத்தப்பட்டது
+        partially_paid: பகுதி தொகை செலுத்தப்பட்டது
+        partially_refunded: பகுதி தொகை திருப்பித் தரப்பட்டது
+        pending: கட்டணம் நிலுவையில் உள்ளது
+        refunded: பணம் திருப்பித் தரப்பட்டது
+        voided: கட்டணம் ரத்து செய்யப்பட்டது
+      shipment:
+        attempted_delivery: டெலிவரிக்கு முயற்சி செய்யப்பட்டது
+        canceled: ஷிப்மென்ட் ரத்து செய்யப்பட்டது
+        carrier_picked_up: கூரியர் பெற்றுக்கொண்டது
+        confirmed: ஷிப்மென்ட் உறுதி செய்யப்பட்டது
+        delivered: டெலிவரி செய்யப்பட்டது
+        failure: டெலிவரி தோல்வியடைந்தது
+        fulfilled: அனுப்பப்பட்டது
+        in_transit: வழியில் உள்ளது
+        label_printed: லேபிள் அச்சிடப்பட்டது
+        label_purchased: லேபிள் உருவாக்கப்பட்டது
+        label_voided: லேபிள் ரத்து செய்யப்பட்டது
+        marked_as_fulfilled: அனுப்பப்பட்டது
+        not_delivered: டெலிவரி செய்யப்படவில்லை
+        out_for_delivery: டெலிவரிக்குப் புறப்பட்டது
+        picked_up: பெறப்பட்டது
+        ready_for_pickup: பெற்றுக்கொள்ளத் தயார்
+        submitted: ஷிப்மென்ட் சமர்ப்பிக்கப்பட்டது
+    product_card:
+      recommendation: 'இதோ தயாரிப்பு:'
+      recommendations: 'பரிந்துரைக்கப்படும் தயாரிப்புகள் இதோ:'
+      view_product: தயாரிப்பைப் பார்க்கவும்
+    reply_languages:
+      retry: அதை வேறு விதமாகக் கேட்க முடியுமா?
+  conversations:
+    activity:
+      auto_resolution_message: சிறிது நேரமாகச் செயல்பாடு இல்லாததால் இந்த உரையாடல் முடிக்கப்படுகிறது. மேலும் உதவி தேவைப்பட்டால், புதிய உரையாடலைத் தொடங்கவும்.
+    captain:
+      automation_paused: தானியங்கி பதில்களை இடைநிறுத்தியுள்ளேன். எங்கள் குழுவில் ஒருவருடன் பேச வேண்டும் என்று கேட்கலாம் அல்லது சில நிமிடங்களில் மீண்டும் முயலலாம்.
+      empty_response_attachments: எதைச் சரிபார்க்க வேண்டும் என்பதை விளக்கி ஒரு சிறிய செய்தி அனுப்பவும்.
+      empty_response_catalog_empty: எங்கள் தற்போதைய பட்டியலில் பொருந்தும் தயாரிப்பு எதுவும் கிடைக்கவில்லை.
+      empty_response_handoff: அந்தக் கோரிக்கையை என்னால் நிறைவேற்ற முடியவில்லை. எங்கள் குழுவில் ஒருவர் இந்த அரட்டையில் தொடர்ந்து உங்களுக்கு உதவுவார்.
+      empty_response_unusable: மன்னிக்கவும், எனக்குப் புரியவில்லை. வேறு விதமாகச் சொல்ல முடியுமா?
+      handoff: கூடுதல் உதவிக்காக வேறொரு முகவருக்கு மாற்றுகிறோம்.
+      no_handoff: எங்கள் குழுவால் இப்போது இந்த அரட்டையில் இணைய முடியவில்லை, ஆனால் நான் இங்கே தொடர்ந்து உதவுகிறேன். உங்கள் மின்னஞ்சல் முகவரியையும் விட்டுச் செல்லலாம், நாங்கள் உங்களைத் தொடர்புகொள்வோம்.
+    messages:
+      whatsapp:
+        request_contact_info: உங்கள் தொலைபேசி எண்ணை எங்களுடன் பகிர விரும்புகிறீர்களா?
+    templates:
+      csat_input_message_body: உரையாடலை மதிப்பிடவும்
+      over_conversations_limit_message_body: உங்கள் செய்திக்கு நன்றி. எங்கள் குழு மின்னஞ்சல் மூலம் பதிலளிக்கும்.

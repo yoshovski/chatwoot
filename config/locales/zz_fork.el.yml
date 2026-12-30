@@ -1,0 +1,87 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+el:
+  captain:
+    action_confirmation:
+      cancel: Ακύρωση
+      cancelled: Εντάξει, δεν προχώρησα με την ενέργεια.
+      confirm: Επιβεβαίωση
+      confirm_prompt: 'Θέλετε να προχωρήσω με αυτή την ενέργεια: %{title};'
+      failure: Συγγνώμη, δεν μπόρεσα να ολοκληρώσω αυτή την ενέργεια (%{title}). Ένα μέλος της ομάδας μας μπορεί να σας βοηθήσει.
+      success: 'Ολοκληρώθηκε: %{title}.'
+    check_in:
+      default: Μπορώ να σας βοηθήσω με κάτι άλλο;
+    leads:
+      question_limit_reply: Μπορούμε να συνεχίσουμε εδώ να αναζητούμε την κατάλληλη λύση για την επιχείρησή σας.
+    order_card:
+      arrival_date_format: "%-d/%-m"
+      arrives: 'Εκτιμώμενη παράδοση: %{date}'
+      date_format: "%-d/%-m/%Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        one: "+%{count} ακόμη προϊόν"
+        other: "+%{count} ακόμη προϊόντα"
+      title: Παραγγελία %{order} · %{date}
+      track_package: Παρακολούθηση δέματος
+      view_order: Προβολή παραγγελίας
+    order_status:
+      cancelled: Ακυρώθηκε
+      fulfillment:
+        fulfilled: Στάλθηκε
+        in_progress: Ετοιμάζεται
+        on_hold: Σε αναμονή
+        open: Δεν έχει σταλεί ακόμη
+        partially_fulfilled: Στάλθηκε εν μέρει
+        pending_fulfillment: Ετοιμάζεται
+        request_declined: Δεν έχει σταλεί ακόμη
+        restocked: Επέστρεψε στο απόθεμα
+        scheduled: Προγραμματίστηκε
+        unfulfilled: Δεν έχει σταλεί ακόμη
+      payment:
+        authorized: Η πληρωμή προεγκρίθηκε
+        expired: Η πληρωμή έληξε
+        paid: Πληρώθηκε
+        partially_paid: Πληρώθηκε εν μέρει
+        partially_refunded: Έγινε μερική επιστροφή χρημάτων
+        pending: Εκκρεμεί η πληρωμή
+        refunded: Έγινε επιστροφή χρημάτων
+        voided: Η πληρωμή ακυρώθηκε
+      shipment:
+        attempted_delivery: Έγινε προσπάθεια παράδοσης
+        canceled: Η αποστολή ακυρώθηκε
+        carrier_picked_up: Παραλήφθηκε από τον μεταφορέα
+        confirmed: Η αποστολή επιβεβαιώθηκε
+        delivered: Παραδόθηκε
+        failure: Η παράδοση απέτυχε
+        fulfilled: Στάλθηκε
+        in_transit: Καθ’ οδόν
+        label_printed: Η ετικέτα εκτυπώθηκε
+        label_purchased: Η ετικέτα δημιουργήθηκε
+        label_voided: Η ετικέτα ακυρώθηκε
+        marked_as_fulfilled: Στάλθηκε
+        not_delivered: Δεν παραδόθηκε
+        out_for_delivery: Βγήκε για παράδοση
+        picked_up: Παραλήφθηκε
+        ready_for_pickup: Έτοιμη για παραλαβή
+        submitted: Η αποστολή καταχωρίστηκε
+    product_card:
+      recommendation: 'Αυτό είναι το προϊόν:'
+      recommendations: 'Αυτά είναι τα προτεινόμενα προϊόντα:'
+      view_product: Προβολή προϊόντος
+    reply_languages:
+      retry: Μπορείτε να κάνετε την ερώτηση με άλλον τρόπο;
+  conversations:
+    activity:
+      auto_resolution_message: Η συνομιλία κλείνει, καθώς είναι ανενεργή εδώ και αρκετή ώρα. Αν χρειάζεστε περισσότερη βοήθεια, ξεκινήστε μια νέα συνομιλία.
+    captain:
+      automation_paused: Έθεσα σε παύση τις αυτόματες απαντήσεις. Μπορείτε να ζητήσετε να μιλήσετε με άνθρωπο ή να δοκιμάσετε ξανά σε λίγα λεπτά.
+      empty_response_attachments: Στείλτε ένα σύντομο μήνυμα που να εξηγεί τι θέλετε να ελέγξω.
+      empty_response_catalog_empty: Δεν βρήκα κάποιο αντίστοιχο προϊόν στον τρέχοντα κατάλογό μας.
+      empty_response_handoff: Δεν μπόρεσα να ολοκληρώσω αυτό το αίτημα. Ένα μέλος της ομάδας μας θα συνεχίσει να σας βοηθά σε αυτή τη συνομιλία.
+      empty_response_unusable: Συγγνώμη, δεν το κατάλαβα. Μπορείτε να το πείτε διαφορετικά;
+      handoff: Σας συνδέουμε με άλλον εκπρόσωπο για περαιτέρω βοήθεια.
+      no_handoff: Η ομάδα μας δεν μπορεί να συμμετάσχει στη συνομιλία αυτή τη στιγμή, αλλά θα συνεχίσω να σας βοηθώ εδώ. Μπορείτε επίσης να αφήσετε το email σας και θα επικοινωνήσουμε μαζί σας.
+    messages:
+      whatsapp:
+        request_contact_info: Θα θέλατε να μοιραστείτε μαζί μας τον αριθμό τηλεφώνου σας;
+    templates:
+      over_conversations_limit_message_body: Ευχαριστούμε για το μήνυμά σας. Η ομάδα θα σας απαντήσει με email.

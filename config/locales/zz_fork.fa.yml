@@ -1,0 +1,87 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+fa:
+  captain:
+    action_confirmation:
+      cancel: لغو
+      cancelled: بسیار خب، این کار را انجام ندادم.
+      confirm: تأیید
+      confirm_prompt: 'می‌خواهید این کار را انجام دهم: %{title}؟'
+      failure: متأسفم، نتوانستم این کار را به پایان برسانم (%{title}). یکی از همکاران ما می‌تواند کمک کند.
+      success: 'انجام شد: %{title}.'
+    check_in:
+      default: کمک دیگری از دستم برمی‌آید؟
+    leads:
+      question_limit_reply: می‌توانیم همین‌جا به بررسی راهکار مناسب برای کسب‌وکار شما ادامه دهیم.
+    order_card:
+      arrival_date_format: "%Y/%-m/%-d"
+      arrives: 'تاریخ تحویل: %{date}'
+      date_format: "%Y/%-m/%-d"
+      item: "%{quantity} عدد %{name}"
+      more_items:
+        one: و %{count} کالای دیگر
+        other: و %{count} کالای دیگر
+      title: سفارش %{order} · %{date}
+      track_package: رهگیری بسته
+      view_order: مشاهده سفارش
+    order_status:
+      cancelled: لغو شده
+      fulfillment:
+        fulfilled: ارسال شده
+        in_progress: در حال آماده‌سازی
+        on_hold: متوقف شده
+        open: هنوز ارسال نشده
+        partially_fulfilled: بخشی از سفارش ارسال شده
+        pending_fulfillment: در حال آماده‌سازی
+        request_declined: هنوز ارسال نشده
+        restocked: به انبار بازگشته
+        scheduled: زمان‌بندی شده
+        unfulfilled: هنوز ارسال نشده
+      payment:
+        authorized: مجوز پرداخت صادر شده
+        expired: پرداخت منقضی شده
+        paid: پرداخت شده
+        partially_paid: بخشی از مبلغ پرداخت شده
+        partially_refunded: بخشی از مبلغ بازپرداخت شده
+        pending: در انتظار پرداخت
+        refunded: بازپرداخت شده
+        voided: پرداخت باطل شده
+      shipment:
+        attempted_delivery: تلاش برای تحویل انجام شده
+        canceled: ارسال لغو شده
+        carrier_picked_up: تحویل شرکت حمل‌ونقل شده
+        confirmed: ارسال تأیید شده
+        delivered: تحویل داده شده
+        failure: تحویل ناموفق
+        fulfilled: ارسال شده
+        in_transit: در راه
+        label_printed: برچسب ارسال چاپ شده
+        label_purchased: برچسب ارسال ایجاد شده
+        label_voided: برچسب ارسال باطل شده
+        marked_as_fulfilled: ارسال شده
+        not_delivered: تحویل داده نشده
+        out_for_delivery: در حال تحویل
+        picked_up: دریافت شده
+        ready_for_pickup: آماده تحویل حضوری
+        submitted: درخواست ارسال ثبت شده
+    product_card:
+      recommendation: 'محصول موردنظر:'
+      recommendations: 'محصولات پیشنهادی:'
+      view_product: مشاهده محصول
+    reply_languages:
+      retry: می‌توانید سؤالتان را طور دیگری بپرسید؟
+  conversations:
+    activity:
+      auto_resolution_message: این گفتگو چون مدتی غیرفعال بوده است بسته می‌شود. اگر به راهنمایی بیشتری نیاز دارید، لطفاً یک گفتگوی جدید شروع کنید.
+    captain:
+      automation_paused: پاسخ‌های خودکار را موقتاً متوقف کرده‌ام. می‌توانید درخواست گفتگو با کارشناس بدهید یا چند دقیقه دیگر دوباره امتحان کنید.
+      empty_response_attachments: لطفاً در یک پیام کوتاه توضیح دهید چه چیزی را باید بررسی کنم.
+      empty_response_catalog_empty: محصولی مطابق درخواست شما در کاتالوگ فعلی ما پیدا نکردم.
+      empty_response_handoff: نتوانستم این درخواست را انجام دهم. یکی از همکاران ما در همین گفتگو به شما کمک می‌کند.
+      empty_response_unusable: متأسفم، متوجه منظورتان نشدم. می‌توانید آن را طور دیگری بیان کنید؟
+      handoff: در حال انتقال گفتگو به یک کارشناس دیگر برای راهنمایی بیشتر.
+      no_handoff: تیم ما در حال حاضر نمی‌تواند به این گفتگو بپیوندد، اما من همین‌جا به شما کمک می‌کنم. می‌توانید ایمیل خود را هم بگذارید تا با شما تماس بگیریم.
+    messages:
+      whatsapp:
+        request_contact_info: آیا مایلید شماره تلفن خود را در اختیار ما بگذارید؟
+    templates:
+      over_conversations_limit_message_body: از پیام شما ممنونیم. تیم ما از طریق ایمیل پاسخ می‌دهد.

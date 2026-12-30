@@ -81,8 +81,8 @@ module Captain::Assistant::TieredRoutingHelper
     OpenTelemetry::Trace.current_span.set_attribute('langfuse.observation.metadata.routing_reason', route.fetch('reason'))
   end
 
-  def log_route(route, mode, context)
-    context[:state][:intent_routing_reason] = route.fetch('reason')
+  def record_route(route, mode, context)
+    context[:state].merge!(intent_routing_reason: route.fetch('reason'), customer_language: route['language'])
     record_route_trace(route, mode)
     history = Captain::Assistant::IntentRouter.recent_history(context)
     Rails.logger.info "[Captain][IntentRouting] intent=#{route.fetch('intent')} reason=#{route.fetch('reason')} " \
@@ -112,9 +112,10 @@ module Captain::Assistant::TieredRoutingHelper
     route = Captain::Assistant::IntentRouter.new(assistant: @assistant, conversation: @conversation, runtime_configuration: @runtime_configuration,
                                                  welcome: mode == 'on' && early_welcome_wanted?)
                                             .classify(message: message, context: context)
-    log_route(route, mode, context)
+    record_route(route, mode, context)
     post_early_welcome(route, context)
-    return if mode == 'shadow' || route['intent'] == 'action_agent'
+    return if mode == 'shadow'
+    return Captain::Assistant::PrefetchedEvidence.new(@assistant).add_to(context, route['lookup']) if route['intent'] == 'action_agent'
 
     schema = response_schema_for_runner
     service = Captain::Assistant::DirectResponseService.new(

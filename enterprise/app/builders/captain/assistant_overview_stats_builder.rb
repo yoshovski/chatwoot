@@ -154,7 +154,7 @@ class Captain::AssistantOverviewStatsBuilder
   end
 
   def assistant_messages
-    account.messages.where(sender_type: 'Captain::Assistant', sender_id: assistant.id, created_at: full_span)
+    account.messages.without_widget_follow_ups.where(sender_type: 'Captain::Assistant', sender_id: assistant.id, created_at: full_span)
   end
 
   def full_span

@@ -10,28 +10,33 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "Lähetä viesti uudelleen",
       "ERROR_MESSAGE": "Ei voitu lähettää, yritä uudestaan"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "Edelliset tuotteet",
+      "NEXT": "Lisää tuotteita"
     }
   },
   "THUMBNAIL": {
     "AUTHOR": {
-      "NOT_AVAILABLE": "Not available"
+      "NOT_AVAILABLE": "Ei saatavilla"
     }
   },
   "TEAM_AVAILABILITY": {
     "ONLINE": "Olemme online-tilassa",
     "OFFLINE": "Olemme tällä hetkellä poissa",
-    "BACK_AS_SOON_AS_POSSIBLE": "We will be back as soon as possible"
+    "BACK_AS_SOON_AS_POSSIBLE": "Palaamme mahdollisimman pian"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "Vastaamme heti",
     "IN_A_FEW_MINUTES": "Vastaa tyypillisesti muutamassa minuutissa",
     "IN_A_FEW_HOURS": "Tyypillisesti vastaa muutaman tunnin kuluessa",
     "IN_A_DAY": "Vastaa tyypillisesti päivässä",
-    "BACK_IN_HOURS": "We will be back online in {n} hour | We will be back online in {n} hours",
-    "BACK_IN_MINUTES": "We will be back online in {time} minutes",
-    "BACK_AT_TIME": "We will be back online at {time}",
-    "BACK_ON_DAY": "We will be back online on {day}",
-    "BACK_TOMORROW": "We will be back online tomorrow",
-    "BACK_IN_SOME_TIME": "We will be back online in some time"
+    "BACK_IN_HOURS": "Olemme taas paikalla {n} tunnin kuluttua | Olemme taas paikalla {n} tunnin kuluttua",
+    "BACK_IN_MINUTES": "Olemme taas paikalla {time} minuutin kuluttua",
+    "BACK_AT_TIME": "Olemme taas paikalla klo {time}",
+    "BACK_ON_DAY": "Olemme taas paikalla: {day}",
+    "BACK_TOMORROW": "Olemme taas paikalla huomenna",
+    "BACK_IN_SOME_TIME": "Olemme taas paikalla myöhemmin"
   },
   "DAY_NAMES": {
     "SUNDAY": "Sunnuntai",
@@ -42,12 +47,32 @@
     "FRIDAY": "Perjantai",
     "SATURDAY": "Lauantai"
   },
+  "WELCOME": {
+    "TITLE": "Hei 👋",
+    "DESCRIPTION": "Miten voimme auttaa sinua tänään?",
+    "CHAT_DESCRIPTION": "Kysy meiltä. Autamme mielellämme.",
+    "NAVIGATION": "Asiakastuen valikko",
+    "HOME": "Etusivu",
+    "CHAT": "Chat"
+  },
   "START_CONVERSATION": "Aloita keskustelu",
   "END_CONVERSATION": "Lopeta keskustelu",
   "CONTINUE_CONVERSATION": "Jatka keskustelua",
   "YOU": "Sinä",
   "START_NEW_CONVERSATION": "Aloita uusi keskustelu",
   "VIEW_UNREAD_MESSAGES": "Sinulla on lukemattomia viestejä",
+  "MESSAGE_VIDEO": {
+    "PLAY": "Toista video"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "Lähteet"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "Avaa chat",
+    "NEW_REPLY": "Sait uuden vastauksen",
+    "MUTE": "Mykistä ilmoitusääni",
+    "UNMUTE": "Ota ilmoitusääni käyttöön"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "Näytä uudet viestit",
     "CLOSE_MESSAGES_BUTTON": "Sulje",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "Keskustele kanssamme"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "Esikatselu",
+    "SAMPLE": {
+      "AGENT_NAME": "Tekoälyavustaja",
+      "GREETING": "Hei! Autan mielelläni tilauksiin, toimituksiin ja palautuksiin liittyvissä asioissa. Miten voin auttaa?",
+      "QUESTION": "Kuinka kauan toimitus kestää?",
+      "ANSWER": "Tilaukset saapuvat yleensä 2–4 arkipäivässä. Saat seurantalinkin sähköpostiisi heti, kun pakettisi on lähetetty.",
+      "SOURCE_TITLE": "Toimitus ja lähetys",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "Seuraa tilaustani",
+          "VALUE": "Miten voin seurata tilaustani?"
+        },
+        "RETURNS": {
+          "TITLE": "Palautukset",
+          "VALUE": "Miten palautan tuotteen?"
+        }
+      }
+    }
+  },
   "POWERED_BY": "Palvelun tarjoaa Chatwoot",
   "EMAIL_PLACEHOLDER": "Ole hyvä ja syötä sähköpostiosoitteesi",
   "CHAT_PLACEHOLDER": "Kirjoita viestisi",
+  "SEND_MESSAGE": "Lähetä viesti",
   "TODAY": "Tänään",
   "YESTERDAY": "Eilen",
   "PRE_CHAT_FORM": {
@@ -82,7 +128,7 @@
         "DIAL_CODE_VALID_ERROR": "Ole hyvä ja valitse maakoodi",
         "VALID_ERROR": "Anna kelvollinen puhelinnumero",
         "DROPDOWN_EMPTY": "Tuloksia ei löytynyt",
-        "DROPDOWN_SEARCH": "Search country"
+        "DROPDOWN_SEARCH": "Hae maata"
       },
       "MESSAGE": {
         "LABEL": "Viesti",
@@ -93,7 +139,7 @@
     "CAMPAIGN_HEADER": "Ole hyvä ja anna nimesi ja sähköpostisi ennen keskustelun aloittamista",
     "IS_REQUIRED": "on vaadittu",
     "REQUIRED": "Pakollinen",
-    "REGEX_ERROR": "Please provide a valid input"
+    "REGEX_ERROR": "Anna kelvollinen arvo"
   },
   "FILE_SIZE_LIMIT": "Tiedosto ylittää sallitun {MAXIMUM_FILE_UPLOAD_SIZE} liitteen rajan",
   "CHAT_FORM": {
@@ -104,12 +150,12 @@
   "EMOJI": {
     "PLACEHOLDER": "Etsi emojeista",
     "NOT_FOUND": "Yksikään emoji ei vastaa hakuasi",
-    "ARIA_LABEL": "Emoji picker"
+    "ARIA_LABEL": "Emojivalitsin"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
-    "NO_EMOJI": "No emoji match your search"
+    "SEARCH_EMOJI": "Hae emojia…",
+    "FREQUENTLY_USED": "Usein käytetyt",
+    "NO_EMOJI": "Hakua vastaavia emojeja ei löytynyt"
   },
   "CSAT": {
     "TITLE": "Anna arvio palvelusta",
@@ -150,9 +196,10 @@
     },
     "fallback": {
       "CONTENT": "on jakanut URL-osoitteen"
-    }
+    },
+    "REMOVE": "Poista liite"
   },
   "FOOTER_REPLY_TO": {
-    "REPLY_TO": "Replying to:"
+    "REPLY_TO": "Vastaus viestiin:"
   }
 }

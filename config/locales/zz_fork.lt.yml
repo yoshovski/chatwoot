@@ -1,0 +1,88 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+lt:
+  captain:
+    action_confirmation:
+      cancel: Atšaukti
+      cancelled: Gerai, to nedariau.
+      confirm: Patvirtinti
+      confirm_prompt: 'Ar norite, kad tai atlikčiau: %{title}?'
+      failure: Deja, man nepavyko to užbaigti (%{title}). Mūsų komandos narys gali jums padėti.
+      success: 'Atlikta: %{title}.'
+    check_in:
+      default: Ar galiu dar kuo nors padėti?
+    leads:
+      question_limit_reply: Galime čia toliau ieškoti jūsų verslui tinkamiausio sprendimo.
+    order_card:
+      arrival_date_format: "%m-%d"
+      arrives: Pristatymas %{date}
+      date_format: "%Y-%m-%d"
+      item: "%{quantity}× %{name}"
+      more_items:
+        few: "+ dar %{count} prekės"
+        one: "+ dar %{count} prekė"
+        other: "+ dar %{count} prekių"
+      title: Užsakymas %{order} · %{date}
+      track_package: Sekti siuntą
+      view_order: Žiūrėti užsakymą
+    order_status:
+      cancelled: Atšauktas
+      fulfillment:
+        fulfilled: Išsiųstas
+        in_progress: Ruošiamas
+        on_hold: Sustabdytas
+        open: Dar neišsiųstas
+        partially_fulfilled: Iš dalies išsiųstas
+        pending_fulfillment: Ruošiamas
+        request_declined: Dar neišsiųstas
+        restocked: Grąžintas į sandėlį
+        scheduled: Suplanuotas
+        unfulfilled: Dar neišsiųstas
+      payment:
+        authorized: Mokėjimas autorizuotas
+        expired: Mokėjimo laikas baigėsi
+        paid: Apmokėtas
+        partially_paid: Iš dalies apmokėtas
+        partially_refunded: Dalis pinigų grąžinta
+        pending: Laukiama mokėjimo
+        refunded: Pinigai grąžinti
+        voided: Mokėjimas anuliuotas
+      shipment:
+        attempted_delivery: Bandyta pristatyti
+        canceled: Siunta atšaukta
+        carrier_picked_up: Perduota vežėjui
+        confirmed: Siunta patvirtinta
+        delivered: Pristatyta
+        failure: Pristatyti nepavyko
+        fulfilled: Išsiųsta
+        in_transit: Kelyje
+        label_printed: Etiketė išspausdinta
+        label_purchased: Etiketė sukurta
+        label_voided: Etiketė anuliuota
+        marked_as_fulfilled: Išsiųsta
+        not_delivered: Nepristatyta
+        out_for_delivery: Kurjeris pakeliui
+        picked_up: Atsiimta
+        ready_for_pickup: Paruošta atsiimti
+        submitted: Siunta užregistruota
+    product_card:
+      recommendation: 'Štai prekė:'
+      recommendations: 'Štai rekomenduojamos prekės:'
+      view_product: Žiūrėti prekę
+    reply_languages:
+      retry: Ar galėtumėte paklausti kitaip?
+  conversations:
+    activity:
+      auto_resolution_message: Pokalbis baigiamas, nes kurį laiką buvo neaktyvus. Jei reikia daugiau pagalbos, pradėkite naują pokalbį.
+    captain:
+      automation_paused: Automatinius atsakymus pristabdžiau. Galite paprašyti pokalbio su darbuotoju arba pabandyti dar kartą po kelių minučių.
+      empty_response_attachments: Trumpai parašykite, ką turėčiau peržiūrėti.
+      empty_response_catalog_empty: Dabartiniame mūsų asortimente tinkamos prekės neradau.
+      empty_response_handoff: Man nepavyko to užbaigti. Mūsų komandos narys toliau jums padės šiame pokalbyje.
+      empty_response_unusable: Atsiprašau, nesupratau. Ar galėtumėte pasakyti kitaip?
+      handoff: Perduodu pokalbį mūsų komandai, kuri jums padės toliau.
+      no_handoff: Mūsų komanda šiuo metu negali prisijungti prie pokalbio, bet aš ir toliau jums čia padėsiu. Taip pat galite palikti savo el. pašto adresą ir mes su jumis susisieksime.
+    messages:
+      whatsapp:
+        request_contact_info: Ar norėtumėte pasidalyti su mumis savo telefono numeriu?
+    templates:
+      over_conversations_limit_message_body: Ačiū už žinutę. Mūsų komanda atsakys el. paštu.

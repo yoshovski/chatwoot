@@ -10,26 +10,31 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "Odeslat zprávu znovu",
       "ERROR_MESSAGE": "Odeslání se nezdařilo, zkuste to znovu"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "Předchozí produkty",
+      "NEXT": "Další produkty"
     }
   },
   "THUMBNAIL": {
     "AUTHOR": {
-      "NOT_AVAILABLE": "Not available"
+      "NOT_AVAILABLE": "Není k dispozici"
     }
   },
   "TEAM_AVAILABILITY": {
     "ONLINE": "Jsme online",
     "OFFLINE": "V současné době jsme pryč",
-    "BACK_AS_SOON_AS_POSSIBLE": "We will be back as soon as possible"
+    "BACK_AS_SOON_AS_POSSIBLE": "Vrátíme se co nejdříve"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "Odpovídáme ihned",
     "IN_A_FEW_MINUTES": "Většinou odpovíme během pár minut",
     "IN_A_FEW_HOURS": "Většinou odpovíme během pár hodin",
     "IN_A_DAY": "Obvykle odpoví za den",
-    "BACK_IN_HOURS": "We will be back online in {n} hour | We will be back online in {n} hours",
-    "BACK_IN_MINUTES": "We will be back online in {time} minutes",
-    "BACK_AT_TIME": "We will be back online at {time}",
-    "BACK_ON_DAY": "We will be back online on {day}",
+    "BACK_IN_HOURS": "Budeme opět k dispozici za {n} hodinu | Budeme opět k dispozici za {n} hodiny",
+    "BACK_IN_MINUTES": "Budeme opět k dispozici za {time} minut",
+    "BACK_AT_TIME": "Budeme opět k dispozici od {time}",
+    "BACK_ON_DAY": "Budeme opět k dispozici: {day}",
     "BACK_TOMORROW": "Zítra budeme opět k dispozici",
     "BACK_IN_SOME_TIME": "Za chvíli budeme opět k dispozici"
   },
@@ -42,12 +47,32 @@
     "FRIDAY": "Pátek",
     "SATURDAY": "Sobota"
   },
+  "WELCOME": {
+    "TITLE": "Dobrý den 👋",
+    "DESCRIPTION": "Jak vám dnes můžeme pomoci?",
+    "CHAT_DESCRIPTION": "Zeptejte se nás. Rádi vám pomůžeme.",
+    "NAVIGATION": "Navigace podpory",
+    "HOME": "Domů",
+    "CHAT": "Chat"
+  },
   "START_CONVERSATION": "Zahájit konverzaci",
   "END_CONVERSATION": "Ukončit konverzaci",
   "CONTINUE_CONVERSATION": "Pokračovat v konverzaci",
   "YOU": "Vy",
   "START_NEW_CONVERSATION": "Zahájit novou konverzaci",
   "VIEW_UNREAD_MESSAGES": "Máte nepřečtené zprávy",
+  "MESSAGE_VIDEO": {
+    "PLAY": "Přehrát video"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "Zdroje"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "Otevřít chat",
+    "NEW_REPLY": "Máte novou odpověď",
+    "MUTE": "Vypnout zvuk oznámení",
+    "UNMUTE": "Zapnout zvuk oznámení"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "Zobrazit nové zprávy",
     "CLOSE_MESSAGES_BUTTON": "Zavřít",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "Napiště nám"
   },
-  "POWERED_BY": "Powered by Chatwoot",
+  "PREVIEW": {
+    "COMPOSER_HINT": "Náhled",
+    "SAMPLE": {
+      "AGENT_NAME": "AI agent",
+      "GREETING": "Dobrý den! Pomohu vám s objednávkami, doručením i vrácením zboží. Co pro vás mohu udělat?",
+      "QUESTION": "Jak dlouho trvá doručení?",
+      "ANSWER": "Objednávky obvykle dorazí během 2 až 4 pracovních dnů. Jakmile zásilku odešleme, dostanete e-mailem odkaz pro její sledování.",
+      "SOURCE_TITLE": "Doprava a doručení",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "Sledovat objednávku",
+          "VALUE": "Jak mohu sledovat svou objednávku?"
+        },
+        "RETURNS": {
+          "TITLE": "Vrácení zboží",
+          "VALUE": "Jak mohu vrátit zboží?"
+        }
+      }
+    }
+  },
+  "POWERED_BY": "Používáme Chatwoot",
   "EMAIL_PLACEHOLDER": "Prosím, zadejte svůj e-mail",
   "CHAT_PLACEHOLDER": "Zde začněte psát",
+  "SEND_MESSAGE": "Odeslat zprávu",
   "TODAY": "Dnes",
   "YESTERDAY": "Včera",
   "PRE_CHAT_FORM": {
@@ -107,9 +153,9 @@
     "ARIA_LABEL": "Výběr emoji"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
-    "NO_EMOJI": "No emoji match your search"
+    "SEARCH_EMOJI": "Hledat emoji…",
+    "FREQUENTLY_USED": "Často používané",
+    "NO_EMOJI": "Žádné emoji neodpovídá vašemu hledání"
   },
   "CSAT": {
     "TITLE": "Ohodnoťte svou konverzaci",
@@ -150,7 +196,8 @@
     },
     "fallback": {
       "CONTENT": "sdílel URL"
-    }
+    },
+    "REMOVE": "Odebrat přílohu"
   },
   "FOOTER_REPLY_TO": {
     "REPLY_TO": "Odpověď na:"

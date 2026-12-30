@@ -75,6 +75,14 @@ RSpec.describe ConversationReplyMailer do
         expect(mail).to be_nil
       end
 
+      it 'will not send email when only the follow-up of the widget is unread' do
+        create(:message, message_type: 'outgoing', account: account, conversation: conversation)
+        conversation.update(contact_last_seen_at: 1.second.from_now)
+        create(:message, message_type: 'outgoing', account: account, conversation: conversation, created_at: 20.seconds.from_now,
+                         additional_attributes: { 'captain_initiated' => 'widget_follow_up' })
+        expect(mail).to be_nil
+      end
+
       it 'will send email to cc and bcc email addresses' do
         expect(cc_mail.cc.first).to eq(cc_message.content_attributes[:cc_emails])
         expect(cc_mail.bcc.first).to eq(cc_message.content_attributes[:bcc_emails])

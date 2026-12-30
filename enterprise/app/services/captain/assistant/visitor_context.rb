@@ -13,6 +13,7 @@ class Captain::Assistant::VisitorContext
       browser: activity[:browser].presence || attributes[:browser],
       browser_language: activity[:browser_language].presence || attributes[:browser_language],
       current_page: activity[:current_page],
+      page_facts: state[:page_facts],
       recent_pages: Array(activity[:recent_pages]).last(RECENT_PAGES_LIMIT),
       location: location(state.dig(:contact, :additional_attributes) || {}),
       local_time: local_time(activity[:timezone]),

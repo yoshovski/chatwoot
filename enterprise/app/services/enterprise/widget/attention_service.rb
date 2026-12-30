@@ -1,26 +1,44 @@
 module Enterprise::Widget::AttentionService
   INTENTS = { 'question' => 'awaiting_answer', 'check_in' => 'answer_complete' }.freeze
 
-  # The assistant writes the check-in for this conversation. It runs after the claim, outside the locks; when the model
-  # fails the widget shows its fixed line and the reply's own buttons.
+  # The follow-up the assistant wrote with its reply is posted as it is. A complete answer without one gets a check-in
+  # written now, after the claim and outside the locks. Both reach the widget as messages, so there is nothing to grant. A
+  # waiting question without a written follow-up only highlights the launcher.
   def perform(kind:, message_id: nil, event_id: nil)
     grant = super
-    return grant unless grant && grant[:kind] == 'check_in'
+    return grant if grant.nil? || grant[:kind] == 'sound'
 
-    content = Captain::Conversation::AutomationGuard.proactive(@conversation, 'widget') { check_in_content }
-    return unless content && ::Conversation.uncached { still_eligible? }
+    text = Captain::Reply::Nudge.text_of(@message)
+    return grant if text.nil? && kind == 'question'
 
-    policy = Captain::ReplyPolicy.new(@attention_assistant)
-    return if policy.unsafe?(content[:text])
-
-    grant.merge(text: content[:text], suggestion_limit: policy.button_limit,
-                suggestions: choices(@attention_assistant, content).take(policy.button_limit)).compact
+    text ? post_follow_up(kind, text) : post_check_in
+    nil
   end
 
   private
 
-  def still_eligible?
-    @session.reload.active? && !@session.snoozed? && assistant_eligible?('check_in') && unchanged_reply?
+  def post_check_in
+    content = Captain::Conversation::AutomationGuard.proactive(@conversation, 'widget') { check_in_content }
+    return if content.blank?
+
+    post_follow_up('check_in', content[:text]) do |assistant|
+      choices(assistant, content).take(Captain::ReplyPolicy.new(assistant).button_limit).map(&:stringify_keys)
+    end
+  end
+
+  # The rules, the visitor or a colleague may have changed something since the reply was written.
+  def post_follow_up(kind, text)
+    @conversation.with_lock do
+      next unless ::Conversation.uncached { still_eligible?(kind) }
+      next if Captain::ReplyPolicy.new(@attention_assistant).unsafe?(text)
+
+      follow_up = Captain::Conversation::WidgetFollowUp.new(@message, @attention_assistant)
+      block_given? ? follow_up.post(text, choices: yield(@attention_assistant)) : follow_up.post(text)
+    end
+  end
+
+  def still_eligible?(kind)
+    @session.reload.active? && !@session.snoozed? && assistant_eligible?(kind) && unchanged_reply?
   end
 
   def unchanged_reply?
@@ -42,12 +60,12 @@ module Enterprise::Widget::AttentionService
   end
 
   def check_in_content
-    Captain::Conversation::CheckInService.new(conversation: @conversation, assistant: @attention_assistant, widget: true).generated || {}
+    Captain::Conversation::CheckInService.new(conversation: @conversation, assistant: @attention_assistant, widget: true).generated
   rescue Captain::Conversation::AutomationGuard::LimitReached
     nil
   rescue StandardError => e
-    Rails.logger.warn "[Widget][Attention] check-in text fallback conversation=#{@conversation.id} error=#{e.class.name}"
-    {}
+    Rails.logger.warn "[Widget][Attention] no check-in conversation=#{@conversation.id} error=#{e.class.name}"
+    nil
   end
 
   # Take a fresh snapshot on each side of the writer. Scope the reload to the
@@ -80,14 +98,17 @@ module Enterprise::Widget::AttentionService
     policy = Captain::ReplyPolicy.new(assistant)
     return false unless kind == 'question' ? policy.reminder? : policy.optional?
     return false if Captain::Conversation::AutomationGuard.new(@conversation).limited?
-    return @conversation.messages.incoming.exists?(private: false) if kind == 'question'
 
     permission = Captain::Leads::ContactPermission.new(@conversation)
-    return false if permission.declined?
+    return false if permission.declined? && speaks?(kind)
+    return @conversation.messages.incoming.exists?(private: false) if kind == 'question'
 
     @visitor_text = permission.latest_visitor_text
     !@visitor_text.nil?
   end
+
+  # Only a highlighted launcher, without any words, may follow a refusal.
+  def speaks?(kind) = kind == 'check_in' || Captain::Reply::Nudge.text_of(@message).present?
 
   def attention_enabled?(assistant)
     assistant && @message.sender_id == assistant.id && assistant.account_id == @conversation.account_id &&
@@ -95,9 +116,12 @@ module Enterprise::Widget::AttentionService
   end
 
   def attention_delay(assistant, kind)
-    return Captain::Behaviour.widget_check_in_awaiting_seconds(assistant) if kind == 'question'
-
-    Captain::Behaviour.widget_check_in_completed_seconds(assistant)
+    seconds = if kind == 'question'
+                Captain::Behaviour.widget_check_in_awaiting_seconds(assistant)
+              else
+                Captain::Behaviour.widget_check_in_completed_seconds(assistant)
+              end
+    Captain::Reply::Nudge.delay_seconds(seconds, @message.additional_attributes[Captain::Reply::Nudge::KEY])
   end
 
   # Not while a human owns the conversation, a lead offer or form is due, or a follow-up is scheduled.

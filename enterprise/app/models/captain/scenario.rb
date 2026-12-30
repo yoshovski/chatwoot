@@ -62,7 +62,7 @@ class Captain::Scenario < ApplicationRecord
     [handoff_id_key, compact_handoff_slug, HANDOFF_KEY_SUFFIX].compact.join('_')
   end
 
-  PROMPT_SETTINGS = %i[hard_policy lead_capture behaviour reply_schema_v2 answer_format answer_length answer_length_instruction
+  PROMPT_SETTINGS = %i[hard_policy business_type lead_capture behaviour reply_schema_v2 answer_format answer_length answer_length_instruction
                        follow_up_questions helpful_links_mode published_pricing_enabled].freeze
 
   def prompt_context
@@ -82,11 +82,15 @@ class Captain::Scenario < ApplicationRecord
       handoff_rules: assistant.handoff_rules || [],
       off_limits_message: assistant.off_limits_message.presence,
       product_name: product_name || 'this product',
+      **business_voice,
       limits: behaviour.fetch(:limits)
     }
   end
 
   private
+
+  # A scenario answers as the same business, in the same tone, as the main agent.
+  def business_voice = { business_description: assistant.description, tone_instruction: assistant.tone_instruction }
 
   def context_state_context(context)
     attrs = super

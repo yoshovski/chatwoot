@@ -27,4 +27,12 @@ RSpec.describe Captain::ResponseSchema do
         .to eq(described_class::RESPONSE_PARTS_DESCRIPTION)
     end
   end
+
+  it 'lets the model write or withhold its own follow-up, last and nullable' do
+    schema = described_class.for(if_quiet: true, suggested_replies: true).new.to_json_schema[:schema]
+
+    expect(schema[:properties].keys.last).to eq(:if_quiet)
+    expect(schema.dig(:properties, :if_quiet).to_json).to include('null', 'usual', 'longer')
+    expect(described_class.for(suggested_replies: true).new.to_json_schema.dig(:schema, :properties)).not_to have_key(:if_quiet)
+  end
 end

@@ -1,0 +1,88 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+nl:
+  captain:
+    action_confirmation:
+      cancel: Annuleren
+      cancelled: Oké, ik heb het niet gedaan.
+      confirm: Bevestigen
+      confirm_prompt: 'Wil je dat ik dit doe: %{title}?'
+      failure: Sorry, dat is niet gelukt (%{title}). Een collega kan je helpen.
+      success: 'Gelukt: %{title}.'
+    check_in:
+      default: Kan ik je nog ergens anders mee helpen?
+    leads:
+      question_limit_reply: We kunnen hier verder kijken welke oplossing het beste bij je bedrijf past.
+    order_card:
+      arrival_date_format: "%-d-%-m"
+      arrives: Bezorging op %{date}
+      date_format: "%-d-%-m-%Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        one: "+ nog %{count} artikel"
+        other: "+ nog %{count} artikelen"
+      title: Bestelling %{order} · %{date}
+      track_package: Volg pakket
+      view_order: Bekijk bestelling
+    order_status:
+      cancelled: Geannuleerd
+      fulfillment:
+        fulfilled: Verzonden
+        in_progress: Wordt voorbereid
+        on_hold: In de wacht
+        open: Nog niet verzonden
+        partially_fulfilled: Deels verzonden
+        pending_fulfillment: Wordt voorbereid
+        request_declined: Nog niet verzonden
+        restocked: Teruggeplaatst in voorraad
+        scheduled: Gepland
+        unfulfilled: Nog niet verzonden
+      payment:
+        authorized: Betaling geautoriseerd
+        expired: Betaling verlopen
+        paid: Betaald
+        partially_paid: Deels betaald
+        partially_refunded: Deels terugbetaald
+        pending: Betaling in behandeling
+        refunded: Terugbetaald
+        voided: Betaling geannuleerd
+      shipment:
+        attempted_delivery: Bezorgpoging gedaan
+        canceled: Zending geannuleerd
+        carrier_picked_up: Opgehaald door de vervoerder
+        confirmed: Zending bevestigd
+        delivered: Bezorgd
+        failure: Bezorging mislukt
+        fulfilled: Verzonden
+        in_transit: Onderweg
+        label_printed: Verzendlabel geprint
+        label_purchased: Verzendlabel aangemaakt
+        label_voided: Verzendlabel geannuleerd
+        marked_as_fulfilled: Verzonden
+        not_delivered: Niet bezorgd
+        out_for_delivery: Bezorger onderweg
+        picked_up: Opgehaald
+        ready_for_pickup: Klaar om op te halen
+        submitted: Zending aangemeld
+    product_card:
+      recommendation: 'Dit is het product:'
+      recommendations: 'Dit zijn de aanbevolen producten:'
+      view_product: Bekijk product
+    reply_languages:
+      retry: Kun je je vraag op een andere manier stellen?
+  conversations:
+    activity:
+      auto_resolution_message: Dit gesprek wordt gesloten omdat het een tijdje inactief is geweest. Start een nieuw gesprek als je nog hulp nodig hebt.
+    captain:
+      automation_paused: Ik heb de automatische antwoorden gepauzeerd. Je kunt vragen om een medewerker of het over een paar minuten opnieuw proberen.
+      empty_response_attachments: Stuur een kort bericht met wat ik moet bekijken.
+      empty_response_catalog_empty: Ik heb geen passend product gevonden in ons huidige assortiment.
+      empty_response_handoff: Het is me niet gelukt om dit af te ronden. Een collega helpt je verder in deze chat.
+      empty_response_unusable: Sorry, dat heb ik niet begrepen. Kun je het anders formuleren?
+      handoff: Ik verbind je door met een collega die je verder kan helpen.
+      no_handoff: Ons team kan nu niet meedoen in deze chat, maar ik blijf je hier helpen. Je kunt ook je e-mailadres achterlaten, dan nemen we contact met je op.
+    messages:
+      whatsapp:
+        request_contact_info: Wil je je telefoonnummer met ons delen?
+    templates:
+      csat_input_message_body: Beoordeel het gesprek
+      over_conversations_limit_message_body: Bedankt voor je bericht. Ons team antwoordt per e-mail.

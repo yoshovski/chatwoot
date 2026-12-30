@@ -57,7 +57,7 @@ class Captain::Conversation::MessageHistoryBuilderService
   def message_hash_for_context(message)
     return activity_message_hash(message) if message.message_type == 'activity'
 
-    content = prepare_multimodal_message_content(message)
+    content = Captain::Conversation::ShownContent.describe(prepare_multimodal_message_content(message), message)
     return if content.blank?
 
     {

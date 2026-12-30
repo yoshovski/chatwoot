@@ -1,0 +1,91 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+de:
+  captain:
+    action_confirmation:
+      cancel: Abbrechen
+      cancelled: In Ordnung, ich habe nichts unternommen.
+      confirm: Bestätigen
+      confirm_prompt: 'Soll ich das für Sie erledigen: %{title}?'
+      failure: Das hat leider nicht geklappt (%{title}). Jemand aus unserem Team kann Ihnen helfen.
+      success: 'Erledigt: %{title}.'
+    check_in:
+      default: Kann ich Ihnen sonst noch weiterhelfen?
+    contact_form:
+      fields:
+        name:
+          label: Name
+    leads:
+      question_limit_reply: Wir können hier gerne weiter schauen, welche Lösung am besten zu Ihrem Unternehmen passt.
+    order_card:
+      arrival_date_format: "%-d.%-m."
+      arrives: Lieferung am %{date}
+      date_format: "%-d.%-m.%Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        one: "+%{count} weiterer Artikel"
+        other: "+%{count} weitere Artikel"
+      title: Bestellung %{order} · %{date}
+      track_package: Paket verfolgen
+      view_order: Bestellung ansehen
+    order_status:
+      cancelled: Storniert
+      fulfillment:
+        fulfilled: Versandt
+        in_progress: Wird vorbereitet
+        on_hold: Zurückgestellt
+        open: Noch nicht versandt
+        partially_fulfilled: Teilweise versandt
+        pending_fulfillment: Wird vorbereitet
+        request_declined: Noch nicht versandt
+        restocked: Wieder eingelagert
+        scheduled: Geplant
+        unfulfilled: Noch nicht versandt
+      payment:
+        authorized: Zahlung autorisiert
+        expired: Zahlung abgelaufen
+        paid: Bezahlt
+        partially_paid: Teilweise bezahlt
+        partially_refunded: Teilweise erstattet
+        pending: Zahlung ausstehend
+        refunded: Erstattet
+        voided: Zahlung storniert
+      shipment:
+        attempted_delivery: Zustellversuch erfolgt
+        canceled: Sendung storniert
+        carrier_picked_up: Vom Versanddienst abgeholt
+        confirmed: Sendung bestätigt
+        delivered: Zugestellt
+        failure: Zustellung fehlgeschlagen
+        fulfilled: Versandt
+        in_transit: Unterwegs
+        label_printed: Versandetikett gedruckt
+        label_purchased: Versandetikett erstellt
+        label_voided: Versandetikett storniert
+        marked_as_fulfilled: Versandt
+        not_delivered: Nicht zugestellt
+        out_for_delivery: In Zustellung
+        picked_up: Abgeholt
+        ready_for_pickup: Abholbereit
+        submitted: Sendung angemeldet
+    product_card:
+      recommendation: 'Hier ist das Produkt:'
+      recommendations: 'Hier sind die empfohlenen Produkte:'
+      view_product: Produkt ansehen
+    reply_languages:
+      retry: Könnten Sie Ihre Frage bitte anders formulieren?
+  conversations:
+    activity:
+      auto_resolution_message: Diese Unterhaltung wird geschlossen, da sie eine Weile inaktiv war. Bitte starten Sie eine neue Unterhaltung, wenn Sie weitere Hilfe benötigen.
+    captain:
+      automation_paused: Ich habe die automatischen Antworten pausiert. Sie können darum bitten, mit einem Menschen zu sprechen, oder es in ein paar Minuten noch einmal versuchen.
+      empty_response_attachments: Bitte schreiben Sie kurz dazu, was ich prüfen soll.
+      empty_response_catalog_empty: Ich konnte in unserem aktuellen Sortiment kein passendes Produkt finden.
+      empty_response_handoff: Ich konnte Ihre Anfrage leider nicht abschließen. Jemand aus unserem Team hilft Ihnen hier im Chat weiter.
+      empty_response_unusable: Das habe ich leider nicht verstanden. Könnten Sie es anders formulieren?
+      handoff: Ich gebe den Chat an unser Team weiter, damit Ihnen dort jemand weiterhelfen kann.
+      no_handoff: Unser Team kann gerade nicht in diesen Chat kommen, aber ich helfe Ihnen hier gerne weiter. Sie können auch Ihre E-Mail-Adresse hinterlassen, dann melden wir uns bei Ihnen.
+    messages:
+      whatsapp:
+        request_contact_info: Möchten Sie uns Ihre Telefonnummer mitteilen?
+    templates:
+      over_conversations_limit_message_body: Vielen Dank für Ihre Nachricht. Unser Team antwortet Ihnen per E-Mail.

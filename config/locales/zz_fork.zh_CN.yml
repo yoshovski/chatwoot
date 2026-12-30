@@ -1,0 +1,83 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+zh_CN:
+  captain:
+    action_confirmation:
+      cancel: 取消
+      cancelled: 好的，我没有执行此操作。
+      confirm: 确认
+      confirm_prompt: 需要我为您执行“%{title}”吗？
+      failure: 抱歉，我未能完成此操作（%{title}）。我们的同事可以为您提供帮助。
+      success: 已完成：%{title}。
+    check_in:
+      default: 还有什么可以帮您的吗？
+    leads:
+      question_limit_reply: 我们可以继续在这里探讨适合您业务的方案。
+    order_card:
+      arrival_date_format: "%-m月%-d日"
+      arrives: 预计%{date}送达
+      date_format: "%Y年%-m月%-d日"
+      item: "%{name} × %{quantity}"
+      more_items:
+        other: 另有 %{count} 件商品
+      title: 订单 %{order} · %{date}
+      track_package: 查询物流
+      view_order: 查看订单
+    order_status:
+      cancelled: 已取消
+      fulfillment:
+        fulfilled: 已发货
+        in_progress: 备货中
+        on_hold: 暂缓处理
+        open: 尚未发货
+        partially_fulfilled: 已部分发货
+        pending_fulfillment: 备货中
+        request_declined: 尚未发货
+        restocked: 已退回库存
+        scheduled: 已安排发货
+        unfulfilled: 尚未发货
+      payment:
+        authorized: 付款已授权
+        expired: 付款已过期
+        paid: 已付款
+        partially_paid: 已部分付款
+        partially_refunded: 已部分退款
+        pending: 待付款
+        refunded: 已退款
+        voided: 付款已作废
+      shipment:
+        attempted_delivery: 已尝试派送
+        canceled: 配送已取消
+        carrier_picked_up: 快递已揽收
+        confirmed: 配送已确认
+        delivered: 已送达
+        failure: 派送失败
+        fulfilled: 已发货
+        in_transit: 运输中
+        label_printed: 面单已打印
+        label_purchased: 面单已创建
+        label_voided: 面单已作废
+        marked_as_fulfilled: 已发货
+        not_delivered: 未送达
+        out_for_delivery: 派送中
+        picked_up: 已取货
+        ready_for_pickup: 待取货
+        submitted: 配送申请已提交
+    product_card:
+      recommendation: 为您找到这款商品：
+      recommendations: 为您推荐以下商品：
+      view_product: 查看商品
+    reply_languages:
+      retry: 您可以换个方式再问一次吗？
+  conversations:
+    captain:
+      automation_paused: 我已暂停自动回复。您可以要求转接人工客服，或几分钟后再试。
+      empty_response_attachments: 请发送一条简短的消息，说明需要查看什么。
+      empty_response_catalog_empty: 在我们目前的商品目录中没有找到符合条件的商品。
+      empty_response_handoff: 我未能完成该请求。我们的同事会在此聊天中继续为您服务。
+      empty_response_unusable: 抱歉，我没有理解您的意思。您可以换个说法吗？
+      no_handoff: 我们的团队目前无法加入此聊天，但我会继续在这里为您提供帮助。您也可以留下电子邮件地址，我们会尽快与您联系。
+    messages:
+      whatsapp:
+        request_contact_info: 您愿意将电话号码提供给我们吗？
+    templates:
+      over_conversations_limit_message_body: 感谢您的消息。我们的团队会通过电子邮件回复您。

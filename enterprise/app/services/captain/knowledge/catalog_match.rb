@@ -5,6 +5,7 @@ class Captain::Knowledge::CatalogMatch
                is it of and how much are does cost what which can i need hay en de el la precio disponible
                please tell about any your some den die der das suche für un una per del para los las quiero].freeze
   TYPES = %w[battery charger adapter cable case accessory replacement kit bundle pack].freeze
+  PARTS = (TYPES - %w[kit bundle pack]).freeze
   OPTIONS = %w[red blue green black white yellow grey gray silver gold small medium large xl xxl].freeze
 
   # Only quote a single, priced variant. A subtotal never asserts a promotion, shipping or taxes.
@@ -47,7 +48,26 @@ class Captain::Knowledge::CatalogMatch
     products.filter_map { |product| relevant(product) }
   end
 
+  # "P40", "PN-40" or a long article number. "8 hectares", "5l" and "20 m2" are part of a need.
+  MODEL = /(?!m[23]\b)\p{L}-?\d|\d{5,}/
+
+  # A need such as "warm jacket for skiing" rarely repeats the words of a title, so the semantic order stands. A named
+  # model, SKU or part never gets a neighbour instead, and a part is never offered for the product itself.
+  def closest(products)
+    return [] if @terms.empty? || @query.match?(MODEL) || @terms.intersect?(TYPES)
+
+    products.reject do |product|
+      title = tokens(product.values_at('title', 'handle', 'product_type').join(' '))
+      title.intersect?(PARTS) || other_model?(title)
+    end
+  end
+
   private
+
+  # "Ridge 3" is not "Ridge 2": the title has the word before the number, but another number.
+  def other_model?(title)
+    @query.scan(/(\p{L}+) (\d+)\b/).any? { |word, number| title.intersect?(tokens(word)) && title.exclude?(number) }
+  end
 
   def exact_match(product, identifier)
     return product if identifier != 'sku' && product_id_match?(product, identifier)

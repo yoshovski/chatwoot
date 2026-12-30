@@ -123,10 +123,12 @@ cases:
     expect:
       route: smalltalk
       checks:
-        - starts_with_greeting: true
+        - starts_with_greeting: false
         - welcome_once
-        - bubbles: { min: 1, max: 1 }
+        - bubbles: { min: 1, max: 2 }
+        - max_questions: 1
         - max_chars: 200
+        - judge: The reply shows that someone is there and offers or asks something specific. It does not welcome the visitor to Acme again.
   - id: R06
     title: Prospect with 50k subscribers, lead capture on
     settings:

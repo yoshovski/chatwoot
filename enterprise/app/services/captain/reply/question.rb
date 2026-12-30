@@ -7,6 +7,15 @@ module Captain::Reply::Question
 
   def self.trailing?(text) = text.to_s.match?(QUESTION_END)
 
+  # The last sentence when it is a question, else blank.
+  def self.last(text)
+    return '' unless trailing?(text)
+
+    text = text.to_s.rstrip
+    boundary = text.chop.rindex(SENTENCE_END)
+    (boundary ? text[(boundary + 1)..] : text).strip
+  end
+
   # The text without the question sentences it ends with (blank when it is only questions).
   def self.without_trailing(text)
     text = text.to_s

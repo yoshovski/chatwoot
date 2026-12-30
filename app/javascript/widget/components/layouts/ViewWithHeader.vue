@@ -99,12 +99,14 @@ export default {
         return;
       }
       const { content } = this.$refs;
+      let sentHeight = 0;
       this.homeResizeObserver = new ResizeObserver(() => {
         const spacer = content.querySelector('[data-home-spacer]');
-        IFrameHelper.sendMessage({
-          event: 'setContentHeight',
-          height: content.offsetHeight - (spacer?.offsetHeight || 0),
-        });
+        const height = content.offsetHeight - (spacer?.offsetHeight || 0);
+        // The new window height can round the content up or down by a pixel, which would never settle.
+        if (Math.abs(height - sentHeight) <= 1) return;
+        sentHeight = height;
+        IFrameHelper.sendMessage({ event: 'setContentHeight', height });
       });
       [content, ...content.querySelectorAll('[data-fit-content]')].forEach(
         element => this.homeResizeObserver.observe(element)
@@ -176,6 +178,7 @@ export default {
       <Branding
         v-if="!isOnArticleViewer && !isPreviewTest"
         :disable-branding="disableBranding"
+        :has-ai-agent="!!channelConfig.hasAiAgent"
       />
     </div>
   </div>

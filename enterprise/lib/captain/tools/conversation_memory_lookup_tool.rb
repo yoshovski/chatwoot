@@ -16,7 +16,8 @@ class Captain::Tools::ConversationMemoryLookupTool < Captain::Tools::BasePublicT
     return 'No matching public messages found.' if messages.empty?
 
     messages.map do |message|
-      "Historical message #{message.id} (#{message.message_type}, #{message.created_at.iso8601}): #{message.content.to_s.truncate(3000)}"
+      content = Captain::Conversation::ShownContent.describe(message.content.to_s, message)
+      "Historical message #{message.id} (#{message.message_type}, #{message.created_at.iso8601}): #{content.truncate(3000)}"
     end.join("\n")
   end
 

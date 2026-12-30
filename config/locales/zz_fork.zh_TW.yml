@@ -1,0 +1,83 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+zh_TW:
+  captain:
+    action_confirmation:
+      cancel: 取消
+      cancelled: 好的，我沒有執行這項操作。
+      confirm: 確認
+      confirm_prompt: 需要我為您執行「%{title}」嗎？
+      failure: 抱歉，我無法完成這項操作（%{title}）。我們的同事可以協助您。
+      success: 已完成：%{title}。
+    check_in:
+      default: 還有其他需要協助的地方嗎？
+    leads:
+      question_limit_reply: 我們可以繼續在這裡討論適合您業務的方案。
+    order_card:
+      arrival_date_format: "%-m月%-d日"
+      arrives: 預計%{date}送達
+      date_format: "%Y年%-m月%-d日"
+      item: "%{name} × %{quantity}"
+      more_items:
+        other: 還有 %{count} 件商品
+      title: 訂單 %{order} · %{date}
+      track_package: 追蹤包裹
+      view_order: 查看訂單
+    order_status:
+      cancelled: 已取消
+      fulfillment:
+        fulfilled: 已出貨
+        in_progress: 備貨中
+        on_hold: 暫緩處理
+        open: 尚未出貨
+        partially_fulfilled: 已部分出貨
+        pending_fulfillment: 備貨中
+        request_declined: 尚未出貨
+        restocked: 已退回庫存
+        scheduled: 已安排出貨
+        unfulfilled: 尚未出貨
+      payment:
+        authorized: 付款已授權
+        expired: 付款已過期
+        paid: 已付款
+        partially_paid: 已部分付款
+        partially_refunded: 已部分退款
+        pending: 待付款
+        refunded: 已退款
+        voided: 付款已作廢
+      shipment:
+        attempted_delivery: 已嘗試配送
+        canceled: 運送已取消
+        carrier_picked_up: 物流業者已收件
+        confirmed: 運送已確認
+        delivered: 已送達
+        failure: 配送失敗
+        fulfilled: 已出貨
+        in_transit: 運送中
+        label_printed: 託運單已列印
+        label_purchased: 託運單已建立
+        label_voided: 託運單已作廢
+        marked_as_fulfilled: 已出貨
+        not_delivered: 未送達
+        out_for_delivery: 配送中
+        picked_up: 已取貨
+        ready_for_pickup: 待取貨
+        submitted: 運送申請已送出
+    product_card:
+      recommendation: 為您找到這項商品：
+      recommendations: 為您推薦以下商品：
+      view_product: 查看商品
+    reply_languages:
+      retry: 可以請您換個方式再問一次嗎？
+  conversations:
+    captain:
+      automation_paused: 我已暫停自動回覆。您可以要求轉接真人客服，或幾分鐘後再試一次。
+      empty_response_attachments: 請傳送一則簡短的訊息，說明需要查看的內容。
+      empty_response_catalog_empty: 在我們目前的商品目錄中找不到符合的商品。
+      empty_response_handoff: 我無法完成這項要求。我們的同事會在這個聊天室繼續協助您。
+      empty_response_unusable: 抱歉，我不太明白您的意思。可以請您換個說法嗎？
+      no_handoff: 我們的團隊目前無法加入這個聊天室，但我會繼續在這裡協助您。您也可以留下電子郵件地址，我們會再與您聯繫。
+    messages:
+      whatsapp:
+        request_contact_info: 您願意提供電話號碼給我們嗎？
+    templates:
+      over_conversations_limit_message_body: 感謝您的訊息。我們的團隊會以電子郵件回覆您。

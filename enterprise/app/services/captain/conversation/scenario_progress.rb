@@ -133,6 +133,7 @@ class Captain::Conversation::ScenarioProgress
 
     response['follow_up'] = { 'kind' => 'clarification', 'text' => step['question'] }
     response['suggested_replies'] = []
+    response.delete('if_quiet')
   end
 
   def exit?(text)

@@ -1,0 +1,88 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+ro:
+  captain:
+    action_confirmation:
+      cancel: Anulează
+      cancelled: În regulă, nu am executat acțiunea.
+      confirm: Confirmă
+      confirm_prompt: 'Vrei să execut această acțiune: %{title}?'
+      failure: Îmi pare rău, nu am putut finaliza acțiunea (%{title}). Cineva din echipa noastră te poate ajuta.
+      success: 'Acțiune finalizată: %{title}.'
+    check_in:
+      default: Te mai pot ajuta cu ceva?
+    leads:
+      question_limit_reply: Putem continua să căutăm aici soluția potrivită pentru afacerea ta.
+    order_card:
+      arrival_date_format: "%-d.%m"
+      arrives: 'Livrare estimată: %{date}'
+      date_format: "%-d.%m.%Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        few: "+%{count} produse"
+        one: "+%{count} produs"
+        other: "+%{count} de produse"
+      title: Comanda %{order} · %{date}
+      track_package: Urmărește coletul
+      view_order: Vezi comanda
+    order_status:
+      cancelled: Anulată
+      fulfillment:
+        fulfilled: Expediată
+        in_progress: În pregătire
+        on_hold: În așteptare
+        open: Încă neexpediată
+        partially_fulfilled: Expediată parțial
+        pending_fulfillment: În pregătire
+        request_declined: Încă neexpediată
+        restocked: Repusă în stoc
+        scheduled: Programată
+        unfulfilled: Încă neexpediată
+      payment:
+        authorized: Plată autorizată
+        expired: Plată expirată
+        paid: Plătită
+        partially_paid: Plătită parțial
+        partially_refunded: Rambursată parțial
+        pending: Plată în așteptare
+        refunded: Rambursată
+        voided: Plată anulată
+      shipment:
+        attempted_delivery: Încercare de livrare
+        canceled: Expediere anulată
+        carrier_picked_up: Preluată de curier
+        confirmed: Expediere confirmată
+        delivered: Livrată
+        failure: Livrare eșuată
+        fulfilled: Expediată
+        in_transit: În tranzit
+        label_printed: Etichetă tipărită
+        label_purchased: Etichetă creată
+        label_voided: Etichetă anulată
+        marked_as_fulfilled: Expediată
+        not_delivered: Nelivrată
+        out_for_delivery: În curs de livrare
+        picked_up: Ridicată
+        ready_for_pickup: Gata de ridicare
+        submitted: Expediere înregistrată
+    product_card:
+      recommendation: 'Iată produsul:'
+      recommendations: 'Iată produsele recomandate:'
+      view_product: Vezi produsul
+    reply_languages:
+      retry: Poți formula altfel întrebarea?
+  conversations:
+    activity:
+      auto_resolution_message: Închidem această conversație, deoarece este inactivă de ceva timp. Dacă mai ai nevoie de ajutor, începe o conversație nouă.
+    captain:
+      automation_paused: Am pus pe pauză răspunsurile automate. Poți cere să vorbești cu o persoană sau poți încerca din nou peste câteva minute.
+      empty_response_attachments: Trimite un mesaj scurt în care să explici ce să verific.
+      empty_response_catalog_empty: Nu am găsit niciun produs potrivit în catalogul nostru actual.
+      empty_response_handoff: Nu am putut finaliza această solicitare. Cineva din echipa noastră va continua să te ajute în acest chat.
+      empty_response_unusable: Îmi pare rău, nu am înțeles. Poți reformula?
+      handoff: Te transferăm către un alt agent, care te va ajuta în continuare.
+      no_handoff: Echipa noastră nu poate intra acum în acest chat, dar te ajut în continuare aici. Poți să ne lași și adresa ta de e-mail, iar noi te vom contacta.
+    messages:
+      whatsapp:
+        request_contact_info: Vrei să ne lași numărul tău de telefon?
+    templates:
+      over_conversations_limit_message_body: Mulțumim pentru mesaj. Echipa îți va răspunde prin e-mail.

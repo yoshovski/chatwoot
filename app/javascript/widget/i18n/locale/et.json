@@ -10,6 +10,10 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "Saada sõnum uuesti",
       "ERROR_MESSAGE": "Saatmine ebaõnnestus, proovi uuesti"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "Eelmised tooted",
+      "NEXT": "Rohkem tooteid"
     }
   },
   "THUMBNAIL": {
@@ -23,6 +27,7 @@
     "BACK_AS_SOON_AS_POSSIBLE": "Oleme tagasi esimesel võimalusel"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "Vastame kohe",
     "IN_A_FEW_MINUTES": "Tavaliselt vastame mõne minuti jooksul",
     "IN_A_FEW_HOURS": "Tavaliselt vastame mõne tunni jooksul",
     "IN_A_DAY": "Tavaliselt vastame päeva jooksul",
@@ -42,12 +47,32 @@
     "FRIDAY": "Reede",
     "SATURDAY": "Laupäev"
   },
+  "WELCOME": {
+    "TITLE": "Tere 👋",
+    "DESCRIPTION": "Kuidas saame sind täna aidata?",
+    "CHAT_DESCRIPTION": "Esita küsimus. Aitame hea meelega.",
+    "NAVIGATION": "Klienditoe menüü",
+    "HOME": "Avaleht",
+    "CHAT": "Vestlus"
+  },
   "START_CONVERSATION": "Alusta vestlust",
   "END_CONVERSATION": "Lõpeta vestlus",
   "CONTINUE_CONVERSATION": "Jätka vestlust",
   "YOU": "Sina",
   "START_NEW_CONVERSATION": "Alusta uut vestlust",
   "VIEW_UNREAD_MESSAGES": "Sul on lugemata sõnumeid",
+  "MESSAGE_VIDEO": {
+    "PLAY": "Esita video"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "Allikad"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "Ava vestlus",
+    "NEW_REPLY": "Sulle on uus vastus",
+    "MUTE": "Lülita teavitusheli välja",
+    "UNMUTE": "Lülita teavitusheli sisse"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "Vaata uusi sõnumeid",
     "CLOSE_MESSAGES_BUTTON": "Sulge",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "Vestle meiega"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "Eelvaade",
+    "SAMPLE": {
+      "AGENT_NAME": "TI-assistent",
+      "GREETING": "Tere! Aitan hea meelega tellimuste, tarne ja tagastustega. Mida saan sinu heaks teha?",
+      "QUESTION": "Kui kaua tarne aega võtab?",
+      "ANSWER": "Tellimused jõuavad tavaliselt kohale 2–4 tööpäeva jooksul. Saadame sulle jälgimislingi e-postiga kohe, kui pakk on teele pandud.",
+      "SOURCE_TITLE": "Tarne ja saatmine",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "Jälgi minu tellimust",
+          "VALUE": "Kuidas saan oma tellimust jälgida?"
+        },
+        "RETURNS": {
+          "TITLE": "Tagastamine",
+          "VALUE": "Kuidas saan toote tagastada?"
+        }
+      }
+    }
+  },
   "POWERED_BY": "Toetab Chatwoot",
   "EMAIL_PLACEHOLDER": "Palun sisesta oma e-post",
   "CHAT_PLACEHOLDER": "Kirjuta oma sõnum",
+  "SEND_MESSAGE": "Saada sõnum",
   "TODAY": "Täna",
   "YESTERDAY": "Eile",
   "PRE_CHAT_FORM": {
@@ -107,9 +153,9 @@
     "ARIA_LABEL": "Emotikonide valija"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
-    "NO_EMOJI": "No emoji match your search"
+    "SEARCH_EMOJI": "Otsi emojit…",
+    "FREQUENTLY_USED": "Sageli kasutatud",
+    "NO_EMOJI": "Otsingule vastavat emojit ei leitud"
   },
   "CSAT": {
     "TITLE": "Hinda oma vestlust",
@@ -150,7 +196,8 @@
     },
     "fallback": {
       "CONTENT": "jagas URL-i"
-    }
+    },
+    "REMOVE": "Eemalda manus"
   },
   "FOOTER_REPLY_TO": {
     "REPLY_TO": "Vastus sõnumile:"

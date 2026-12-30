@@ -10,28 +10,33 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "Gửi lại tin nhắn",
       "ERROR_MESSAGE": "Không thể gửi, xin thử lại"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "Sản phẩm trước",
+      "NEXT": "Xem thêm sản phẩm"
     }
   },
   "THUMBNAIL": {
     "AUTHOR": {
-      "NOT_AVAILABLE": "Not available"
+      "NOT_AVAILABLE": "Đang vắng mặt"
     }
   },
   "TEAM_AVAILABILITY": {
     "ONLINE": "Chúng tôi đang trực tuyến",
     "OFFLINE": "Hiện tại chúng tôi đang bận chút",
-    "BACK_AS_SOON_AS_POSSIBLE": "We will be back as soon as possible"
+    "BACK_AS_SOON_AS_POSSIBLE": "Chúng tôi sẽ trở lại sớm nhất có thể"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "Chúng tôi sẽ trả lời ngay",
     "IN_A_FEW_MINUTES": "Thường trả lời sau vài phút",
     "IN_A_FEW_HOURS": "Thường trả lời sau vài giờ",
     "IN_A_DAY": "Thường trả lời trong một ngày",
-    "BACK_IN_HOURS": "We will be back online in {n} hour | We will be back online in {n} hours",
-    "BACK_IN_MINUTES": "We will be back online in {time} minutes",
-    "BACK_AT_TIME": "We will be back online at {time}",
-    "BACK_ON_DAY": "We will be back online on {day}",
-    "BACK_TOMORROW": "We will be back online tomorrow",
-    "BACK_IN_SOME_TIME": "We will be back online in some time"
+    "BACK_IN_HOURS": "Chúng tôi sẽ trực tuyến trở lại sau {n} giờ | Chúng tôi sẽ trực tuyến trở lại sau {n} giờ",
+    "BACK_IN_MINUTES": "Chúng tôi sẽ trực tuyến trở lại sau {time} phút",
+    "BACK_AT_TIME": "Chúng tôi sẽ trực tuyến trở lại lúc {time}",
+    "BACK_ON_DAY": "Chúng tôi sẽ trực tuyến trở lại vào {day}",
+    "BACK_TOMORROW": "Chúng tôi sẽ trực tuyến trở lại vào ngày mai",
+    "BACK_IN_SOME_TIME": "Chúng tôi sẽ trực tuyến trở lại sau ít lâu"
   },
   "DAY_NAMES": {
     "SUNDAY": "Chủ Nhật",
@@ -42,12 +47,32 @@
     "FRIDAY": "Thứ Sáu",
     "SATURDAY": "Thứ Bảy"
   },
+  "WELCOME": {
+    "TITLE": "Xin chào 👋",
+    "DESCRIPTION": "Hôm nay chúng tôi có thể giúp gì cho bạn?",
+    "CHAT_DESCRIPTION": "Hãy đặt câu hỏi. Chúng tôi luôn sẵn sàng hỗ trợ.",
+    "NAVIGATION": "Menu hỗ trợ",
+    "HOME": "Trang chủ",
+    "CHAT": "Trò chuyện"
+  },
   "START_CONVERSATION": "Bắt đầu một cuộc trò chuyện",
   "END_CONVERSATION": "Kết thúc hội thoại",
   "CONTINUE_CONVERSATION": "Tiếp tục hội thoại",
   "YOU": "You",
   "START_NEW_CONVERSATION": "Bắt đầu hội thoại mới",
   "VIEW_UNREAD_MESSAGES": "Bạn có tin nhắn chưa đọc",
+  "MESSAGE_VIDEO": {
+    "PLAY": "Phát video"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "Nguồn"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "Mở cuộc trò chuyện",
+    "NEW_REPLY": "Bạn có câu trả lời mới",
+    "MUTE": "Tắt âm thanh thông báo",
+    "UNMUTE": "Bật âm thanh thông báo"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "Xem tin nhắn mới",
     "CLOSE_MESSAGES_BUTTON": "Đóng",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "Trò chuyện với chúng tôi"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "Xem trước",
+    "SAMPLE": {
+      "AGENT_NAME": "Trợ lý AI",
+      "GREETING": "Xin chào! Tôi có thể hỗ trợ bạn về đơn hàng, giao hàng và đổi trả. Tôi có thể giúp gì cho bạn?",
+      "QUESTION": "Giao hàng mất bao lâu?",
+      "ANSWER": "Đơn hàng thường được giao trong vòng 2 đến 4 ngày làm việc. Bạn sẽ nhận được liên kết theo dõi qua email ngay khi kiện hàng được gửi đi.",
+      "SOURCE_TITLE": "Giao hàng và vận chuyển",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "Theo dõi đơn hàng",
+          "VALUE": "Làm thế nào để theo dõi đơn hàng của tôi?"
+        },
+        "RETURNS": {
+          "TITLE": "Trả hàng",
+          "VALUE": "Làm thế nào để trả lại sản phẩm?"
+        }
+      }
+    }
+  },
   "POWERED_BY": "CC bởi Chatwoot",
   "EMAIL_PLACEHOLDER": "Vui lòng nhập email",
   "CHAT_PLACEHOLDER": "Gõ tin nhắn của bạn",
+  "SEND_MESSAGE": "Gửi tin nhắn",
   "TODAY": "Hôm nay",
   "YESTERDAY": "Hôm qua",
   "PRE_CHAT_FORM": {
@@ -82,7 +128,7 @@
         "DIAL_CODE_VALID_ERROR": "Vui lòng chọn quốc gia",
         "VALID_ERROR": "Vui lòng nhập số điện thoại đúng",
         "DROPDOWN_EMPTY": "Không tìm thấy kết quả",
-        "DROPDOWN_SEARCH": "Search country"
+        "DROPDOWN_SEARCH": "Tìm quốc gia"
       },
       "MESSAGE": {
         "LABEL": "Tin nhắn",
@@ -93,7 +139,7 @@
     "CAMPAIGN_HEADER": "Vui lòng cung cấp tên và địa chỉ email của bạn trước khi bắt đầu hội thoại",
     "IS_REQUIRED": "được yêu cầu",
     "REQUIRED": "Bắt buộc",
-    "REGEX_ERROR": "Please provide a valid input"
+    "REGEX_ERROR": "Vui lòng nhập thông tin hợp lệ"
   },
   "FILE_SIZE_LIMIT": "Tệp vượt quá kích thước giới hạn {MAXIMUM_FILE_UPLOAD_SIZE}",
   "CHAT_FORM": {
@@ -104,12 +150,12 @@
   "EMOJI": {
     "PLACEHOLDER": "Tìm kiếm biểu tượng cảm xúc",
     "NOT_FOUND": "Không có biểu tượng cảm xúc nào phù hợp với tìm kiếm của bạn",
-    "ARIA_LABEL": "Emoji picker"
+    "ARIA_LABEL": "Bảng chọn biểu tượng cảm xúc"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
-    "NO_EMOJI": "No emoji match your search"
+    "SEARCH_EMOJI": "Tìm biểu tượng cảm xúc…",
+    "FREQUENTLY_USED": "Thường dùng",
+    "NO_EMOJI": "Không tìm thấy biểu tượng cảm xúc phù hợp"
   },
   "CSAT": {
     "TITLE": "Đánh giá hội thoại",
@@ -128,9 +174,9 @@
     }
   },
   "PORTAL": {
-    "POPULAR_ARTICLES": "Popular Articles",
+    "POPULAR_ARTICLES": "Bài viết phổ biến",
     "VIEW_ALL_ARTICLES": "Xem tất cả bài viết",
-    "IFRAME_LOAD_ERROR": "There was an error loading the article, please refresh the page and try again."
+    "IFRAME_LOAD_ERROR": "Đã xảy ra lỗi khi tải bài viết, vui lòng tải lại trang và thử lại."
   },
   "ATTACHMENTS": {
     "image": {
@@ -150,9 +196,10 @@
     },
     "fallback": {
       "CONTENT": "có một đường dẫn chia sẻ"
-    }
+    },
+    "REMOVE": "Xóa tệp đính kèm"
   },
   "FOOTER_REPLY_TO": {
-    "REPLY_TO": "Replying to:"
+    "REPLY_TO": "Đang trả lời:"
   }
 }

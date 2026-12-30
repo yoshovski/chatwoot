@@ -2,7 +2,8 @@
 class Captain::Conversation::CustomerLocale
   RECENT_MESSAGES_LIMIT = 4
   MINIMUM_LETTERS = 12
-  MINIMUM_CONFIDENCE = 0.95
+  # Short questions fool the detector: at 0.95 "do you offer a trial?" is Portuguese. Unsure texts use the saved or browser language.
+  MINIMUM_CONFIDENCE = 0.99
   STATE_KEY = :customer_reply_locale
   # A coarse fallback for visitors whose language cannot be inferred from their words or browser.
   COUNTRY_LOCALES = {

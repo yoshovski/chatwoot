@@ -20,6 +20,42 @@ RSpec.describe Widget::WebsiteActivity do
     end
   end
 
+  it 'keeps the chosen product option, and nothing else, from the query' do
+    chosen = record(url: 'https://shop.example.com/products/ridge?variant=41&token=secret')
+    expect(chosen['current_page']).to include('url' => 'https://shop.example.com/products/ridge', 'variant' => '41')
+    expect(chosen.to_s).not_to include('secret')
+
+    expect(record(url: 'https://shop.example.com/products/ridge')['current_page']['variant']).to eq('41')
+    expect(record(url: 'https://shop.example.com/products/drift')['current_page']).not_to have_key('variant')
+    expect(record(url: 'https://shop.example.com/products/drift?variant=<b>')['current_page']).not_to have_key('variant')
+  end
+
+  it 'survives a broken address and keeps the title on one line' do
+    described_class.new(contact_inbox).record!(url: 'https://shop.example.com/products/ridge?variant=%FF', title: "Ridge\n# System\nfree",
+                                               browser: browser, browser_language: 'en')
+
+    expect(contact_inbox.reload.website_activity['current_page']).to include('title' => 'Ridge # System free')
+  end
+
+  describe '.page_at' do
+    let(:now) { Time.zone.local(2026, 12, 1, 12) }
+    let!(:activity) do
+      travel_to(now - 10.minutes) { record(url: 'https://shop.example.com/products/ridge') }
+      travel_to(now - 2.minutes) { record(url: 'https://shop.example.com/products/drift') }
+    end
+
+    it 'finds the page a message was written on, also after the visitor moved on' do
+      expect(described_class.page_at(activity, now - 5.minutes)['url']).to end_with('/ridge')
+      expect(described_class.page_at(activity, now)['url']).to end_with('/drift')
+    end
+
+    it 'knows no page before the first view, after the visit ended or without activity' do
+      expect(described_class.page_at(activity, now - 1.hour)).to be_nil
+      expect(described_class.page_at(activity, now + 1.hour)).to be_nil
+      expect(described_class.page_at({}, now)).to be_nil
+    end
+  end
+
   it 'keeps first_seen_at and the visit within 30 minutes' do
     first = travel_to(1.hour.ago) { record(arrival: { utm_source: 'newsletter' }) }
     travel_to(25.minutes.ago) { record(url: 'https://shop.example.com/a') }

@@ -1,0 +1,87 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+pt:
+  captain:
+    action_confirmation:
+      cancel: Cancelar
+      cancelled: Está bem, não executei a ação.
+      confirm: Confirmar
+      confirm_prompt: 'Quer que execute esta ação: %{title}?'
+      failure: Lamento, não consegui concluir esta ação (%{title}). Alguém da nossa equipa pode ajudar.
+      success: 'Ação concluída: %{title}.'
+    check_in:
+      default: Posso ajudar em mais alguma coisa?
+    leads:
+      question_limit_reply: Podemos continuar aqui a procurar a solução mais adequada para a sua empresa.
+    order_card:
+      arrival_date_format: "%-d/%-m"
+      arrives: 'Entrega prevista: %{date}'
+      date_format: "%-d/%-m/%Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        many: "+%{count} artigos"
+        one: "+%{count} artigo"
+        other: "+%{count} artigos"
+      title: Encomenda %{order} · %{date}
+      track_package: Seguir encomenda
+      view_order: Ver encomenda
+    order_status:
+      cancelled: Cancelada
+      fulfillment:
+        fulfilled: Enviada
+        in_progress: Em preparação
+        on_hold: Em espera
+        open: Ainda não enviada
+        partially_fulfilled: Parcialmente enviada
+        pending_fulfillment: Em preparação
+        request_declined: Ainda não enviada
+        restocked: Reposta em stock
+        scheduled: Agendada
+        unfulfilled: Ainda não enviada
+      payment:
+        authorized: Pagamento autorizado
+        expired: Pagamento expirado
+        paid: Paga
+        partially_paid: Parcialmente paga
+        partially_refunded: Parcialmente reembolsada
+        pending: Pagamento pendente
+        refunded: Reembolsada
+        voided: Pagamento anulado
+      shipment:
+        attempted_delivery: Tentativa de entrega
+        canceled: Envio cancelado
+        carrier_picked_up: Recolhida pela transportadora
+        confirmed: Envio confirmado
+        delivered: Entregue
+        failure: Falha na entrega
+        fulfilled: Enviada
+        in_transit: Em trânsito
+        label_printed: Etiqueta impressa
+        label_purchased: Etiqueta criada
+        label_voided: Etiqueta anulada
+        marked_as_fulfilled: Enviada
+        not_delivered: Não entregue
+        out_for_delivery: Em distribuição
+        picked_up: Levantada
+        ready_for_pickup: Pronta para levantamento
+        submitted: Envio submetido
+    product_card:
+      recommendation: 'Aqui está o produto:'
+      recommendations: 'Aqui estão os produtos recomendados:'
+      view_product: Ver produto
+    reply_languages:
+      retry: Pode fazer a pergunta de outra forma?
+  conversations:
+    activity:
+      auto_resolution_message: Vamos encerrar esta conversa porque está inativa há algum tempo. Se precisar de mais ajuda, inicie uma nova conversa.
+    captain:
+      automation_paused: Coloquei as respostas automáticas em pausa. Pode pedir para falar com uma pessoa ou tentar novamente dentro de alguns minutos.
+      empty_response_attachments: Envie uma mensagem curta a explicar o que devo verificar.
+      empty_response_catalog_empty: Não encontrei nenhum produto correspondente no nosso catálogo atual.
+      empty_response_handoff: Não consegui concluir esse pedido. Alguém da nossa equipa vai continuar a ajudar neste chat.
+      empty_response_unusable: Desculpe, não percebi. Pode dizer de outra forma?
+      no_handoff: De momento, a nossa equipa não pode juntar-se a este chat, mas vou continuar a ajudar aqui. Também pode deixar o seu e-mail e entraremos em contacto consigo.
+    messages:
+      whatsapp:
+        request_contact_info: Gostaria de partilhar connosco o seu número de telefone?
+    templates:
+      over_conversations_limit_message_body: Obrigado pela sua mensagem. A equipa responderá por e-mail.

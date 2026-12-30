@@ -1,0 +1,89 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+pl:
+  captain:
+    action_confirmation:
+      cancel: Anuluj
+      cancelled: W porządku, nie zrobię tego.
+      confirm: Potwierdź
+      confirm_prompt: 'Czy mam to zrobić: %{title}?'
+      failure: Przepraszam, nie udało się tego zrobić (%{title}). Ktoś z naszego zespołu może pomóc.
+      success: 'Gotowe: %{title}.'
+    check_in:
+      default: Czy mogę jeszcze w czymś pomóc?
+    leads:
+      question_limit_reply: Możemy tu dalej szukać rozwiązania najlepszego dla Twojej firmy.
+    order_card:
+      arrival_date_format: "%-d.%m"
+      arrives: 'Dostawa: %{date}'
+      date_format: "%-d.%m.%Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        few: "+ jeszcze %{count} produkty"
+        many: "+ jeszcze %{count} produktów"
+        one: "+ jeszcze %{count} produkt"
+        other: "+ jeszcze %{count} produktu"
+      title: Zamówienie %{order} · %{date}
+      track_package: Śledź paczkę
+      view_order: Zobacz zamówienie
+    order_status:
+      cancelled: Anulowane
+      fulfillment:
+        fulfilled: Wysłane
+        in_progress: W przygotowaniu
+        on_hold: Wstrzymane
+        open: Jeszcze niewysłane
+        partially_fulfilled: Częściowo wysłane
+        pending_fulfillment: W przygotowaniu
+        request_declined: Jeszcze niewysłane
+        restocked: Zwrócone do magazynu
+        scheduled: Zaplanowane
+        unfulfilled: Jeszcze niewysłane
+      payment:
+        authorized: Płatność autoryzowana
+        expired: Płatność wygasła
+        paid: Opłacone
+        partially_paid: Częściowo opłacone
+        partially_refunded: Częściowy zwrot środków
+        pending: Oczekuje na płatność
+        refunded: Środki zwrócone
+        voided: Płatność anulowana
+      shipment:
+        attempted_delivery: Podjęto próbę doręczenia
+        canceled: Przesyłka anulowana
+        carrier_picked_up: Odebrane przez przewoźnika
+        confirmed: Przesyłka potwierdzona
+        delivered: Dostarczone
+        failure: Doręczenie nieudane
+        fulfilled: Wysłane
+        in_transit: W drodze
+        label_printed: Etykieta wydrukowana
+        label_purchased: Etykieta utworzona
+        label_voided: Etykieta anulowana
+        marked_as_fulfilled: Wysłane
+        not_delivered: Niedostarczone
+        out_for_delivery: Wydane do doręczenia
+        picked_up: Odebrane
+        ready_for_pickup: Gotowe do odbioru
+        submitted: Przesyłka zgłoszona
+    product_card:
+      recommendation: 'Oto produkt:'
+      recommendations: 'Oto polecane produkty:'
+      view_product: Zobacz produkt
+    reply_languages:
+      retry: Czy możesz zapytać o to w inny sposób?
+  conversations:
+    activity:
+      auto_resolution_message: Zamykamy rozmowę, ponieważ od pewnego czasu jest nieaktywna. Jeśli potrzebujesz dalszej pomocy, rozpocznij nową rozmowę.
+    captain:
+      automation_paused: Automatyczne odpowiedzi są wstrzymane. Możesz poprosić o rozmowę z człowiekiem lub spróbować ponownie za kilka minut.
+      empty_response_attachments: Napisz krótko, co mam sprawdzić.
+      empty_response_catalog_empty: Nie udało mi się znaleźć pasującego produktu w naszej aktualnej ofercie.
+      empty_response_handoff: Nie udało mi się zrealizować tej prośby. Ktoś z naszego zespołu pomoże Ci dalej na tym czacie.
+      empty_response_unusable: Przepraszam, nie rozumiem. Czy możesz napisać to inaczej?
+      handoff: Przekazuję rozmowę innemu konsultantowi, który pomoże Ci dalej.
+      no_handoff: Nasz zespół nie może teraz dołączyć do tego czatu, ale nadal będę Ci tu pomagać. Możesz też zostawić swój adres e-mail, a my się odezwiemy.
+    messages:
+      whatsapp:
+        request_contact_info: Czy chcesz udostępnić nam swój numer telefonu?
+    templates:
+      over_conversations_limit_message_body: Dziękujemy za wiadomość. Nasz zespół odpowie e-mailem.

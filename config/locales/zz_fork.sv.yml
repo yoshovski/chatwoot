@@ -1,0 +1,88 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+sv:
+  captain:
+    action_confirmation:
+      cancel: Avbryt
+      cancelled: Okej, jag har inte gjort det.
+      confirm: Bekräfta
+      confirm_prompt: 'Vill du att jag gör detta: %{title}?'
+      failure: Tyvärr gick det inte att slutföra (%{title}). En kollega kan hjälpa dig.
+      success: 'Klart: %{title}.'
+    check_in:
+      default: Kan jag hjälpa dig med något mer?
+    leads:
+      question_limit_reply: Vi kan fortsätta här och hitta rätt lösning för ditt företag.
+    order_card:
+      arrival_date_format: "%-d/%-m"
+      arrives: Levereras %{date}
+      date_format: "%-d/%-m %Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        one: "+%{count} vara till"
+        other: "+%{count} varor till"
+      title: Beställning %{order} · %{date}
+      track_package: Spåra paket
+      view_order: Visa beställning
+    order_status:
+      cancelled: Annullerad
+      fulfillment:
+        fulfilled: Skickad
+        in_progress: Förbereds
+        on_hold: Pausad
+        open: Inte skickad än
+        partially_fulfilled: Delvis skickad
+        pending_fulfillment: Förbereds
+        request_declined: Inte skickad än
+        restocked: Återförd till lagret
+        scheduled: Planerad
+        unfulfilled: Inte skickad än
+      payment:
+        authorized: Betalning auktoriserad
+        expired: Betalningen har gått ut
+        paid: Betald
+        partially_paid: Delvis betald
+        partially_refunded: Delvis återbetald
+        pending: Väntar på betalning
+        refunded: Återbetald
+        voided: Betalning annullerad
+      shipment:
+        attempted_delivery: Leveransförsök gjort
+        canceled: Försändelse annullerad
+        carrier_picked_up: Hämtad av transportören
+        confirmed: Försändelse bekräftad
+        delivered: Levererad
+        failure: Leveransen misslyckades
+        fulfilled: Skickad
+        in_transit: På väg
+        label_printed: Fraktsedel utskriven
+        label_purchased: Fraktsedel skapad
+        label_voided: Fraktsedel annullerad
+        marked_as_fulfilled: Skickad
+        not_delivered: Inte levererad
+        out_for_delivery: Ute för leverans
+        picked_up: Uthämtad
+        ready_for_pickup: Redo att hämtas
+        submitted: Försändelse registrerad
+    product_card:
+      recommendation: 'Här är produkten:'
+      recommendations: 'Här är de rekommenderade produkterna:'
+      view_product: Visa produkt
+    reply_languages:
+      retry: Kan du ställa frågan på ett annat sätt?
+  conversations:
+    activity:
+      auto_resolution_message: Konversationen avslutas eftersom den har varit inaktiv ett tag. Starta en ny konversation om du behöver mer hjälp.
+    captain:
+      automation_paused: Jag har pausat de automatiska svaren. Du kan be om att få prata med en medarbetare eller försöka igen om några minuter.
+      empty_response_attachments: Skriv ett kort meddelande om vad du vill att jag ska titta på.
+      empty_response_catalog_empty: Jag hittade ingen matchande produkt i vårt nuvarande sortiment.
+      empty_response_handoff: Jag kunde inte slutföra det du bad om. En kollega hjälper dig vidare här i chatten.
+      empty_response_unusable: Jag förstod tyvärr inte. Kan du formulera om dig?
+      handoff: Jag kopplar dig vidare till en kollega som kan hjälpa dig.
+      no_handoff: Vårt team kan inte ansluta till chatten just nu, men jag fortsätter att hjälpa dig här. Du kan också lämna din e-postadress så återkommer vi till dig.
+    messages:
+      whatsapp:
+        request_contact_info: Vill du dela ditt telefonnummer med oss?
+    templates:
+      csat_input_message_body: Betygsätt konversationen
+      over_conversations_limit_message_body: Tack för ditt meddelande. Vårt team svarar via e-post.

@@ -10,28 +10,33 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "Pošlji ponovno",
       "ERROR_MESSAGE": "Ni bilo mogoče poslati, poskusite znova"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "Prejšnji izdelki",
+      "NEXT": "Več izdelkov"
     }
   },
   "THUMBNAIL": {
     "AUTHOR": {
-      "NOT_AVAILABLE": "Not available"
+      "NOT_AVAILABLE": "Ni na voljo"
     }
   },
   "TEAM_AVAILABILITY": {
     "ONLINE": "Smo na voljo",
     "OFFLINE": "Trenutno nismo na voljo",
-    "BACK_AS_SOON_AS_POSSIBLE": "We will be back as soon as possible"
+    "BACK_AS_SOON_AS_POSSIBLE": "Vrnemo se takoj, ko bo mogoče"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "Odgovorimo takoj",
     "IN_A_FEW_MINUTES": "Običajno odgovorimo v nekaj minutah",
     "IN_A_FEW_HOURS": "Običajno odgovorimo v nekaj urah",
     "IN_A_DAY": "Običajno odgovorimo v enem dnevu",
-    "BACK_IN_HOURS": "We will be back online in {n} hour | We will be back online in {n} hours",
-    "BACK_IN_MINUTES": "We will be back online in {time} minutes",
-    "BACK_AT_TIME": "We will be back online at {time}",
-    "BACK_ON_DAY": "We will be back online on {day}",
-    "BACK_TOMORROW": "We will be back online tomorrow",
-    "BACK_IN_SOME_TIME": "We will be back online in some time"
+    "BACK_IN_HOURS": "Spet bomo na voljo čez {n} uro | Spet bomo na voljo čez {n} h",
+    "BACK_IN_MINUTES": "Spet bomo na voljo čez {time} minut",
+    "BACK_AT_TIME": "Spet bomo na voljo ob {time}",
+    "BACK_ON_DAY": "Spet bomo na voljo: {day}",
+    "BACK_TOMORROW": "Spet bomo na voljo jutri",
+    "BACK_IN_SOME_TIME": "Kmalu bomo spet na voljo"
   },
   "DAY_NAMES": {
     "SUNDAY": "Nedelja",
@@ -42,12 +47,32 @@
     "FRIDAY": "Petek",
     "SATURDAY": "Sobota"
   },
+  "WELCOME": {
+    "TITLE": "Pozdravljeni 👋",
+    "DESCRIPTION": "Kako vam lahko danes pomagamo?",
+    "CHAT_DESCRIPTION": "Postavite vprašanje. Z veseljem vam pomagamo.",
+    "NAVIGATION": "Navigacija podpore",
+    "HOME": "Domov",
+    "CHAT": "Klepet"
+  },
   "START_CONVERSATION": "Začni pogovor",
   "END_CONVERSATION": "Končaj pogovor",
   "CONTINUE_CONVERSATION": "Nadaljuj pogovor",
   "YOU": "Vi",
   "START_NEW_CONVERSATION": "Začni novi pogovor",
   "VIEW_UNREAD_MESSAGES": "Imate neprebrana sporočila",
+  "MESSAGE_VIDEO": {
+    "PLAY": "Predvajaj video"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "Viri"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "Odpri klepet",
+    "NEW_REPLY": "Imate nov odgovor",
+    "MUTE": "Izklopi zvok obvestil",
+    "UNMUTE": "Vklopi zvok obvestil"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "Poglej nova sporočila",
     "CLOSE_MESSAGES_BUTTON": "Zapri",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "Klepetajte z nami"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "Predogled",
+    "SAMPLE": {
+      "AGENT_NAME": "AI agent",
+      "GREETING": "Pozdravljeni! Pomagam vam pri naročilih, dostavi in vračilih. Kaj lahko storim za vas?",
+      "QUESTION": "Koliko časa traja dostava?",
+      "ANSWER": "Naročila običajno prispejo v 2 do 4 delovnih dneh. Takoj ko paket odpošljemo, po e-pošti prejmete povezavo za sledenje.",
+      "SOURCE_TITLE": "Dostava in pošiljanje",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "Sledi naročilu",
+          "VALUE": "Kako lahko sledim svojemu naročilu?"
+        },
+        "RETURNS": {
+          "TITLE": "Vračila",
+          "VALUE": "Kako vrnem izdelek?"
+        }
+      }
+    }
+  },
   "POWERED_BY": "Poganja Chatwoot",
   "EMAIL_PLACEHOLDER": "Prosimo, vnesite svoj e-poštni naslov",
   "CHAT_PLACEHOLDER": "Vnesite svoje sporočilo",
+  "SEND_MESSAGE": "Pošlji sporočilo",
   "TODAY": "Danes",
   "YESTERDAY": "Včeraj",
   "PRE_CHAT_FORM": {
@@ -107,8 +153,8 @@
     "ARIA_LABEL": "Iskalnik emoji-jev"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
+    "SEARCH_EMOJI": "Poišči emoji…",
+    "FREQUENTLY_USED": "Pogosto uporabljeni",
     "NO_EMOJI": "Z vašim iskanjem se ne ujema noben emoji"
   },
   "CSAT": {
@@ -150,7 +196,8 @@
     },
     "fallback": {
       "CONTENT": "je delil url"
-    }
+    },
+    "REMOVE": "Odstrani prilogo"
   },
   "FOOTER_REPLY_TO": {
     "REPLY_TO": "Odgovarjam na:"

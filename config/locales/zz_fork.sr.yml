@@ -1,0 +1,88 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+sr:
+  captain:
+    action_confirmation:
+      cancel: Otkaži
+      cancelled: U redu, neću to uraditi.
+      confirm: Potvrdi
+      confirm_prompt: 'Da li želite da uradim sledeće: %{title}?'
+      failure: Izvinite, to nije uspelo (%{title}). Neko iz našeg tima može da vam pomogne.
+      success: 'Gotovo: %{title}.'
+    check_in:
+      default: Mogu li još nekako da vam pomognem?
+    leads:
+      question_limit_reply: Ovde možemo da nastavimo da tražimo pravo rešenje za vaše poslovanje.
+    order_card:
+      arrival_date_format: "%-d. %-m."
+      arrives: Stiže %{date}
+      date_format: "%-d. %-m. %Y."
+      item: "%{quantity}× %{name}"
+      more_items:
+        few: "+ još %{count} proizvoda"
+        one: "+ još %{count} proizvod"
+        other: "+ još %{count} proizvoda"
+      title: Porudžbina %{order} · %{date}
+      track_package: Pratite paket
+      view_order: Pogledajte porudžbinu
+    order_status:
+      cancelled: Otkazano
+      fulfillment:
+        fulfilled: Poslato
+        in_progress: U pripremi
+        on_hold: Na čekanju
+        open: Još nije poslato
+        partially_fulfilled: Delimično poslato
+        pending_fulfillment: U pripremi
+        request_declined: Još nije poslato
+        restocked: Vraćeno na zalihe
+        scheduled: Zakazano
+        unfulfilled: Još nije poslato
+      payment:
+        authorized: Plaćanje autorizovano
+        expired: Plaćanje isteklo
+        paid: Plaćeno
+        partially_paid: Delimično plaćeno
+        partially_refunded: Novac delimično vraćen
+        pending: Čeka se uplata
+        refunded: Novac vraćen
+        voided: Plaćanje poništeno
+      shipment:
+        attempted_delivery: Pokušana dostava
+        canceled: Pošiljka otkazana
+        carrier_picked_up: Preuzela kurirska služba
+        confirmed: Pošiljka potvrđena
+        delivered: Isporučeno
+        failure: Dostava nije uspela
+        fulfilled: Poslato
+        in_transit: Na putu
+        label_printed: Nalepnica odštampana
+        label_purchased: Nalepnica napravljena
+        label_voided: Nalepnica poništena
+        marked_as_fulfilled: Poslato
+        not_delivered: Nije isporučeno
+        out_for_delivery: Na isporuci
+        picked_up: Preuzeto
+        ready_for_pickup: Spremno za preuzimanje
+        submitted: Pošiljka prijavljena
+    product_card:
+      recommendation: 'Evo proizvoda:'
+      recommendations: 'Evo preporučenih proizvoda:'
+      view_product: Pogledajte proizvod
+    reply_languages:
+      retry: Možete li to da pitate na drugi način?
+  conversations:
+    activity:
+      auto_resolution_message: Zatvaramo razgovor jer već neko vreme nije bilo aktivnosti. Ako vam zatreba dodatna pomoć, započnite novi razgovor.
+    captain:
+      automation_paused: Automatski odgovori su pauzirani. Možete da zatražite razgovor sa čovekom ili da pokušate ponovo za nekoliko minuta.
+      empty_response_attachments: Napišite ukratko šta treba da proverim.
+      empty_response_catalog_empty: Ne mogu da pronađem odgovarajući proizvod u našoj trenutnoj ponudi.
+      empty_response_handoff: Ne mogu da završim taj zahtev. Neko iz našeg tima će nastaviti da vam pomaže u ovom četu.
+      empty_response_unusable: Izvinite, ne razumem. Možete li to da napišete drugačije?
+      handoff: Prebacujem razgovor našem timu, koji će vam dalje pomoći.
+      no_handoff: Naš tim trenutno ne može da se uključi u ovaj čet, ali nastaviću da vam pomažem ovde. Možete i da ostavite svoju imejl adresu, pa ćemo vam se javiti.
+    messages:
+      whatsapp:
+        request_contact_info: Da li želite da podelite svoj broj telefona sa nama?
+    templates:
+      over_conversations_limit_message_body: Hvala na poruci. Naš tim će vam odgovoriti imejlom.

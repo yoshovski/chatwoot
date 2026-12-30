@@ -239,6 +239,17 @@ RSpec.describe Captain::Conversation::CheckInRunner do
       expect(check_ins).to be_empty
     end
 
+    it 'sends the lead offer after a follow-up of the widget too' do
+      message(:outgoing, at: 39.minutes.ago, content: 'Do you bill monthly?',
+                         additional_attributes: { 'captain_initiated' => 'widget_follow_up', 'captain_attention_intent' => 'none' })
+      allow(offer_service).to receive(:deliver!) do
+        [message(:outgoing, at: Time.current, content: proposal['offer'], additional_attributes: { 'captain_initiated' => 'lead_offer' })]
+      end
+
+      expect(runner.perform).to eq([conversation.id])
+      expect(lead_offers.count).to eq(1)
+    end
+
     it 'never sends a second lead offer' do
       message(:outgoing, at: 50.minutes.ago, content: 'Our team can email you.', additional_attributes: { 'captain_initiated' => 'lead_offer' })
       message(:incoming, at: 41.minutes.ago, content: 'Maybe later')

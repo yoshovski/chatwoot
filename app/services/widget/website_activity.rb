@@ -8,6 +8,17 @@ class Widget::WebsiteActivity
   HOST_LIMIT = 253
   # A visit ends after this long without a page view; the next page view starts a new one.
   VISIT_GAP = 30.minutes
+  VARIANT_PATTERN = /\A\d{1,20}\z/
+
+  # The page the visitor had open at the given time, or nil when they had left by then.
+  def self.page_at(activity, time)
+    pages = Array(activity['recent_pages'])
+    index = pages.rindex { |page| Time.zone.parse(page['visited_at']) <= time }
+    return unless index
+
+    seen_until = pages[index + 1]&.fetch('visited_at') || activity.dig('current_page', 'last_seen_at')
+    pages[index].merge('last_seen_at' => seen_until) if Time.zone.parse(seen_until) > time - VISIT_GAP
+  end
 
   def initialize(contact_inbox)
     @contact_inbox = contact_inbox
@@ -22,7 +33,7 @@ class Widget::WebsiteActivity
     @contact_inbox.with_lock do
       activity = @contact_inbox.website_activity
       now = Time.current
-      page = { 'url' => page_url, 'title' => title.to_s.truncate(TITLE_LIMIT), 'last_seen_at' => now.iso8601(6), 'visited_at' => now.iso8601(6) }
+      page = page_attributes(activity, url, page_url, title).merge('last_seen_at' => now.iso8601(6), 'visited_at' => now.iso8601(6))
       @contact_inbox.update!(website_activity: activity.merge(
         'browser' => browser,
         'browser_language' => browser_language,
@@ -95,6 +106,20 @@ class Widget::WebsiteActivity
     uri.to_s
   rescue URI::InvalidURIError
     nil
+  end
+
+  def page_attributes(activity, url, page_url, title)
+    { 'url' => page_url, 'title' => title.to_s.scrub.squish.truncate(TITLE_LIMIT), 'variant' => variant(activity, url, page_url) }.compact
+  end
+
+  # The product option chosen on a shop page is the one query value kept. Page views after the first message come
+  # without a query, so the option stays while the page does.
+  def variant(activity, url, page_url)
+    value = Rack::Utils.parse_query(URI.parse(url).query)['variant']
+    return value if value.is_a?(String) && value.valid_encoding? && value.match?(VARIANT_PATTERN)
+
+    current = activity['current_page'].to_h
+    current['variant'] if current['url'] == page_url
   end
 
   def updated_history(activity, page)

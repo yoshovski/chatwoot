@@ -1,0 +1,91 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+bg:
+  captain:
+    action_confirmation:
+      cancel: Отказ
+      cancelled: Добре, няма да го направя.
+      confirm: Потвърди
+      confirm_prompt: 'Да направя ли следното: %{title}?'
+      failure: Извинете, не успях да го направя (%{title}). Колега от екипа ни може да ви помогне.
+      success: 'Готово: %{title}.'
+    check_in:
+      default: Мога ли да ви помогна с още нещо?
+    leads:
+      question_limit_reply: Тук можем да продължим да търсим подходящото решение за вашия бизнес.
+    order_card:
+      arrival_date_format: "%-d.%m"
+      arrives: Пристига на %{date}
+      date_format: "%-d.%m.%Y г."
+      item: "%{quantity}× %{name}"
+      more_items:
+        one: "+ още %{count} продукт"
+        other: "+ още %{count} продукта"
+      title: Поръчка %{order} · %{date}
+      track_package: Проследете пратката
+      view_order: Вижте поръчката
+    order_status:
+      cancelled: Анулирана
+      fulfillment:
+        fulfilled: Изпратена
+        in_progress: Подготвя се
+        on_hold: Задържана
+        open: Още не е изпратена
+        partially_fulfilled: Частично изпратена
+        pending_fulfillment: Подготвя се
+        request_declined: Още не е изпратена
+        restocked: Върната в склада
+        scheduled: Планирана
+        unfulfilled: Още не е изпратена
+      payment:
+        authorized: Оторизирано плащане
+        expired: Изтекло плащане
+        paid: Платена
+        partially_paid: Частично платена
+        partially_refunded: Частично възстановена сума
+        pending: Очаква плащане
+        refunded: Възстановена сума
+        voided: Анулирано плащане
+      shipment:
+        attempted_delivery: Направен опит за доставка
+        canceled: Анулирана пратка
+        carrier_picked_up: Взета от куриера
+        confirmed: Потвърдена пратка
+        delivered: Доставена
+        failure: Неуспешна доставка
+        fulfilled: Изпратена
+        in_transit: На път
+        label_printed: Отпечатан етикет
+        label_purchased: Създаден етикет
+        label_voided: Анулиран етикет
+        marked_as_fulfilled: Изпратена
+        not_delivered: Недоставена
+        out_for_delivery: В процес на доставка
+        picked_up: Получена
+        ready_for_pickup: Готова за получаване
+        submitted: Заявена пратка
+    product_card:
+      recommendation: 'Ето продукта:'
+      recommendations: 'Ето препоръчаните продукти:'
+      view_product: Вижте продукта
+    reply_languages:
+      retry: Бихте ли задали въпроса по друг начин?
+  conversations:
+    activity:
+      auto_resolution_message: Приключваме разговора, тъй като от известно време в него няма активност. Ако имате нужда от още помощ, започнете нов разговор.
+    captain:
+      automation_paused: Автоматичните отговори са спрени временно. Можете да поискате разговор с човек или да опитате отново след няколко минути.
+      empty_response_attachments: Моля, напишете накратко какво да проверя.
+      empty_response_catalog_empty: Не намирам подходящ продукт в текущия ни каталог.
+      empty_response_handoff: Не успях да изпълня тази заявка. Колега от екипа ни ще продължи да ви помага в този чат.
+      empty_response_unusable: Извинете, не разбрах. Бихте ли го казали по друг начин?
+      handoff: Прехвърлям разговора на екипа ни, който ще ви помогне.
+      no_handoff: Екипът ни в момента не може да се включи в този чат, но аз ще продължа да ви помагам тук. Можете също да оставите имейла си и ще се свържем с вас.
+    messages:
+      whatsapp:
+        request_contact_info: Искате ли да споделите телефонния си номер с нас?
+    templates:
+      csat_input_message_body: Моля, оценете разговора
+      email_input_box_message_body: Получавайте известия по имейл
+      greeting_message_body: "%{account_name} обикновено отговаря до няколко часа."
+      over_conversations_limit_message_body: Благодарим ви за съобщението. Екипът ни ще ви отговори по имейл.
+      ways_to_reach_you_message_body: Оставете на екипа начин да се свърже с вас.

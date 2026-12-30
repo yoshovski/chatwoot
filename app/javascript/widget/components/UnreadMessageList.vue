@@ -15,7 +15,6 @@ import { attentionState } from 'widget/helpers/attentionState';
 import { dismissPreview } from 'widget/composables/useWidgetAttention';
 import { previewSender } from 'widget/helpers/notificationPreview';
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
-import AttentionOffer from './AttentionOffer.vue';
 import PreviewChoices from './PreviewChoices.vue';
 
 // One card beside the launcher for the latest reply or opener, never a transcript.
@@ -73,7 +72,8 @@ const choose = async choice => {
 };
 const dismiss = () => {
   dismissPreview(
-    message.value.previewKey || `campaign:${message.value.campaignId}`
+    message.value.previewKey || `campaign:${message.value.campaignId}`,
+    { snooze: !!message.value.additional_attributes?.captain_initiated }
   );
   emit('close');
 };
@@ -85,13 +85,15 @@ const toggleMute = () => {
   });
 };
 onMounted(() => {
-  observer = new ResizeObserver(() =>
+  observer = new ResizeObserver(() => {
+    // The card stays mounted until the chat view has loaded; the opened chat needs the full height.
+    if (store.getters['appConfig/getIsWidgetOpen']) return;
     IFrameHelper.sendMessage({
       event: 'updateIframeHeight',
       isFixedHeight: true,
       extraHeight: getExtraSpaceToScroll(),
-    })
-  );
+    });
+  });
   observer.observe(root.value);
 });
 onBeforeUnmount(() => observer?.disconnect());
@@ -139,24 +141,21 @@ onBeforeUnmount(() => observer?.disconnect());
           </button>
         </div>
       </header>
-      <AttentionOffer v-if="attentionState.offer" variant="card" />
-      <template v-else>
-        <button
-          class="block w-full px-5 pb-4 pt-1 text-start text-[0.9375rem] leading-6 text-n-slate-12"
-          type="button"
-          @click="open"
-        >
-          <span class="line-clamp-4">
-            {{ excerpt || $t('ATTENTION.NEW_REPLY') }}
-          </span>
-        </button>
-        <PreviewChoices
-          v-if="choices.length"
-          :choices="choices"
-          :disabled="sending"
-          @choose="choose"
-        />
-      </template>
+      <button
+        class="block w-full px-5 pb-4 pt-1 text-start text-[0.9375rem] leading-6 text-n-slate-12"
+        type="button"
+        @click="open"
+      >
+        <span class="line-clamp-4">
+          {{ excerpt || $t('ATTENTION.NEW_REPLY') }}
+        </span>
+      </button>
+      <PreviewChoices
+        v-if="choices.length"
+        :choices="choices"
+        :disabled="sending"
+        @choose="choose"
+      />
     </section>
   </div>
 </template>

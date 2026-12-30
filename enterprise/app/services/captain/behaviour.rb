@@ -70,7 +70,7 @@ module Captain::Behaviour
     def business_type = assistant.effective_business_type
 
     # The behaviour part of the reply prompt: answer shape, business add-on, limits and lead capture.
-    # `behaviour` feeds snippets/behaviour.liquid (role, first-reply welcome, limits) in every reply prompt.
+    # `behaviour` holds the name, product and limits for the reply prompts (role, limits).
     def prompt_context
       identity = { name: assistant.name, product_name: assistant.product_name || 'this product', limits: limits }
       schema_v2 = Captain::ResponseSchema.v2?(assistant.account_id)

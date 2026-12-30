@@ -10,6 +10,10 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "Изпратете съобщението отново",
       "ERROR_MESSAGE": "Неуспешно изпращане, опитайте отново"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "Предишни продукти",
+      "NEXT": "Още продукти"
     }
   },
   "THUMBNAIL": {
@@ -23,6 +27,7 @@
     "BACK_AS_SOON_AS_POSSIBLE": "Ще се върнем възможно най-скоро"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "Отговаряме веднага",
     "IN_A_FEW_MINUTES": "Обикновено отговаряме до няколко минути",
     "IN_A_FEW_HOURS": "Обикновено отговаряме до няколко часа",
     "IN_A_DAY": "Обикновено отговаряме до един ден",
@@ -42,12 +47,32 @@
     "FRIDAY": "Петък",
     "SATURDAY": "Събота"
   },
+  "WELCOME": {
+    "TITLE": "Здравейте 👋",
+    "DESCRIPTION": "Как можем да ви помогнем днес?",
+    "CHAT_DESCRIPTION": "Задайте въпрос. Тук сме, за да помогнем.",
+    "NAVIGATION": "Навигация за поддръжка",
+    "HOME": "Начало",
+    "CHAT": "Чат"
+  },
   "START_CONVERSATION": "Започнете разговор",
   "END_CONVERSATION": "Приключване на разговора",
   "CONTINUE_CONVERSATION": "Продължете разговора",
   "YOU": "Вие",
   "START_NEW_CONVERSATION": "Започнете нов разговор",
   "VIEW_UNREAD_MESSAGES": "Имате непрочетени съобщения",
+  "MESSAGE_VIDEO": {
+    "PLAY": "Пусни видеото"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "Източници"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "Отвори чата",
+    "NEW_REPLY": "Имате нов отговор",
+    "MUTE": "Изключи звука на известията",
+    "UNMUTE": "Включи звука на известията"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "Вижте новите съобщения",
     "CLOSE_MESSAGES_BUTTON": "Затвори",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "Чатете с нас"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "Преглед",
+    "SAMPLE": {
+      "AGENT_NAME": "AI агент",
+      "GREETING": "Здравейте! Тук съм, за да помагам с поръчки, доставка и връщане. Какво мога да направя за вас?",
+      "QUESTION": "Колко време отнема доставката?",
+      "ANSWER": "Поръчките обикновено пристигат за 2 до 4 работни дни. Щом изпратим пратката, ще получите имейл с линк за проследяване.",
+      "SOURCE_TITLE": "Доставка и изпращане",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "Проследяване на поръчка",
+          "VALUE": "Как мога да проследя поръчката си?"
+        },
+        "RETURNS": {
+          "TITLE": "Връщане",
+          "VALUE": "Как да върна продукт?"
+        }
+      }
+    }
+  },
   "POWERED_BY": "Осъществено от Chatwoot",
   "EMAIL_PLACEHOLDER": "Моля, въведете имейл адреса си",
   "CHAT_PLACEHOLDER": "Напишете вашето съобщение",
+  "SEND_MESSAGE": "Изпрати съобщение",
   "TODAY": "Днес",
   "YESTERDAY": "Вчера",
   "PRE_CHAT_FORM": {
@@ -107,9 +153,9 @@
     "ARIA_LABEL": "Избор на емотикони"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
-    "NO_EMOJI": "No emoji match your search"
+    "SEARCH_EMOJI": "Търсене на емотикони…",
+    "FREQUENTLY_USED": "Често използвани",
+    "NO_EMOJI": "Няма намерени емотикони"
   },
   "CSAT": {
     "TITLE": "Оценете този разговор",
@@ -150,7 +196,8 @@
     },
     "fallback": {
       "CONTENT": "сподели линк"
-    }
+    },
+    "REMOVE": "Премахни прикачения файл"
   },
   "FOOTER_REPLY_TO": {
     "REPLY_TO": "В отговор на:"

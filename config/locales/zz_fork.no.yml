@@ -1,0 +1,88 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+'no':
+  captain:
+    action_confirmation:
+      cancel: Avbryt
+      cancelled: Greit, jeg har ikke gjort det.
+      confirm: Bekreft
+      confirm_prompt: 'Vil du at jeg skal gjøre dette: %{title}?'
+      failure: Beklager, jeg fikk ikke fullført det (%{title}). En kollega kan hjelpe deg.
+      success: 'Utført: %{title}.'
+    check_in:
+      default: Er det noe mer jeg kan hjelpe deg med?
+    leads:
+      question_limit_reply: Vi kan fortsette her med å finne riktig løsning for bedriften din.
+    order_card:
+      arrival_date_format: "%-d.%-m."
+      arrives: Leveres %{date}
+      date_format: "%-d.%-m.%Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        one: "+%{count} vare til"
+        other: "+%{count} varer til"
+      title: Bestilling %{order} · %{date}
+      track_package: Spor pakken
+      view_order: Se bestilling
+    order_status:
+      cancelled: Kansellert
+      fulfillment:
+        fulfilled: Sendt
+        in_progress: Klargjøres
+        on_hold: Satt på vent
+        open: Ikke sendt ennå
+        partially_fulfilled: Delvis sendt
+        pending_fulfillment: Klargjøres
+        request_declined: Ikke sendt ennå
+        restocked: Lagt tilbake på lager
+        scheduled: Planlagt
+        unfulfilled: Ikke sendt ennå
+      payment:
+        authorized: Betaling autorisert
+        expired: Betaling utløpt
+        paid: Betalt
+        partially_paid: Delvis betalt
+        partially_refunded: Delvis refundert
+        pending: Venter på betaling
+        refunded: Refundert
+        voided: Betaling annullert
+      shipment:
+        attempted_delivery: Forsøkt levert
+        canceled: Forsendelse kansellert
+        carrier_picked_up: Hentet av transportøren
+        confirmed: Forsendelse bekreftet
+        delivered: Levert
+        failure: Leveringen mislyktes
+        fulfilled: Sendt
+        in_transit: Underveis
+        label_printed: Fraktetikett skrevet ut
+        label_purchased: Fraktetikett opprettet
+        label_voided: Fraktetikett annullert
+        marked_as_fulfilled: Sendt
+        not_delivered: Ikke levert
+        out_for_delivery: Ute for levering
+        picked_up: Hentet
+        ready_for_pickup: Klar for henting
+        submitted: Forsendelse registrert
+    product_card:
+      recommendation: 'Her er produktet:'
+      recommendations: 'Her er de anbefalte produktene:'
+      view_product: Se produkt
+    reply_languages:
+      retry: Kan du prøve å spørre på en annen måte?
+  conversations:
+    activity:
+      auto_resolution_message: Samtalen avsluttes fordi den har vært inaktiv en stund. Start en ny samtale hvis du trenger mer hjelp.
+    captain:
+      automation_paused: Jeg har satt de automatiske svarene på pause. Du kan be om å få snakke med en medarbeider eller prøve igjen om noen minutter.
+      empty_response_attachments: Skriv en kort melding om hva du vil at jeg skal se på.
+      empty_response_catalog_empty: Jeg fant ikke noe passende produkt i det nåværende sortimentet vårt.
+      empty_response_handoff: Jeg klarte ikke å fullføre det du ba om. En kollega hjelper deg videre her i chatten.
+      empty_response_unusable: Beklager, det forstod jeg ikke. Kan du si det på en annen måte?
+      handoff: Jeg setter deg over til en kollega som kan hjelpe deg videre.
+      no_handoff: Teamet vårt kan ikke bli med i chatten akkurat nå, men jeg fortsetter å hjelpe deg her. Du kan også legge igjen e-postadressen din, så tar vi kontakt med deg.
+    messages:
+      whatsapp:
+        request_contact_info: Vil du dele telefonnummeret ditt med oss?
+    templates:
+      csat_input_message_body: Gi samtalen en vurdering
+      over_conversations_limit_message_body: Takk for meldingen. Teamet vårt svarer på e-post.

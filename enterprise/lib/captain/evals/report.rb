@@ -70,9 +70,23 @@ class Captain::Evals::Report
       status: result[:repeats].any? { |item| item[:blocked] } ? 'blocked' : 'completed',
       verdict: result[:passed] == @run.repeat ? 'pass' : 'fail', failure_stage: failure_stage(result),
       actual: actual(result[:repeats].find { |item| !item[:pass] } || result[:repeats].first),
-      checks: result[:repeats].map { |item| item.slice(:repeat, :route, :handler, :agent, :llm_calls, :error, :checks) }
+      **repeat_records(result[:repeats])
     }
   end
+
+  # Every repeat, also the ones that passed: two versions are compared by reading what they wrote.
+  def repeat_records(repeats)
+    { checks: repeats.map { |item| item.slice(:repeat, :route, :handler, :agent, :llm_calls, :elapsed_ms, :error, :checks) },
+      replies: repeats.map { |item| reply(item) } }
+  end
+
+  def reply(item)
+    response = item[:response].to_h
+    { repeat: item[:repeat], messages: item[:messages].to_a.pluck('content').compact, buttons: buttons(item[:messages].to_a),
+      question_kind: response.dig('follow_up', 'kind'), if_quiet: response.dig('if_quiet', 'text'), handoff: item[:handoff] == true }
+  end
+
+  def buttons(messages) = messages.flat_map { |message| Array(message.dig('content_attributes', 'items')).pluck('title') }.compact
 
   def failure_stage(result)
     return if result[:passed] == @run.repeat
@@ -84,7 +98,7 @@ class Captain::Evals::Report
     messages = item[:messages].to_a
     {
       messages: messages.pluck('content').compact, sources: item[:sources].to_a,
-      buttons: messages.flat_map { |message| Array(message.dig('content_attributes', 'items')).pluck('title') }.compact,
+      buttons: buttons(messages),
       product_handles: [], labels: [], events: [], handoff: item[:handoff] == true
     }
   end

@@ -33,6 +33,28 @@ module Captain::Tools::ShopifyToolHelpers
     product
   end
 
+  def append_availability_and_variants!(lines, product)
+    lines << "Available: #{product['available']}" if !hide_stock? && product.key?('available')
+
+    variants = product['variants']
+    if variants.present?
+      variant_lines = variants.map { |v| format_variant(v) }
+      lines << "Variants:\n#{variant_lines.join("\n")}"
+    elsif product['price'].present? && product['currency'].present?
+      lines << "Price: #{product['price']} #{product['currency']}"
+    end
+  end
+
+  def format_variant(variant)
+    info = "  - #{variant['title']}"
+    if variant['price'].present? && variant['currency'].present? && !Captain::ReplyPolicy.new(@assistant).hide_prices?
+      info += ": #{variant['price']} #{variant['currency']}"
+    end
+    info += " (SKU: #{variant['sku']})" if variant['sku'].present?
+    info += " [Available: #{variant['available']}]" if !hide_stock? && variant.key?('available')
+    info
+  end
+
   def record_product_handles(tool_context, handles)
     clean_handles = sanitize_handles(handles)
     return if clean_handles.blank? || tool_context&.state.nil?

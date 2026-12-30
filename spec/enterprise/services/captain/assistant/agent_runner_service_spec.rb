@@ -254,6 +254,32 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
       expect(next_chat.tools).to eq(options)
     end
 
+    it 'limits the time of every model turn' do
+      callback = nil
+      allow(mock_runner).to receive(:on_chat_created) { |&block| callback = block }
+      service.generate_response(message_history: message_history)
+
+      chat = instance_double(RubyLLM::Chat, tools: {}, with_context: nil)
+      callback.call(chat, 'rental_assistant', 'model', Agents::RunContext.new({}))
+
+      expect(chat).to have_received(:with_context) do |context|
+        expect(context.config).to have_attributes(request_timeout: 25, max_retries: 1)
+      end
+    end
+
+    it 'keeps a message with the scenario it was just passed to' do
+      callback = nil
+      allow(mock_runner).to receive(:on_chat_created) { |&block| callback = block }
+      service.generate_response(message_history: message_history)
+
+      run_context = Agents::RunContext.new({})
+      callback.call(instance_double(RubyLLM::Chat, tools: {}), 'rental_assistant', 'model', run_context)
+      scenario_chat = instance_double(RubyLLM::Chat, tools: { handoff_to_rental_assistant: :return, handoff: :human })
+      callback.call(scenario_chat, 'scenario_13_business_lead_follow-up_agent', 'model', run_context)
+
+      expect(scenario_chat.tools).to eq(handoff: :human)
+    end
+
     it 'runs agent with extracted user message and context' do
       expected_context = hash_including(
         session_id: "#{account.id}_#{conversation.display_id}",
@@ -726,6 +752,20 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
 
       service.send(:build_context, message_history)
       expect(service.send(:response_schema_for_runner)).to eq(Captain::ResponseSchema)
+    end
+
+    it 'lets the reply carry its own follow-up on schema v2, only in a website chat' do
+      fields = -> { service.send(:response_schema_for_runner).new.to_json_schema.dig(:schema, :properties).keys }
+      service.send(:build_context, message_history)
+
+      with_modified_env(CAPTAIN_REPLY_SCHEMA_V2: 'on') do
+        expect(fields.call).to include(:if_quiet)
+        assistant.update!(config: assistant.config.merge('widget_attention_enabled' => false))
+        expect(fields.call).not_to include(:if_quiet)
+        assistant.update!(config: assistant.config.merge('widget_attention_enabled' => true))
+        allow(conversation.inbox).to receive(:web_widget?).and_return(false)
+        expect(fields.call).not_to include(:if_quiet)
+      end
     end
 
     it 'does not greet again after an earlier reply' do

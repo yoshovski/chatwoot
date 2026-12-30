@@ -75,6 +75,8 @@ class Captain::Conversation::CheckInRunner
   def checked_in_conversation_ids
     Message.outgoing.where(inbox_id: @inbox.id, sender: @assistant)
            .where('messages.additional_attributes ? :key', key: Captain::Conversation::CheckInState::ATTRIBUTE_KEY)
+           .where.not('messages.additional_attributes @> ?', { Captain::Conversation::CheckInState::ATTRIBUTE_KEY =>
+                                                                Captain::Conversation::CheckInState::WIDGET_FOLLOW_UP }.to_json)
            .where(created_at: Captain::Behaviour::CHECK_IN_LOOKBACK.ago..)
            .where.not('EXISTS (SELECT 1 FROM messages later WHERE later.conversation_id = messages.conversation_id ' \
                       'AND later.message_type = 0 AND later.id > messages.id)')

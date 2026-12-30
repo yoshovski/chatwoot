@@ -265,10 +265,20 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
     end
     return unless message
 
+    log_reply_time
     delegate_ownership_service.clear_returned_to_ai_flag!
     capture_assistant_session(result_message: message, credits_consumed: 1.0)
     record_v2_response_completed(message) if captain_v2_enabled?
     apply_v2_reply_labels(handed_off: false, answer: message.content)
+  end
+
+  # How long the visitor waited for this reply. A clicked button changes its message, a typed text is a new one.
+  def log_reply_time
+    asked = @conversation.messages.find_by(id: @responding_to_message_id)
+    return unless asked
+
+    waited = Time.current - (asked.incoming? ? asked.created_at : asked.updated_at)
+    Rails.logger.info "[Captain][ReplyTime] conversation_id=#{@conversation.id} reply_ms=#{(waited * 1000).round}"
   end
 
   def process_v2_handoff_response

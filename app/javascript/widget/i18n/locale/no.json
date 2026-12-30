@@ -10,28 +10,33 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "Send meldingen på nytt",
       "ERROR_MESSAGE": "Kunne ikke sende, prøv på nytt"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "Forrige produkter",
+      "NEXT": "Flere produkter"
     }
   },
   "THUMBNAIL": {
     "AUTHOR": {
-      "NOT_AVAILABLE": "Not available"
+      "NOT_AVAILABLE": "Ikke tilgjengelig"
     }
   },
   "TEAM_AVAILABILITY": {
     "ONLINE": "Vi er pålogget",
     "OFFLINE": "Vi er for øyeblikket borte",
-    "BACK_AS_SOON_AS_POSSIBLE": "We will be back as soon as possible"
+    "BACK_AS_SOON_AS_POSSIBLE": "Vi er tilbake så snart som mulig"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "Vi svarer med en gang",
     "IN_A_FEW_MINUTES": "Svarer vanligvis innen et par timer",
     "IN_A_FEW_HOURS": "Svarer vanligvis innen et par timer",
     "IN_A_DAY": "Svarer vanligvis innen en dag",
-    "BACK_IN_HOURS": "We will be back online in {n} hour | We will be back online in {n} hours",
-    "BACK_IN_MINUTES": "We will be back online in {time} minutes",
-    "BACK_AT_TIME": "We will be back online at {time}",
-    "BACK_ON_DAY": "We will be back online on {day}",
-    "BACK_TOMORROW": "We will be back online tomorrow",
-    "BACK_IN_SOME_TIME": "We will be back online in some time"
+    "BACK_IN_HOURS": "Vi er tilbake om {n} time | Vi er tilbake om {n} timer",
+    "BACK_IN_MINUTES": "Vi er tilbake om {time} minutter",
+    "BACK_AT_TIME": "Vi er tilbake kl. {time}",
+    "BACK_ON_DAY": "Vi er tilbake på {day}",
+    "BACK_TOMORROW": "Vi er tilbake i morgen",
+    "BACK_IN_SOME_TIME": "Vi er tilbake senere"
   },
   "DAY_NAMES": {
     "SUNDAY": "Søndag",
@@ -42,12 +47,32 @@
     "FRIDAY": "Fredag",
     "SATURDAY": "Lørdag"
   },
+  "WELCOME": {
+    "TITLE": "Hei 👋",
+    "DESCRIPTION": "Hva kan vi hjelpe deg med i dag?",
+    "CHAT_DESCRIPTION": "Still et spørsmål. Vi hjelper deg gjerne.",
+    "NAVIGATION": "Navigasjon for kundestøtte",
+    "HOME": "Hjem",
+    "CHAT": "Chat"
+  },
   "START_CONVERSATION": "Start samtale",
   "END_CONVERSATION": "Avslutt samtale",
   "CONTINUE_CONVERSATION": "Fortsett samtalen",
   "YOU": "Du",
   "START_NEW_CONVERSATION": "Start en ny samtale",
   "VIEW_UNREAD_MESSAGES": "Du har uleste meldinger",
+  "MESSAGE_VIDEO": {
+    "PLAY": "Spill av video"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "Kilder"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "Åpne chatten",
+    "NEW_REPLY": "Du har fått et nytt svar",
+    "MUTE": "Slå av varsellyd",
+    "UNMUTE": "Slå på varsellyd"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "Se nye meldinger",
     "CLOSE_MESSAGES_BUTTON": "Lukk",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "Chat med oss"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "Forhåndsvisning",
+    "SAMPLE": {
+      "AGENT_NAME": "KI-assistent",
+      "GREETING": "Hei! Jeg hjelper deg gjerne med bestillinger, levering og retur. Hva kan jeg gjøre for deg?",
+      "QUESTION": "Hvor lang er leveringstiden?",
+      "ANSWER": "Bestillinger kommer vanligvis frem innen 2 til 4 virkedager. Du får en sporingslenke på e-post så snart pakken er sendt.",
+      "SOURCE_TITLE": "Levering og frakt",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "Spor bestillingen min",
+          "VALUE": "Hvordan kan jeg spore bestillingen min?"
+        },
+        "RETURNS": {
+          "TITLE": "Retur",
+          "VALUE": "Hvordan returnerer jeg en vare?"
+        }
+      }
+    }
+  },
   "POWERED_BY": "Drevet av Chatwoot",
   "EMAIL_PLACEHOLDER": "Skriv inn din e-post",
   "CHAT_PLACEHOLDER": "Skriv inn meldingen",
+  "SEND_MESSAGE": "Send melding",
   "TODAY": "I dag",
   "YESTERDAY": "I går",
   "PRE_CHAT_FORM": {
@@ -107,9 +153,9 @@
     "ARIA_LABEL": "Emoji velger"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
-    "NO_EMOJI": "No emoji match your search"
+    "SEARCH_EMOJI": "Søk etter emoji…",
+    "FREQUENTLY_USED": "Ofte brukt",
+    "NO_EMOJI": "Ingen emojier passer til søket"
   },
   "CSAT": {
     "TITLE": "Vurder samtalen din",
@@ -150,7 +196,8 @@
     },
     "fallback": {
       "CONTENT": "har delt en URL"
-    }
+    },
+    "REMOVE": "Fjern vedlegg"
   },
   "FOOTER_REPLY_TO": {
     "REPLY_TO": "Svar til:"

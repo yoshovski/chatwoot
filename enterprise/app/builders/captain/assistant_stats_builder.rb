@@ -148,7 +148,7 @@ class Captain::AssistantStatsBuilder
 
   # Conversations the assistant participated in (authored any message).
   def handled_scope(range)
-    account.messages.where(sender_type: 'Captain::Assistant', sender_id: assistant.id, created_at: range)
+    account.messages.without_widget_follow_ups.where(sender_type: 'Captain::Assistant', sender_id: assistant.id, created_at: range)
   end
 
   # Span covering both windows so a single scan can split them with FILTER.

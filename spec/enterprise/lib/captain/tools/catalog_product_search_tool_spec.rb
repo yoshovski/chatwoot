@@ -181,6 +181,15 @@ RSpec.describe Captain::Tools::CatalogProductSearchTool do
       expect(tool_context.state[Captain::Assistant::PRODUCT_HANDLES_STATE_KEY]).to include('agras-t40')
     end
 
+    it 'shows the closest products for a need, labelled, and still refuses a neighbour for a named model' do
+      allow(knowledge_search).to receive(:search).and_return([passage])
+
+      result = tool.perform(tool_context, query: 'something for my vineyard, 8 hectares')
+      expect(result).to start_with(described_class::CLOSEST_MATCHES).and include('DJI Agras T40 Spraying Drone', '19999.00 EUR')
+
+      expect(tool.perform(tool_context, query: 'agras t50')).to eq('No verified matching product. Ask for the exact model or variant.')
+    end
+
     it 'reuses cached products and does not perform get_product call' do
       tool_context.state[Captain::Assistant::PRODUCT_CACHE_STATE_KEY] = {
         'agras-t40' => product_hit

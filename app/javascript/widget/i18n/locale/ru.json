@@ -10,6 +10,10 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "Отправить сообщение еще раз",
       "ERROR_MESSAGE": "Не удалось отправить! Попробуйте еще раз"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "Предыдущие товары",
+      "NEXT": "Еще товары"
     }
   },
   "THUMBNAIL": {
@@ -23,6 +27,7 @@
     "BACK_AS_SOON_AS_POSSIBLE": "Мы вернемся как можно скорее"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "Отвечаем сразу",
     "IN_A_FEW_MINUTES": "Обычно отвечаем в течение нескольких минут",
     "IN_A_FEW_HOURS": "Обычно отвечаем в течение нескольких часов",
     "IN_A_DAY": "Обычно отвечаем в течение дня",
@@ -42,12 +47,32 @@
     "FRIDAY": "Пятница",
     "SATURDAY": "Суббота"
   },
+  "WELCOME": {
+    "TITLE": "Здравствуйте 👋",
+    "DESCRIPTION": "Чем мы можем помочь вам сегодня?",
+    "CHAT_DESCRIPTION": "Задайте вопрос. Мы готовы помочь.",
+    "NAVIGATION": "Навигация поддержки",
+    "HOME": "Главная",
+    "CHAT": "Чат"
+  },
   "START_CONVERSATION": "Начать диалог",
   "END_CONVERSATION": "Завершить диалог",
   "CONTINUE_CONVERSATION": "Продолжить беседу",
   "YOU": "Вы",
   "START_NEW_CONVERSATION": "Начать диалог",
   "VIEW_UNREAD_MESSAGES": "У вас есть непрочитанные сообщения",
+  "MESSAGE_VIDEO": {
+    "PLAY": "Воспроизвести видео"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "Источники"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "Открыть чат",
+    "NEW_REPLY": "У вас новый ответ",
+    "MUTE": "Выключить звук уведомлений",
+    "UNMUTE": "Включить звук уведомлений"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "Посмотреть новые сообщения",
     "CLOSE_MESSAGES_BUTTON": "Закрыть",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "Пообщайтесь с нами"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "Предпросмотр",
+    "SAMPLE": {
+      "AGENT_NAME": "ИИ-агент",
+      "GREETING": "Здравствуйте! Я помогаю с заказами, доставкой и возвратами. Что я могу для вас сделать?",
+      "QUESTION": "Сколько времени занимает доставка?",
+      "ANSWER": "Заказы обычно приходят в течение 2–4 рабочих дней. Как только мы отправим посылку, вы получите по электронной почте ссылку для отслеживания.",
+      "SOURCE_TITLE": "Доставка и отправка",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "Отследить заказ",
+          "VALUE": "Как отследить мой заказ?"
+        },
+        "RETURNS": {
+          "TITLE": "Возврат",
+          "VALUE": "Как вернуть товар?"
+        }
+      }
+    }
+  },
   "POWERED_BY": "Работает на Chatwoot",
   "EMAIL_PLACEHOLDER": "Пожалуйста, введите ваш email",
   "CHAT_PLACEHOLDER": "Введите сообщение",
+  "SEND_MESSAGE": "Отправить сообщение",
   "TODAY": "Сегодня",
   "YESTERDAY": "Вчера",
   "PRE_CHAT_FORM": {
@@ -107,7 +153,7 @@
     "ARIA_LABEL": "Выбор эмодзи"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
+    "SEARCH_EMOJI": "Искать эмодзи…",
     "FREQUENTLY_USED": "Часто используемые",
     "NO_EMOJI": "Эмодзи не соответствуют вашему запросу"
   },
@@ -150,7 +196,8 @@
     },
     "fallback": {
       "CONTENT": "поделился ссылкой"
-    }
+    },
+    "REMOVE": "Удалить вложение"
   },
   "FOOTER_REPLY_TO": {
     "REPLY_TO": "Ответить:"

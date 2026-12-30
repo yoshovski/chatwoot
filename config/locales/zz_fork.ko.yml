@@ -1,0 +1,83 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+ko:
+  captain:
+    action_confirmation:
+      cancel: 취소
+      cancelled: 알겠습니다. 작업을 진행하지 않았습니다.
+      confirm: 확인
+      confirm_prompt: "‘%{title}’ 작업을 진행할까요?"
+      failure: 죄송합니다. ‘%{title}’ 작업을 완료하지 못했습니다. 담당자가 도와드릴 수 있습니다.
+      success: "‘%{title}’ 작업을 완료했습니다."
+    check_in:
+      default: 더 도와드릴 일이 있을까요?
+    leads:
+      question_limit_reply: 귀사에 맞는 구성을 여기서 계속 함께 찾아볼 수 있습니다.
+    order_card:
+      arrival_date_format: "%-m월 %-d일"
+      arrives: "%{date} 도착 예정"
+      date_format: "%Y년 %-m월 %-d일"
+      item: "%{name} × %{quantity}"
+      more_items:
+        other: 외 %{count}개
+      title: 주문 번호 %{order} · %{date}
+      track_package: 배송 조회
+      view_order: 주문 보기
+    order_status:
+      cancelled: 취소됨
+      fulfillment:
+        fulfilled: 발송 완료
+        in_progress: 상품 준비 중
+        on_hold: 보류 중
+        open: 발송 전
+        partially_fulfilled: 부분 발송됨
+        pending_fulfillment: 상품 준비 중
+        request_declined: 발송 전
+        restocked: 재고로 반환됨
+        scheduled: 발송 예정
+        unfulfilled: 발송 전
+      payment:
+        authorized: 결제 가승인됨
+        expired: 결제 만료됨
+        paid: 결제 완료
+        partially_paid: 부분 결제됨
+        partially_refunded: 부분 환불됨
+        pending: 결제 대기 중
+        refunded: 환불 완료
+        voided: 결제 무효 처리됨
+      shipment:
+        attempted_delivery: 배송 시도됨
+        canceled: 배송 취소됨
+        carrier_picked_up: 택배사 인수 완료
+        confirmed: 배송 접수 확인됨
+        delivered: 배송 완료
+        failure: 배송 실패
+        fulfilled: 발송 완료
+        in_transit: 배송 중
+        label_printed: 송장 출력됨
+        label_purchased: 송장 생성됨
+        label_voided: 송장 무효 처리됨
+        marked_as_fulfilled: 발송 완료
+        not_delivered: 배송되지 않음
+        out_for_delivery: 배달 출발
+        picked_up: 수령 완료
+        ready_for_pickup: 수령 가능
+        submitted: 배송 접수됨
+    product_card:
+      recommendation: '찾으시는 상품입니다:'
+      recommendations: '추천 상품입니다:'
+      view_product: 상품 보기
+    reply_languages:
+      retry: 다른 방식으로 다시 질문해 주시겠어요?
+  conversations:
+    captain:
+      automation_paused: 자동 답변을 일시 중지했습니다. 상담원 연결을 요청하시거나 몇 분 후에 다시 시도해 주세요.
+      empty_response_attachments: 무엇을 확인해 드리면 될지 짧은 메시지로 알려 주세요.
+      empty_response_catalog_empty: 현재 카탈로그에서 일치하는 상품을 찾지 못했습니다.
+      empty_response_handoff: 요청을 완료하지 못했습니다. 담당자가 이 채팅에서 계속 도와드리겠습니다.
+      empty_response_unusable: 죄송합니다. 잘 이해하지 못했습니다. 다르게 말씀해 주시겠어요?
+      no_handoff: 지금은 담당 팀이 이 채팅에 참여할 수 없지만, 제가 여기서 계속 도와드리겠습니다. 이메일 주소를 남겨 주시면 다시 연락드리겠습니다.
+    messages:
+      whatsapp:
+        request_contact_info: 전화번호를 공유해 주시겠어요?
+    templates:
+      over_conversations_limit_message_body: 메시지를 보내 주셔서 감사합니다. 담당 팀이 이메일로 답변드리겠습니다.

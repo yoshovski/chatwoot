@@ -101,7 +101,7 @@ class Captain::ConversationOutcomeTracker
 
   def snapshot_message_facts(episode, through:)
     messages = conversation.messages.where(created_at: episode.started_at..through)
-    replies = messages.where(sender_type: 'Captain::Assistant', message_type: :outgoing, private: false)
+    replies = messages.without_widget_follow_ups.where(sender_type: 'Captain::Assistant', message_type: :outgoing, private: false)
 
     episode.captain_reply_count = replies.count
     episode.first_captain_reply_at = replies.minimum(:created_at)

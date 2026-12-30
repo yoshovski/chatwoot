@@ -10,6 +10,10 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "메시지 다시 보내기",
       "ERROR_MESSAGE": "전송하지 못했습니다. 다시 시도해보세요."
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "이전 상품",
+      "NEXT": "상품 더 보기"
     }
   },
   "THUMBNAIL": {
@@ -23,15 +27,16 @@
     "BACK_AS_SOON_AS_POSSIBLE": "가능한 한 빨리 돌아오겠습니다"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "바로 답변해 드립니다",
     "IN_A_FEW_MINUTES": "보통 몇 분 안에 응답",
     "IN_A_FEW_HOURS": "보통 몇 시간 내에 응답",
     "IN_A_DAY": "보통 하루 안에 응답",
     "BACK_IN_HOURS": "{n}시간 후에 서비스를 재개할 예정입니다 | {n}시간 후에 서비스를 재개할 예정입니다",
     "BACK_IN_MINUTES": "{time}분 후에 다시 접속 가능합니다.",
-    "BACK_AT_TIME": "We will be back online at {time}",
-    "BACK_ON_DAY": "We will be back online on {day}",
-    "BACK_TOMORROW": "We will be back online tomorrow",
-    "BACK_IN_SOME_TIME": "We will be back online in some time"
+    "BACK_AT_TIME": "{time}에 서비스를 재개할 예정입니다",
+    "BACK_ON_DAY": "{day}에 서비스를 재개할 예정입니다",
+    "BACK_TOMORROW": "내일 서비스를 재개할 예정입니다",
+    "BACK_IN_SOME_TIME": "추후 서비스를 재개할 예정입니다"
   },
   "DAY_NAMES": {
     "SUNDAY": "일요일",
@@ -42,12 +47,32 @@
     "FRIDAY": "금요일",
     "SATURDAY": "토요일"
   },
+  "WELCOME": {
+    "TITLE": "안녕하세요 👋",
+    "DESCRIPTION": "오늘 무엇을 도와드릴까요?",
+    "CHAT_DESCRIPTION": "궁금한 점을 물어보세요. 저희가 도와드리겠습니다.",
+    "NAVIGATION": "고객 지원 메뉴",
+    "HOME": "홈",
+    "CHAT": "채팅"
+  },
   "START_CONVERSATION": "대화 시작",
   "END_CONVERSATION": "대화 끝내기",
   "CONTINUE_CONVERSATION": "대화 계속하기",
   "YOU": "나",
   "START_NEW_CONVERSATION": "새 대화 시작하기",
   "VIEW_UNREAD_MESSAGES": "읽지 않은 메시지가 있습니다",
+  "MESSAGE_VIDEO": {
+    "PLAY": "동영상 재생"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "출처"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "채팅 열기",
+    "NEW_REPLY": "새 답변이 있습니다",
+    "MUTE": "알림음 끄기",
+    "UNMUTE": "알림음 켜기"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "새 메시지 보기",
     "CLOSE_MESSAGES_BUTTON": "닫기",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "채팅하기"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "미리보기",
+    "SAMPLE": {
+      "AGENT_NAME": "AI 상담원",
+      "GREETING": "안녕하세요! 주문, 배송, 반품에 대해 도와드립니다. 무엇을 도와드릴까요?",
+      "QUESTION": "배송은 얼마나 걸리나요?",
+      "ANSWER": "주문하신 상품은 보통 영업일 기준 2~4일 이내에 도착합니다. 상품이 발송되면 바로 이메일로 배송 조회 링크를 보내 드립니다.",
+      "SOURCE_TITLE": "배송 안내",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "주문 조회",
+          "VALUE": "주문한 상품의 배송 상태는 어떻게 조회하나요?"
+        },
+        "RETURNS": {
+          "TITLE": "반품",
+          "VALUE": "상품을 반품하려면 어떻게 하나요?"
+        }
+      }
+    }
+  },
   "POWERED_BY": "Chatwoot 작동중",
   "EMAIL_PLACEHOLDER": "이메일을 입력해주세요.",
   "CHAT_PLACEHOLDER": "메시지 입력",
+  "SEND_MESSAGE": "메시지 보내기",
   "TODAY": "오늘",
   "YESTERDAY": "어제",
   "PRE_CHAT_FORM": {
@@ -107,8 +153,8 @@
     "ARIA_LABEL": "이모지 선택기"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
+    "SEARCH_EMOJI": "이모지 검색…",
+    "FREQUENTLY_USED": "자주 사용하는 이모지",
     "NO_EMOJI": "검색과 일치하는 이모지가 없습니다"
   },
   "CSAT": {
@@ -150,7 +196,8 @@
     },
     "fallback": {
       "CONTENT": "URL을 공유함"
-    }
+    },
+    "REMOVE": "첨부 파일 삭제"
   },
   "FOOTER_REPLY_TO": {
     "REPLY_TO": "답장:"

@@ -50,4 +50,25 @@ RSpec.describe Captain::Knowledge::CatalogMatch do
       expect(described_class.new(query).select(store).pluck('handle')).to eq(expected), query
     end
   end
+
+  describe 'a need no title repeats' do
+    let(:closest) { ->(query) { described_class.new(query).closest(store).pluck('handle') } }
+
+    it 'keeps the search order and leaves parts out' do
+      ['something for reading at night', 'light for a room of 20 m2', 'Leselicht für 8 Personen'].each do |need|
+        expect(closest.call(need)).to eq(%w[pine-p40 pine-p40-kit pine-p400]), need
+      end
+    end
+
+    it 'never offers a neighbour for a named model, article number or part' do
+      ['P41 lamp', 'PN-41-R', '4006381333931', 'spare battery', 'the'].each { |query| expect(closest.call(query)).to be_empty, query }
+    end
+
+    it 'does not take another number of the same model for a match' do
+      tents = [{ 'title' => 'Ridge 2 tent', 'handle' => 'ridge-2' }, { 'title' => 'Meadow 4 tent', 'handle' => 'meadow-4' }]
+
+      expect(described_class.new('ridge 3').closest(tents).pluck('handle')).to eq(['meadow-4'])
+      expect(described_class.new('something for 2 people').closest(tents).pluck('handle')).to eq(%w[ridge-2 meadow-4])
+    end
+  end
 end

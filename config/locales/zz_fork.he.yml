@@ -1,0 +1,85 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+he:
+  captain:
+    action_confirmation:
+      cancel: ביטול
+      cancelled: בסדר, הפעולה לא בוצעה.
+      confirm: אישור
+      confirm_prompt: 'לבצע את הפעולה הבאה: %{title}?'
+      failure: סליחה, לא הצלחתי להשלים את הפעולה (%{title}). הצוות שלנו יכול לעזור.
+      success: 'בוצע: %{title}.'
+    check_in:
+      default: אפשר לעזור לכם בעוד משהו?
+    leads:
+      question_limit_reply: אפשר להמשיך לחפש כאן יחד את הפתרון המתאים לעסק שלכם.
+    order_card:
+      arrival_date_format: "%-d.%-m"
+      arrives: 'צפי הגעה: %{date}'
+      date_format: "%-d.%-m.%Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        one: "+%{count} מוצר נוסף"
+        other: "+%{count} מוצרים נוספים"
+        two: "+%{count} מוצרים נוספים"
+      title: הזמנה %{order} · %{date}
+      track_package: מעקב אחר החבילה
+      view_order: לצפייה בהזמנה
+    order_status:
+      cancelled: בוטלה
+      fulfillment:
+        fulfilled: נשלחה
+        in_progress: בהכנה
+        on_hold: בהמתנה
+        open: טרם נשלחה
+        partially_fulfilled: נשלחה חלקית
+        pending_fulfillment: בהכנה
+        request_declined: טרם נשלחה
+        restocked: הוחזרה למלאי
+        scheduled: מתוזמנת
+        unfulfilled: טרם נשלחה
+      payment:
+        authorized: התשלום אושר וטרם נגבה
+        expired: פג תוקף התשלום
+        paid: שולם
+        partially_paid: שולם חלקית
+        partially_refunded: בוצע החזר כספי חלקי
+        pending: ממתין לתשלום
+        refunded: בוצע החזר כספי
+        voided: התשלום בוטל
+      shipment:
+        attempted_delivery: בוצע ניסיון מסירה
+        canceled: המשלוח בוטל
+        carrier_picked_up: נאסף על ידי חברת השילוח
+        confirmed: המשלוח אושר
+        delivered: נמסר
+        failure: המסירה נכשלה
+        fulfilled: נשלח
+        in_transit: בדרך
+        label_printed: התווית הודפסה
+        label_purchased: התווית נוצרה
+        label_voided: התווית בוטלה
+        marked_as_fulfilled: נשלח
+        not_delivered: לא נמסר
+        out_for_delivery: יצא למסירה
+        picked_up: נאסף
+        ready_for_pickup: מוכן לאיסוף
+        submitted: המשלוח הועבר לטיפול
+    product_card:
+      recommendation: 'הנה המוצר:'
+      recommendations: 'הנה המוצרים המומלצים:'
+      view_product: לצפייה במוצר
+    reply_languages:
+      retry: אפשר לשאול את זה בדרך אחרת?
+  conversations:
+    captain:
+      automation_paused: התשובות האוטומטיות הושהו. אפשר לבקש לדבר עם נציג אנושי או לנסות שוב בעוד כמה דקות.
+      empty_response_attachments: נא לכתוב בקצרה מה לבדוק.
+      empty_response_catalog_empty: לא מצאתי מוצר מתאים בקטלוג הנוכחי שלנו.
+      empty_response_handoff: לא הצלחתי להשלים את הבקשה. הצוות שלנו ימשיך לעזור לכם בצ׳אט הזה.
+      empty_response_unusable: סליחה, לא הבנתי. אפשר לנסח את זה אחרת?
+      no_handoff: הצוות שלנו לא יכול להצטרף לצ׳אט כרגע, אבל אמשיך לעזור לכם כאן. אפשר גם להשאיר כתובת דוא״ל ונחזור אליכם.
+    messages:
+      whatsapp:
+        request_contact_info: תרצו לשתף איתנו את מספר הטלפון שלכם?
+    templates:
+      over_conversations_limit_message_body: תודה על ההודעה. הצוות שלנו ישיב לכם בדוא״ל.

@@ -88,7 +88,7 @@ class Captain::Assistant::SessionCaptureService
   end
 
   def knowledge_searched?
-    return true if context.dig(:state, :intent_route) == 'faq_kb'
+    return true if context.dig(:state, :intent_route) == 'faq_kb' || context.dig(:state, :knowledge_searched)
 
     current_turn_history.any? do |message|
       Array(message[:tool_calls]).any? { |call| call.to_h.with_indifferent_access[:name].to_s.end_with?(KNOWLEDGE_TOOL_SUFFIX) }

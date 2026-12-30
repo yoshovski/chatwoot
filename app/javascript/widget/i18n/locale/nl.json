@@ -10,6 +10,10 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "Bericht opnieuw verzenden",
       "ERROR_MESSAGE": "Verzenden mislukt, probeer het opnieuw"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "Vorige producten",
+      "NEXT": "Meer producten"
     }
   },
   "THUMBNAIL": {
@@ -23,6 +27,7 @@
     "BACK_AS_SOON_AS_POSSIBLE": "We zijn zo snel mogelijk weer terug"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "We reageren direct",
     "IN_A_FEW_MINUTES": "Reageert meestal binnen een paar minuten",
     "IN_A_FEW_HOURS": "Reageert meestal binnen een paar uur",
     "IN_A_DAY": "Reageert meestal binnen een dag",
@@ -42,12 +47,32 @@
     "FRIDAY": "vrijdag",
     "SATURDAY": "zaterdag"
   },
+  "WELCOME": {
+    "TITLE": "Hallo 👋",
+    "DESCRIPTION": "Waarmee kunnen we je vandaag helpen?",
+    "CHAT_DESCRIPTION": "Stel je vraag. We helpen je graag.",
+    "NAVIGATION": "Supportnavigatie",
+    "HOME": "Home",
+    "CHAT": "Chat"
+  },
   "START_CONVERSATION": "Start Chat",
   "END_CONVERSATION": "Gesprek beëindigen",
   "CONTINUE_CONVERSATION": "Verdergaan met gesprek",
   "YOU": "Jij",
   "START_NEW_CONVERSATION": "Een nieuw gesprek starten",
   "VIEW_UNREAD_MESSAGES": "Je hebt ongelezen berichten",
+  "MESSAGE_VIDEO": {
+    "PLAY": "Video afspelen"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "Bronnen"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "Chat openen",
+    "NEW_REPLY": "Je hebt een nieuw antwoord",
+    "MUTE": "Meldingsgeluid uitzetten",
+    "UNMUTE": "Meldingsgeluid aanzetten"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "Bekijk nieuwe berichten",
     "CLOSE_MESSAGES_BUTTON": "Sluiten",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "Chat met ons"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "Voorbeeld",
+    "SAMPLE": {
+      "AGENT_NAME": "AI-assistent",
+      "GREETING": "Hallo! Ik help je graag met bestellingen, bezorging en retouren. Wat kan ik voor je doen?",
+      "QUESTION": "Wat is de levertijd?",
+      "ANSWER": "Bestellingen komen meestal binnen 2 tot 4 werkdagen aan. Zodra je pakket is verzonden, krijg je per e-mail een link om het te volgen.",
+      "SOURCE_TITLE": "Bezorging en verzending",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "Mijn bestelling volgen",
+          "VALUE": "Hoe kan ik mijn bestelling volgen?"
+        },
+        "RETURNS": {
+          "TITLE": "Retourneren",
+          "VALUE": "Hoe kan ik een artikel retourneren?"
+        }
+      }
+    }
+  },
   "POWERED_BY": "Mogelijk gemaakt door Chatwoot",
   "EMAIL_PLACEHOLDER": "Voer uw e-mailadres in",
   "CHAT_PLACEHOLDER": "Typ uw bericht",
+  "SEND_MESSAGE": "Bericht verzenden",
   "TODAY": "Vandaag",
   "YESTERDAY": "Gisteren",
   "PRE_CHAT_FORM": {
@@ -82,7 +128,7 @@
         "DIAL_CODE_VALID_ERROR": "Selecteer alstublieft een landcode",
         "VALID_ERROR": "Voer een geldig telefoonnummer in",
         "DROPDOWN_EMPTY": "Geen resultaten gevonden",
-        "DROPDOWN_SEARCH": "Search country"
+        "DROPDOWN_SEARCH": "Land zoeken"
       },
       "MESSAGE": {
         "LABEL": "Bericht",
@@ -93,7 +139,7 @@
     "CAMPAIGN_HEADER": "Geef uw naam en e-mail voordat u het gesprek begint",
     "IS_REQUIRED": "is vereist",
     "REQUIRED": "Vereist",
-    "REGEX_ERROR": "Please provide a valid input"
+    "REGEX_ERROR": "Voer een geldige waarde in"
   },
   "FILE_SIZE_LIMIT": "Bestand overschrijdt de bijlagelimiet van {MAXIMUM_FILE_UPLOAD_SIZE}",
   "CHAT_FORM": {
@@ -104,11 +150,11 @@
   "EMOJI": {
     "PLACEHOLDER": "Zoek emojis",
     "NOT_FOUND": "Er zijn geen overeenkomende emoji's gevonden",
-    "ARIA_LABEL": "Emoji picker"
+    "ARIA_LABEL": "Emoji kiezen"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
+    "SEARCH_EMOJI": "Emoji zoeken…",
+    "FREQUENTLY_USED": "Veelgebruikt",
     "NO_EMOJI": "Er zijn geen overeenkomende emoji's gevonden"
   },
   "CSAT": {
@@ -150,7 +196,8 @@
     },
     "fallback": {
       "CONTENT": "heeft een url gedeeld"
-    }
+    },
+    "REMOVE": "Bijlage verwijderen"
   },
   "FOOTER_REPLY_TO": {
     "REPLY_TO": "Antwoord op:"

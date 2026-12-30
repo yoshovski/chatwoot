@@ -8,7 +8,6 @@ import { attentionState } from 'widget/helpers/attentionState';
 import {
   attentionCandidate,
   createAttentionTimer,
-  grantedSuggestions,
   publicMessages,
   replyKey,
 } from 'widget/helpers/attentionPolicy';
@@ -22,23 +21,12 @@ const storageKey = () =>
 const acknowledge = (kind, grant) =>
   requestAttention(kind, { eventId: grant.event_id }).catch(() => {});
 
-// The visitor chose a suggestion: the offer did its job, nothing is snoozed.
-export const clearAttentionOffer = () => {
-  attentionState.offer = null;
-};
-
-// "I'm all set" or closing the offer stops automatic re-engagement for this visit.
-export const dismissAttention = () => {
-  if (attentionState.offer)
-    acknowledge('dismissed', attentionState.offer.grant);
-  attentionState.offer = null;
-  attentionState.snoozed = true;
-  requestAttention('snooze').catch(() => {});
-};
-
-// Closing a reply preview only keeps that reply from coming back.
-export const dismissPreview = key => {
-  if (attentionState.offer) dismissAttention();
+// Closing a reply preview only keeps that reply from coming back. Closing a follow-up stops them for this visit.
+export const dismissPreview = (key, { snooze = false } = {}) => {
+  if (snooze) {
+    attentionState.snoozed = true;
+    requestAttention('snooze').catch(() => {});
+  }
   attentionState.previewDismissedKey = key;
   try {
     localStorage.setItem(storageKey(), key);
@@ -81,22 +69,9 @@ export const startWidgetAttention = ({ store, router }) => {
     claim: candidate =>
       requestAttention(candidate.kind, { messageId: candidate.messageId }),
     discard: grant => acknowledge('expired', grant),
+    // A written follow-up arrives as a message; what is left to show here is the launcher's highlight.
     present: (candidate, grant) => {
-      if (candidate.kind === 'question') {
-        IFrameHelper.sendMessage({ event: 'highlightLauncher' });
-      } else {
-        attentionState.offer = {
-          ...candidate,
-          grant,
-          text: grant.text,
-          suggestions: grantedSuggestions(grant),
-        };
-        if (!isOpen() && !isPreviewCard() && IFrameHelper.isIFrame()) {
-          router
-            .replace({ name: 'unread-messages' })
-            .then(() => IFrameHelper.sendMessage({ event: 'setUnreadMode' }));
-        }
-      }
+      IFrameHelper.sendMessage({ event: 'highlightLauncher' });
       acknowledge('presented', grant);
     },
   });
@@ -131,13 +106,14 @@ export const startWidgetAttention = ({ store, router }) => {
 
   const refresh = () => {
     let candidate = attentionCandidate(messages());
-    // A waiting question only nudges the closed launcher: the preview card already shows it and the
-    // open chat has it on screen.
-    if (candidate?.kind === 'question' && (isPreviewCard() || isOpen()))
+    // A waiting question without a written follow-up only nudges the closed launcher: the preview card
+    // already shows it and the open chat has it on screen.
+    if (
+      candidate?.kind === 'question' &&
+      !candidate.hasNudge &&
+      (isPreviewCard() || isOpen())
+    )
       candidate = null;
-    if (attentionState.offer && attentionState.offer.key !== candidate?.key) {
-      attentionState.offer = null;
-    }
     const latest = publicMessages(messages()).at(-1);
     const dismissed =
       latest && attentionState.previewDismissedKey === replyKey(latest);

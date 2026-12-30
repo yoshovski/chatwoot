@@ -7,33 +7,80 @@ class Captain::ReplyPolicy
     /\b(?:agotad[oa]s?|en stock|sin existencias|en existencia|disponibles? ahora)\b/i,
     /\b(?:auf lager|ausverkauft|vorrätig|sofort lieferbar|nicht lieferbar|esaurit[oaie]|in magazzino|disponibile subito)\b/i
   )
-  ACTION = Regexp.union(
-    /\b(?:i|we)(?:['’]ve| have| just)?\s+(?:sent|emailed|refunded|booked|scheduled|charged|cancelled|processed)\b/i,
+  # The agent says it did something itself.
+  OWN_ACTION = Regexp.union(
+    /\b(?:i|we)(?:['’]ve| have)?(?: just| already)?\s+(?:sent|emailed|refunded|booked|scheduled|charged|cancell?ed|processed)\b/i,
     /\b(?:he|hemos) (?:enviado|reembolsado|reservado|cancelado|cobrado)\b/i,
     /\b(?:ho|abbiamo) (?:inviato|rimborsato|prenotato|annullato|addebitato)\b/i,
-    /\b(?:ich habe|wir haben)\b.{0,70}\b(?:geschickt|gebucht|erstattet|storniert|gesendet)\b/i,
+    /\b(?:ich habe|wir haben)\b[^.!?\n]{0,70}\b(?:geschickt|gebucht|erstattet|storniert|gesendet)\b/i,
+    /\b(?:j['’]ai|je (?:vous|t['’]|l['’]|les?) ?ai|nous (?:vous |les? |l['’])?avons) (?:bien |déjà )?(?:envoyé|remboursé|réservé|annulé|débité)/i,
+    /\b(?:enviei|reembolsei|reservei|cancelei|agendei)\b/i,
+    /\b(?:ik heb|wij hebben|we hebben)\b[^.!?\n]{0,70}\b(?:gestuurd|verzonden|geboekt|terugbetaald|geannuleerd)\b/i
+  )
+  # Something is said to have happened, whoever did it.
+  COMPLETED = Regexp.union(
     /\b(?:reembolso|pago|pedido|correo|cita) (?:ha sido |fue |está )?(?:enviad[oa]|confirmad[oa]|procesad[oa]|cancelad[oa])\b/i,
     /\b(?:rimborso|pagamento|ordine|prenotazione) (?:è (?:stat[oa] )?)?(?:effettuat[oa]|inviat[oa]|annullat[oa]|confermat[oa])\b/i,
     /\b(?:zahlung|termin|erstattung|buchung|e-mail) (?:wurde |ist )?(?:bestätigt|erstattet|gesendet|storniert)\b/i,
-    /\b(?:refund|payment|appointment|email|booking)\s+(?:(?:has been|was|is)\s+)?(?:processed|confirmed|sent|issued|scheduled|completed)\b/i
+    /\b(?:refund|payment|appointment|email|booking)\s+(?:(?:has been|was|is)\s+)?(?:processed|confirmed|sent|issued|scheduled|completed)\b/i,
+    # "Le remboursement est effectué sur votre carte" explains a rule; "votre remboursement est effectué" is about this visitor.
+    /\b(?:remboursement|paiement|commande|rendez-vous) a été (?:bien |déjà )?(?:effectué|envoyé|confirmé|annulé)e?s?(?!\p{L})/i,
+    /\b(?:votre|ton|ta) (?:remboursement|paiement|commande|rendez-vous) est (?:bien |déjà )?(?:effectué|envoyé|confirmé|annulé)e?s?(?!\p{L})/i,
+    /\b(?:reembolso|pagamento|pedido|agendamento) (?:foi|está) (?:já )?(?:processado|enviado|confirmado|cancelado)\b/i,
+    /\b(?:terugbetaling|betaling|bestelling|afspraak) (?:is|werd) (?:al )?(?:verwerkt|verzonden|bevestigd|geannuleerd)\b/i
   )
+  # "We ship once your payment is confirmed" states a rule, not that the payment was confirmed. The condition has to stand
+  # right before it: "If you look at your bank, your refund was issued" is still a claim.
+  CONDITION = Regexp.union(
+    /\b(?:once|when|whenever|after|if|until|unless|before|as soon as)\b/i,
+    /\b(?:una vez|cuando|después de|si|hasta que|en cuanto|tan pronto como)\b/i,
+    /\b(?:quando|dopo che|se (?:il|la|l['’])|una volta|finché|non appena)/i,
+    /\b(?:sobald|wenn|nachdem|falls|bis)\b/i,
+    /\b(?:une fois que|quand|lorsque|après que|dès que|si|quando|depois que|assim que|se|zodra|wanneer|nadat|als|totdat)\b/i
+  )
+  RIGHT_AFTER_CONDITION = /#{CONDITION}(?: (?!and\b|y\b|e\b|und\b|et\b|en\b)[\p{L}'’]+){0,2} \z/
+  # "Once we've sent your parcel, you get a link" has not happened yet. "After" and "when" can tell what did happen.
+  NOT_YET = Regexp.union(
+    /\b(?:once|if|unless|until|as soon as|una vez que|si|en cuanto|una volta che|se|non appena) \z/i,
+    /\b(?:sobald|wenn|falls|dès que|une fois que|assim que|zodra|als) \z/i
+  )
+  # "The refund is sent within 5 days after the item arrives" is a rule too. Only in the present tense, and only when the term
+  # or condition belongs to that verb: "Your refund is confirmed and arrives within 5 days" is still a claim. So is anything
+  # confirmed or scheduled: "Your appointment is scheduled for Monday unless you tell us otherwise".
+  PRESENT = /\b(?:is|está|è|est|ist)\b/i
+  STATE = /(?:confirm|schedul|bestätig|conferma|bevestig)/i
+  TERM = Regexp.union(
+    /\b(?:within|entro|innerhalb|binnen|sous|dentro)\b/i,
+    /\b(?:once|when|whenever|as soon as|if|after (?:the|we|you|your|it|they|our)|una vez|cuando|en cuanto|tan pronto como|quando|dopo che)\b/i,
+    /\b(?:una volta|non appena|sobald|wenn|nachdem|falls|une fois que|lorsque|après que|dès que|depois que|assim que|zodra|wanneer|nadat)\b/i
+  )
+  WITH_TERM = /\A(?:(?!\b(?:and|y|e|und|et|en)\b|\s-\s)[^.!?,;:()–—\n]){0,120}?#{TERM}/i
   LEAD = Regexp.union(
     /\b(?:saved|recorded|registered) (?:your|the) (?:details|request|inquiry|contact|lead)\b/i,
     /\b(?:guardado|registrado) (?:tus|sus) datos\b|\b(?:salvato|registrato) (?:i tuoi|i suoi) dati\b/i,
     /\b(?:deine|ihre) (?:daten|anfrage) (?:gespeichert|erfasst)\b/i
   )
-  REQUEST = /(?:(?:speak|talk|connect me|transfer me|chat) (?:to|with)|i (?:need|want)|hablar con|parlare con|mit)/i
-  PERSON = /(?:real person|human|(?:live |human )?agent|representative|persona|agente|operatore|menschen|mitarbeiter(?:in)?)/i
+  REQUEST = Regexp.union(
+    /(?:(?:speak|talk|connect me|transfer me|chat) (?:to|with)|i (?:need|want)|hablar con|parlare con|mit)/i,
+    /(?:parler (?:à|avec)|falar com|(?:spreken|praten) met)/i
+  )
+  PERSON = Regexp.union(
+    # "I need agent pricing" is a question about a product, not a request for a person.
+    /(?:real person|human|(?:live |human )?agent(?! (?:pricing|prices?|plans?|seats?|accounts?|software)\b)|representative)/i,
+    /(?:persona|agente|operatore|menschen|mitarbeiter(?:in)?)/i,
+    /(?:humain|personne|conseill(?:er|ère)|humano|pessoa|atendente|(?<=een )mens|persoon|medewerker)/i
+  )
   HUMAN = Regexp.union(
     /\A(?:please )?(?:human(?: agent)?|live agent|real person|agent|persona|operatore|mitarbeiter)(?: please)?[.!?]*\z/i,
     /\b(?:get me|let me speak to|let me talk to|put me through to|i would like|i'd like)\s+(?:a |an )?#{PERSON}\b/i,
     /\b(?:quiero|necesito|prefiero|voglio|vorrei)\s+(?:un |una )?#{PERSON}\b/i,
     /\b(?:bitte (?:einen? )?|ich möchte (?:einen? )?)(?:mitarbeiter(?:in)?|menschen)\b/i,
+    /\b(?:je (?:veux|voudrais)|j['’]ai besoin d['’]|quero|preciso de|ik wil(?: met)?)\s*(?:une? |uma? |een )?#{PERSON}\b/i,
     /\b(?:pásame con|passami|ponme con)\s+(?:un |una )?#{PERSON}\b/i,
-    /\b#{REQUEST}\s+(?:(?:a|an|un|una|einem|einer)\s+)?#{PERSON}\b/i
+    /\b#{REQUEST}\s+(?:(?:a|an|un|una|einem|einer|une|um|uma|een)\s+)?#{PERSON}\b/i
   )
-  NEGATION = /\b(?:do not|don['’]t|no|non|nicht|kein(?:e|en)?|never|sin|senza|without|ohne)\b/i
-  CLAUSE = /[.!?;,\n]+|\b(?:but|pero|ma|aber)\b/i
+  NEGATION = /\b(?:do not|don['’]t|no|non|nicht|kein(?:e|en)?|never|sin|senza|without|ohne|pas|sans|não|sem|niet|geen|zonder)\b/i
+  CLAUSE = /[.!?;,\n]+|\b(?:but|pero|ma|aber|mais|mas|maar)\b/i
   SWITCHES = %w[hide_prices hide_stock hide_links never_initiate].freeze
 
   def self.valid?(rules)
@@ -88,7 +135,7 @@ class Captain::ReplyPolicy
 
   def unsafe?(text, captured: false)
     text = text.to_s
-    text.match?(ACTION) || (!captured && text.match?(LEAD)) || redact(text) != text
+    claims_action?(text) || (!captured && text.match?(LEAD)) || redact(text) != text
   end
 
   def fallback(locale = nil)
@@ -101,12 +148,27 @@ class Captain::ReplyPolicy
     content = response.slice('response', 'welcome', 'response_parts', 'follow_up').to_json
     return response unless unsafe?(content, captured: state&.dig(:lead_summary_saved_this_run) == true)
 
+    Rails.logger.warn "[Captain][ReplyPolicy] replaced_reply assistant_id=#{@assistant.id}"
     text = fallback(state&.dig(Captain::Conversation::CustomerLocale::STATE_KEY))
-    response.except!(Captain::Conversation::ScenarioProgress::KEY, 'welcome', 'follow_up', 'product_handles', 'reasoning', 'separate_parts')
+    response.except!(Captain::Conversation::ScenarioProgress::KEY, 'welcome', 'follow_up', 'if_quiet', 'product_handles',
+                     'reasoning', 'separate_parts')
     response.merge!('response' => text, 'response_parts' => [{ 'text' => text, 'citation_indexes' => [] }], 'suggested_replies' => [])
   end
 
   private
+
+  def claims_action?(text)
+    # The reply is checked as JSON, where a line break is written as a backslash and an n.
+    text = text.gsub('\\n', "\n")
+    claims(text, OWN_ACTION).any? { |claim| !claim.pre_match.match?(NOT_YET) } ||
+      claims(text, COMPLETED).any? { |claim| !claim.pre_match.match?(RIGHT_AFTER_CONDITION) && !rule_with_term?(claim) }
+  end
+
+  def claims(text, pattern) = text.to_enum(:scan, pattern).map { Regexp.last_match }
+
+  def rule_with_term?(claim)
+    claim[0].match?(PRESENT) && !claim[0].match?(STATE) && claim.post_match.match?(WITH_TERM)
+  end
 
   def drop_optional!(response)
     return unless response['follow_up'].is_a?(Hash) && response['follow_up']['kind'] == 'next_step'

@@ -1,0 +1,85 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+pt_BR:
+  captain:
+    action_confirmation:
+      cancel: Cancelar
+      cancelled: Tudo bem, não executei a ação.
+      confirm: Confirmar
+      confirm_prompt: 'Quer que eu execute esta ação: %{title}?'
+      failure: Desculpe, não consegui concluir esta ação (%{title}). Alguém da nossa equipe pode ajudar.
+      success: 'Ação concluída: %{title}.'
+    check_in:
+      default: Posso ajudar com mais alguma coisa?
+    leads:
+      question_limit_reply: Podemos continuar buscando por aqui a melhor solução para a sua empresa.
+    order_card:
+      arrival_date_format: "%-d/%-m"
+      arrives: Chega em %{date}
+      date_format: "%-d/%-m/%Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        many: "+%{count} itens"
+        one: "+%{count} item"
+        other: "+%{count} itens"
+      title: Pedido %{order} · %{date}
+      track_package: Rastrear pacote
+      view_order: Ver pedido
+    order_status:
+      cancelled: Cancelado
+      fulfillment:
+        fulfilled: Enviado
+        in_progress: Em preparação
+        on_hold: Em espera
+        open: Ainda não enviado
+        partially_fulfilled: Parcialmente enviado
+        pending_fulfillment: Em preparação
+        request_declined: Ainda não enviado
+        restocked: Devolvido ao estoque
+        scheduled: Agendado
+        unfulfilled: Ainda não enviado
+      payment:
+        authorized: Pagamento autorizado
+        expired: Pagamento expirado
+        paid: Pago
+        partially_paid: Parcialmente pago
+        partially_refunded: Parcialmente reembolsado
+        pending: Pagamento pendente
+        refunded: Reembolsado
+        voided: Pagamento cancelado
+      shipment:
+        attempted_delivery: Tentativa de entrega
+        canceled: Envio cancelado
+        carrier_picked_up: Coletado pela transportadora
+        confirmed: Envio confirmado
+        delivered: Entregue
+        failure: Falha na entrega
+        fulfilled: Enviado
+        in_transit: Em trânsito
+        label_printed: Etiqueta impressa
+        label_purchased: Etiqueta criada
+        label_voided: Etiqueta cancelada
+        marked_as_fulfilled: Enviado
+        not_delivered: Não entregue
+        out_for_delivery: Saiu para entrega
+        picked_up: Retirado
+        ready_for_pickup: Pronto para retirada
+        submitted: Envio registrado
+    product_card:
+      recommendation: 'Este é o produto:'
+      recommendations: 'Estes são os produtos recomendados:'
+      view_product: Ver produto
+    reply_languages:
+      retry: Pode fazer a pergunta de outra forma?
+  conversations:
+    captain:
+      automation_paused: Pausei as respostas automáticas. Você pode pedir para falar com uma pessoa ou tentar novamente em alguns minutos.
+      empty_response_attachments: Envie uma mensagem curta explicando o que devo verificar.
+      empty_response_catalog_empty: Não encontrei nenhum produto correspondente no nosso catálogo atual.
+      empty_response_handoff: Não consegui concluir essa solicitação. Alguém da nossa equipe vai continuar ajudando você neste chat.
+      empty_response_unusable: Desculpe, não entendi. Pode dizer de outra forma?
+      no_handoff: Nossa equipe não pode entrar neste chat agora, mas vou continuar ajudando você por aqui. Você também pode deixar seu e-mail, e entraremos em contato.
+    messages:
+      whatsapp:
+        request_contact_info: Você gostaria de compartilhar seu número de telefone com a gente?
+    templates:
+      over_conversations_limit_message_body: Obrigado pela sua mensagem. A equipe vai responder por e-mail.

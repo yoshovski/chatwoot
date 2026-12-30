@@ -12,6 +12,10 @@ The report header names the action model resolved for the eval account (`CAPTAIN
 on, else `Llm::FeatureRouter`, so `CAPTAIN_DEFAULT_ASSISTANT_MODEL` and account settings apply) and whether reply
 schema v2 was on. On the widget the router's early welcome is part of the observed reply, as its first message.
 
+`reply_basics` covers single replies. `conversation_flow` covers what happens inside a conversation: repeated greetings, goodbyes,
+needs without a product name, the page on screen, earlier cards, objections, choices and fixes that did not help. Run both with
+`JUDGE=1`, and with `CAPTAIN_REPLY_SCHEMA_V2=on` for the follow-up checks.
+
 A run writes nothing: each case builds its account, inbox, agent, contact and conversation inside one transaction that
 is rolled back, jobs go to the ActiveJob test adapter, and knowledge searches are answered from the suite's fixture
 documents instead of Dify. Only the LLM calls leave the process.
@@ -97,6 +101,7 @@ Cases live in `suites/*.yml`. Use invented businesses only (no client names, URL
   history: [{ role: user, content: ... }, { role: assistant, content: ... }]   # earlier turns, optional
   channel: email            # default web widget
   campaign: Opener text     # the conversation started with this campaign message
+  page: { url:, title: }    # the page the visitor has open; a knowledge url gives the agent that page's facts
   scenarios: [{ title:, description:, instruction: }]
   locale: de
   message: The customer's message
@@ -108,6 +113,7 @@ Cases live in `suites/*.yml`. Use invented businesses only (no client names, URL
 Checks (`checks.rb`): `welcome_once`, `starts_with_greeting`, `greeting_first` (the greeting is the first message and
 appears once), `no_repeated_sentences`, `no_empty_bubbles`, `bubbles`, `question_bubble`, `max_questions` (question
 sentences in the whole reply), `no_click_paths`, `links_from_knowledge`, `contains_video`, `mentions_all` (a list of terms the reply
-names), `language`, `handoff`, `route`, `max_chars`, `judge` (a rubric, graded only with `JUDGE=1`) and `any_of` (a list
+names), `language`, `handoff`, `route`, `max_chars`, `if_quiet` (whether the model wrote a follow-up for a silent
+visitor; means something only with `CAPTAIN_REPLY_SCHEMA_V2=on`), `judge` (a rubric, graded only with `JUDGE=1`) and `any_of` (a list
 of checks, one of which must pass). The suite's SHA-256 in the report names exactly which
 cases ran.

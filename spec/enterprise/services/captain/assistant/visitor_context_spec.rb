@@ -28,6 +28,12 @@ RSpec.describe Captain::Assistant::VisitorContext do
     expect(context.keys).to eq([:location])
   end
 
+  it 'passes on what the page is about' do
+    context = described_class.from_state(state.merge(page_facts: { kind: 'product', title: 'Ridge 2 tent' }))
+
+    expect(context[:page_facts]).to include(title: 'Ridge 2 tent')
+  end
+
   it 'counts a visitor with an earlier conversation as returning on their first tracked visit' do
     context = described_class.from_state(website_activity: {}, visitor_history: { earlier_conversations: 2, last_conversation_status: 'open' })
 

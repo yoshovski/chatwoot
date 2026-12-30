@@ -10,6 +10,10 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "إرسال الرسالة مرة أخرى",
       "ERROR_MESSAGE": "تعذر الإرسال! حاول مرة أخرى"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "المنتجات السابقة",
+      "NEXT": "المزيد من المنتجات"
     }
   },
   "THUMBNAIL": {
@@ -23,24 +27,33 @@
     "BACK_AS_SOON_AS_POSSIBLE": "سوف نعود في أقرب وقت ممكن"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "نرد على الفور",
     "IN_A_FEW_MINUTES": "عادة نقوم بالرد خلال بضع دقائق",
     "IN_A_FEW_HOURS": "عادة نقوم بالرد خلال بضع ساعات",
     "IN_A_DAY": "عادة نقوم بالرد خلال يوم واحد",
-    "BACK_IN_HOURS": "We will be back online in {n} hour | We will be back online in {n} hours",
-    "BACK_IN_MINUTES": "We will be back online in {time} minutes",
-    "BACK_AT_TIME": "We will be back online at {time}",
-    "BACK_ON_DAY": "We will be back online on {day}",
+    "BACK_IN_HOURS": "سنكون متاحين بعد {n} ساعة | سنكون متاحين بعد {n} ساعات",
+    "BACK_IN_MINUTES": "سنكون متاحين بعد {time} دقيقة",
+    "BACK_AT_TIME": "سنكون متاحين الساعة {time}",
+    "BACK_ON_DAY": "سنكون متاحين يوم {day}",
     "BACK_TOMORROW": "سنكون متاحين غدًا للرد على استفساراتك",
-    "BACK_IN_SOME_TIME": "We will be back online in some time"
+    "BACK_IN_SOME_TIME": "سنكون متاحين بعد قليل"
   },
   "DAY_NAMES": {
-    "SUNDAY": "Sunday",
-    "MONDAY": "Monday",
-    "TUESDAY": "Tuesday",
-    "WEDNESDAY": "Wednesday",
-    "THURSDAY": "Thursday",
-    "FRIDAY": "Friday",
-    "SATURDAY": "Saturday"
+    "SUNDAY": "الأحد",
+    "MONDAY": "الاثنين",
+    "TUESDAY": "الثلاثاء",
+    "WEDNESDAY": "الأربعاء",
+    "THURSDAY": "الخميس",
+    "FRIDAY": "الجمعة",
+    "SATURDAY": "السبت"
+  },
+  "WELCOME": {
+    "TITLE": "مرحبًا 👋",
+    "DESCRIPTION": "كيف يمكننا مساعدتك اليوم؟",
+    "CHAT_DESCRIPTION": "اطرح سؤالك. نحن هنا لمساعدتك.",
+    "NAVIGATION": "التنقل في الدعم",
+    "HOME": "الرئيسية",
+    "CHAT": "المحادثة"
   },
   "START_CONVERSATION": "ابدأ المحادثة",
   "END_CONVERSATION": "إنهاء المحادثة",
@@ -48,6 +61,18 @@
   "YOU": "أنت",
   "START_NEW_CONVERSATION": "ابدأ محادثة جديدة",
   "VIEW_UNREAD_MESSAGES": "لديك رسائل غير مقروءة",
+  "MESSAGE_VIDEO": {
+    "PLAY": "تشغيل الفيديو"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "المصادر"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "فتح المحادثة",
+    "NEW_REPLY": "لديك رد جديد",
+    "MUTE": "كتم صوت الإشعارات",
+    "UNMUTE": "تشغيل صوت الإشعارات"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "عرض الرسائل الجديدة",
     "CLOSE_MESSAGES_BUTTON": "أغلق",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "تحدث الينا"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "معاينة",
+    "SAMPLE": {
+      "AGENT_NAME": "وكيل الذكاء الاصطناعي",
+      "GREETING": "مرحبًا! أنا هنا للمساعدة في الطلبات والتوصيل والإرجاع. كيف يمكنني مساعدتك؟",
+      "QUESTION": "كم يستغرق التوصيل؟",
+      "ANSWER": "تصل الطلبات عادةً خلال 2 إلى 4 أيام عمل. وسيصلك رابط التتبع بالبريد الإلكتروني فور شحن طردك.",
+      "SOURCE_TITLE": "التوصيل والشحن",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "تتبع طلبي",
+          "VALUE": "كيف يمكنني تتبع طلبي؟"
+        },
+        "RETURNS": {
+          "TITLE": "الإرجاع",
+          "VALUE": "كيف يمكنني إرجاع منتج؟"
+        }
+      }
+    }
+  },
   "POWERED_BY": "مدعوم بواسطة Chatwoot",
   "EMAIL_PLACEHOLDER": "الرجاء إدخال بريدك الإلكتروني",
   "CHAT_PLACEHOLDER": "أكتب رسالتك",
+  "SEND_MESSAGE": "إرسال الرسالة",
   "TODAY": "اليوم",
   "YESTERDAY": "الأمس",
   "PRE_CHAT_FORM": {
@@ -107,8 +153,8 @@
     "ARIA_LABEL": "أداة اختيار الايموجي"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
+    "SEARCH_EMOJI": "البحث عن إيموجي…",
+    "FREQUENTLY_USED": "الأكثر استخدامًا",
     "NO_EMOJI": "لا يوجد إيموجي يطابق بحثك"
   },
   "CSAT": {
@@ -150,7 +196,8 @@
     },
     "fallback": {
       "CONTENT": "قام بمشاركة رابط"
-    }
+    },
+    "REMOVE": "إزالة المرفق"
   },
   "FOOTER_REPLY_TO": {
     "REPLY_TO": "الرد على:"

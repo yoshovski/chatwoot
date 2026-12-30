@@ -49,7 +49,7 @@ class Captain::Conversation::LeadOfferService
   def valid_proposal(output)
     return unless output.is_a?(Hash)
 
-    offer = output['offer'].to_s.strip
+    offer = Captain::Conversation::ShownContent.strip(output['offer']).strip
     return unless offer.length.between?(1, Captain::Behaviour::CHECK_IN_MAX_LENGTH)
     return if Captain::ReplyPolicy.new(@assistant).unsafe?(offer)
     return if Captain::Conversation::CustomerLocale.mismatch?(offer, reply_locale)
@@ -90,7 +90,7 @@ class Captain::Conversation::LeadOfferService
       account_id: @assistant.account_id, model: Captain::Conversation::CheckInService.model,
       timeout: Captain::Behaviour::CHECK_IN_TIMEOUT_SECONDS
     ).with_schema(Captain::LeadOfferSchema.for(lead_types)).with_params(max_tokens: 400).with_instructions(
-      [INSTRUCTIONS, Captain::Conversation::CustomerLocale.instruction(reply_locale)].join("\n")
+      [INSTRUCTIONS, check_in_state.voice, Captain::Conversation::CustomerLocale.instruction(reply_locale)].join("\n")
     )
   end
 

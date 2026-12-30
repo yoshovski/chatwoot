@@ -1,0 +1,88 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+ml:
+  captain:
+    action_confirmation:
+      cancel: റദ്ദാക്കുക
+      cancelled: ശരി, ഞാൻ അത് ചെയ്തില്ല.
+      confirm: സ്ഥിരീകരിക്കുക
+      confirm_prompt: 'ഞാൻ ഇത് ചെയ്യട്ടെ: %{title}?'
+      failure: ക്ഷമിക്കണം, അത് പൂർത്തിയാക്കാൻ എനിക്കായില്ല (%{title}). ഞങ്ങളുടെ ടീമിലെ ഒരാൾക്ക് സഹായിക്കാനാകും.
+      success: 'പൂർത്തിയായി: %{title}.'
+    check_in:
+      default: മറ്റെന്തെങ്കിലും സഹായം ആവശ്യമുണ്ടോ?
+    leads:
+      question_limit_reply: നിങ്ങളുടെ ബിസിനസ്സിന് അനുയോജ്യമായ സജ്ജീകരണം കണ്ടെത്താൻ നമുക്ക് ഇവിടെ തുടരാം.
+    order_card:
+      arrival_date_format: "%-d/%-m"
+      arrives: 'എത്തുന്നത്: %{date}'
+      date_format: "%-d/%-m/%Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        one: "+%{count} ഉൽപ്പന്നം കൂടി"
+        other: "+%{count} ഉൽപ്പന്നങ്ങൾ കൂടി"
+      title: ഓർഡർ %{order} · %{date}
+      track_package: പാക്കേജ് ട്രാക്ക് ചെയ്യുക
+      view_order: ഓർഡർ കാണുക
+    order_status:
+      cancelled: റദ്ദാക്കി
+      fulfillment:
+        fulfilled: അയച്ചു
+        in_progress: തയ്യാറാക്കുന്നു
+        on_hold: താൽക്കാലികമായി നിർത്തി
+        open: ഇതുവരെ അയച്ചിട്ടില്ല
+        partially_fulfilled: ഭാഗികമായി അയച്ചു
+        pending_fulfillment: തയ്യാറാക്കുന്നു
+        request_declined: ഇതുവരെ അയച്ചിട്ടില്ല
+        restocked: സ്റ്റോക്കിലേക്ക് തിരികെ ചേർത്തു
+        scheduled: ഷെഡ്യൂൾ ചെയ്തു
+        unfulfilled: ഇതുവരെ അയച്ചിട്ടില്ല
+      payment:
+        authorized: പേയ്‌മെന്റിന് അനുമതി ലഭിച്ചു
+        expired: പേയ്‌മെന്റ് കാലഹരണപ്പെട്ടു
+        paid: പണമടച്ചു
+        partially_paid: ഭാഗികമായി പണമടച്ചു
+        partially_refunded: ഭാഗികമായി റീഫണ്ട് ചെയ്തു
+        pending: പേയ്‌മെന്റ് ബാക്കിയുണ്ട്
+        refunded: റീഫണ്ട് ചെയ്തു
+        voided: പേയ്‌മെന്റ് അസാധുവാക്കി
+      shipment:
+        attempted_delivery: ഡെലിവറിക്ക് ശ്രമിച്ചു
+        canceled: ഷിപ്പ്‌മെന്റ് റദ്ദാക്കി
+        carrier_picked_up: കൊറിയർ കൈപ്പറ്റി
+        confirmed: ഷിപ്പ്‌മെന്റ് സ്ഥിരീകരിച്ചു
+        delivered: ഡെലിവർ ചെയ്തു
+        failure: ഡെലിവറി പരാജയപ്പെട്ടു
+        fulfilled: അയച്ചു
+        in_transit: വഴിയിലാണ്
+        label_printed: ലേബൽ പ്രിന്റ് ചെയ്തു
+        label_purchased: ലേബൽ തയ്യാറാക്കി
+        label_voided: ലേബൽ അസാധുവാക്കി
+        marked_as_fulfilled: അയച്ചു
+        not_delivered: ഡെലിവർ ചെയ്തിട്ടില്ല
+        out_for_delivery: ഡെലിവറിക്കായി പുറപ്പെട്ടു
+        picked_up: കൈപ്പറ്റി
+        ready_for_pickup: കൈപ്പറ്റാൻ തയ്യാറാണ്
+        submitted: ഷിപ്പ്‌മെന്റ് സമർപ്പിച്ചു
+    product_card:
+      recommendation: 'ഇതാ ഉൽപ്പന്നം:'
+      recommendations: 'ശുപാർശ ചെയ്യുന്ന ഉൽപ്പന്നങ്ങൾ ഇതാ:'
+      view_product: ഉൽപ്പന്നം കാണുക
+    reply_languages:
+      retry: അത് മറ്റൊരു രീതിയിൽ ചോദിക്കാമോ?
+  conversations:
+    activity:
+      auto_resolution_message: കുറച്ച് സമയമായി പ്രവർത്തനമൊന്നും ഇല്ലാത്തതിനാൽ ഈ സംഭാഷണം അവസാനിപ്പിക്കുന്നു. കൂടുതൽ സഹായം ആവശ്യമെങ്കിൽ ദയവായി ഒരു പുതിയ സംഭാഷണം ആരംഭിക്കുക.
+    captain:
+      automation_paused: സ്വയമേവയുള്ള മറുപടികൾ ഞാൻ താൽക്കാലികമായി നിർത്തി. ഞങ്ങളുടെ ടീമിലെ ഒരാളോട് സംസാരിക്കാൻ ആവശ്യപ്പെടാം, അല്ലെങ്കിൽ കുറച്ച് മിനിറ്റിന് ശേഷം വീണ്ടും ശ്രമിക്കാം.
+      empty_response_attachments: എന്താണ് പരിശോധിക്കേണ്ടതെന്ന് ഒരു ചെറിയ സന്ദേശത്തിൽ അറിയിക്കുക.
+      empty_response_catalog_empty: ഞങ്ങളുടെ നിലവിലെ കാറ്റലോഗിൽ യോജിക്കുന്ന ഉൽപ്പന്നം കണ്ടെത്താനായില്ല.
+      empty_response_handoff: ആ അഭ്യർത്ഥന പൂർത്തിയാക്കാൻ എനിക്കായില്ല. ഞങ്ങളുടെ ടീമിലെ ഒരാൾ ഈ ചാറ്റിൽ തുടർന്നും സഹായിക്കും.
+      empty_response_unusable: ക്ഷമിക്കണം, എനിക്ക് മനസ്സിലായില്ല. മറ്റൊരു രീതിയിൽ പറയാമോ?
+      handoff: കൂടുതൽ സഹായത്തിനായി മറ്റൊരു ഏജന്റിലേക്ക് മാറ്റുന്നു.
+      no_handoff: ഞങ്ങളുടെ ടീമിന് ഇപ്പോൾ ഈ ചാറ്റിൽ ചേരാനാകില്ല, പക്ഷേ ഞാൻ ഇവിടെ തുടർന്നും സഹായിക്കാം. നിങ്ങളുടെ ഇമെയിൽ വിലാസം നൽകിയാൽ ഞങ്ങൾ പിന്നീട് ബന്ധപ്പെടാം.
+    messages:
+      whatsapp:
+        request_contact_info: നിങ്ങളുടെ ഫോൺ നമ്പർ ഞങ്ങളുമായി പങ്കിടാമോ?
+    templates:
+      csat_input_message_body: ദയവായി സംഭാഷണം റേറ്റുചെയ്യുക
+      over_conversations_limit_message_body: നിങ്ങളുടെ സന്ദേശത്തിന് നന്ദി. ഞങ്ങളുടെ ടീം ഇമെയിൽ വഴി മറുപടി നൽകും.

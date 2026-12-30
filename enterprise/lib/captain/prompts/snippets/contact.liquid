@@ -12,7 +12,7 @@
 {% endif -%}
 {% if contact.additional_attributes -%}
   {% for attribute in contact.additional_attributes -%}
-  {% unless attribute[0] == 'lead_capture_receipt' -%}
+  {% unless attribute[0] == 'lead_capture_receipt' or attribute[0] contains 'at_ip' -%}
 - {{ attribute[0] }}: {{ attribute[1] }}
   {% endunless -%}
   {% endfor -%}

@@ -10,28 +10,33 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "Trimiteți din nou un mesaj",
       "ERROR_MESSAGE": "Nu s-a putut trimite! Încearcă din nou"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "Produse anterioare",
+      "NEXT": "Mai multe produse"
     }
   },
   "THUMBNAIL": {
     "AUTHOR": {
-      "NOT_AVAILABLE": "Not available"
+      "NOT_AVAILABLE": "Indisponibil"
     }
   },
   "TEAM_AVAILABILITY": {
     "ONLINE": "Suntem online",
     "OFFLINE": "Suntem plecați în acest moment",
-    "BACK_AS_SOON_AS_POSSIBLE": "We will be back as soon as possible"
+    "BACK_AS_SOON_AS_POSSIBLE": "Revenim cât mai curând posibil"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "Răspundem imediat",
     "IN_A_FEW_MINUTES": "De obicei, răspunsurile în câteva minute",
     "IN_A_FEW_HOURS": "De obicei, răspunsurile în câteva ore",
     "IN_A_DAY": "De obicei, răspunsurile într-o zi",
-    "BACK_IN_HOURS": "We will be back online in {n} hour | We will be back online in {n} hours",
-    "BACK_IN_MINUTES": "We will be back online in {time} minutes",
-    "BACK_AT_TIME": "We will be back online at {time}",
-    "BACK_ON_DAY": "We will be back online on {day}",
-    "BACK_TOMORROW": "We will be back online tomorrow",
-    "BACK_IN_SOME_TIME": "We will be back online in some time"
+    "BACK_IN_HOURS": "Revenim online peste {n} oră | Revenim online peste {n} ore",
+    "BACK_IN_MINUTES": "Revenim online peste {time} min",
+    "BACK_AT_TIME": "Revenim online la {time}",
+    "BACK_ON_DAY": "Revenim online {day}",
+    "BACK_TOMORROW": "Revenim online mâine",
+    "BACK_IN_SOME_TIME": "Revenim online în curând"
   },
   "DAY_NAMES": {
     "SUNDAY": "Duminică",
@@ -42,12 +47,32 @@
     "FRIDAY": "Vineri",
     "SATURDAY": "Sâmbătă"
   },
+  "WELCOME": {
+    "TITLE": "Bună 👋",
+    "DESCRIPTION": "Cu ce te putem ajuta astăzi?",
+    "CHAT_DESCRIPTION": "Pune o întrebare. Suntem aici să te ajutăm.",
+    "NAVIGATION": "Navigare asistență",
+    "HOME": "Acasă",
+    "CHAT": "Chat"
+  },
   "START_CONVERSATION": "Începe conversația",
   "END_CONVERSATION": "Terminați conversația",
   "CONTINUE_CONVERSATION": "Continuați conversația",
   "YOU": "You",
   "START_NEW_CONVERSATION": "Începeți o conversație nouă",
-  "VIEW_UNREAD_MESSAGES": "You have unread messages",
+  "VIEW_UNREAD_MESSAGES": "Ai mesaje necitite",
+  "MESSAGE_VIDEO": {
+    "PLAY": "Redă videoclipul"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "Surse"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "Deschide chatul",
+    "NEW_REPLY": "Ai un răspuns nou",
+    "MUTE": "Dezactivează sunetul notificărilor",
+    "UNMUTE": "Activează sunetul notificărilor"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "Vezi mesajele noi",
     "CLOSE_MESSAGES_BUTTON": "Închide",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "Discută cu noi"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "Previzualizare",
+    "SAMPLE": {
+      "AGENT_NAME": "Agent AI",
+      "GREETING": "Bună! Sunt aici să te ajut cu comenzi, livrări și retururi. Ce pot face pentru tine?",
+      "QUESTION": "Cât durează livrarea?",
+      "ANSWER": "De obicei, comenzile ajung în 2-4 zile lucrătoare. Primești pe e-mail un link de urmărire imediat ce coletul este expediat.",
+      "SOURCE_TITLE": "Livrare și expediere",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "Urmărirea comenzii",
+          "VALUE": "Cum îmi pot urmări comanda?"
+        },
+        "RETURNS": {
+          "TITLE": "Retururi",
+          "VALUE": "Cum pot returna un produs?"
+        }
+      }
+    }
+  },
   "POWERED_BY": "Oferit de Chatwoot",
   "EMAIL_PLACEHOLDER": "Te rugăm să introduci adresa de e-mail",
   "CHAT_PLACEHOLDER": "Scrie mesajul tău",
+  "SEND_MESSAGE": "Trimite mesajul",
   "TODAY": "Astăzi",
   "YESTERDAY": "Ieri",
   "PRE_CHAT_FORM": {
@@ -79,10 +125,10 @@
         "LABEL": "Număr de telefon",
         "PLACEHOLDER": "Te rugăm să introduci numărul de telefon",
         "REQUIRED_ERROR": "Numărul de telefon este obligatoriu",
-        "DIAL_CODE_VALID_ERROR": "Please select a country code",
-        "VALID_ERROR": "Please enter a valid phone number",
+        "DIAL_CODE_VALID_ERROR": "Te rugăm să selectezi un cod de țară",
+        "VALID_ERROR": "Te rugăm să introduci un număr de telefon valid",
         "DROPDOWN_EMPTY": "Niciun rezultat găsit",
-        "DROPDOWN_SEARCH": "Search country"
+        "DROPDOWN_SEARCH": "Caută țara"
       },
       "MESSAGE": {
         "LABEL": "Mesaj",
@@ -93,7 +139,7 @@
     "CAMPAIGN_HEADER": "Vă rugăm să furnizați numele și e-mailul înainte de a începe conversația",
     "IS_REQUIRED": "este obligatoriu",
     "REQUIRED": "Necesar",
-    "REGEX_ERROR": "Please provide a valid input"
+    "REGEX_ERROR": "Te rugăm să introduci o valoare validă"
   },
   "FILE_SIZE_LIMIT": "Fisierul depaseste limita de {MAXIMUM_FILE_UPLOAD_SIZE} atasamente",
   "CHAT_FORM": {
@@ -104,11 +150,11 @@
   "EMOJI": {
     "PLACEHOLDER": "Caută emoji-uri",
     "NOT_FOUND": "Niciun emoji nu corespunde căutării tale",
-    "ARIA_LABEL": "Emoji picker"
+    "ARIA_LABEL": "Selector de emoji"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
+    "SEARCH_EMOJI": "Caută emoji…",
+    "FREQUENTLY_USED": "Folosite frecvent",
     "NO_EMOJI": "Niciun emoji nu corespunde căutării tale"
   },
   "CSAT": {
@@ -128,9 +174,9 @@
     }
   },
   "PORTAL": {
-    "POPULAR_ARTICLES": "Popular Articles",
+    "POPULAR_ARTICLES": "Articole populare",
     "VIEW_ALL_ARTICLES": "Vezi toate articolele",
-    "IFRAME_LOAD_ERROR": "There was an error loading the article, please refresh the page and try again."
+    "IFRAME_LOAD_ERROR": "A apărut o eroare la încărcarea articolului. Reîncarcă pagina și încearcă din nou."
   },
   "ATTACHMENTS": {
     "image": {
@@ -150,9 +196,10 @@
     },
     "fallback": {
       "CONTENT": "a partajat un URL"
-    }
+    },
+    "REMOVE": "Elimină atașamentul"
   },
   "FOOTER_REPLY_TO": {
-    "REPLY_TO": "Replying to:"
+    "REPLY_TO": "Răspuns la:"
   }
 }
