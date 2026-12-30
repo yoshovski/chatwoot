@@ -352,4 +352,55 @@ RSpec.describe Captain::Conversation::ContactCaptureService, type: :service do
       expect { service.post_form_if_needed! }.to change(conversation.messages, :count).by(1)
     end
   end
+
+  describe '#show_form_again!' do
+    def write(text)
+      create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :incoming,
+                       sender: conversation.contact, content: text)
+    end
+
+    def forms = conversation.messages.where(content_type: :form)
+
+    before { conversation.contact.update!(email: nil) }
+
+    it 'returns after two more messages of the visitor, three times at most' do
+      service.post_form_if_needed!
+      write('Do you have batteries?')
+      expect(service.show_form_again!).to be_nil
+
+      write('And what does shipping to Kosovo cost?')
+      expect { service.show_form_again! }.to change(forms, :count).from(1).to(2)
+
+      4.times do
+        write('Still there?')
+        service.show_form_again!
+      end
+      expect(forms.count).to eq(3)
+    end
+
+    it 'stays away when the visitor typed an address that another contact has' do
+      create(:contact, account: account, email: 'ann@example.com')
+      service.capture_typed_email!(write('Please write to ann@example.com'))
+      write('And what does shipping cost?')
+
+      expect(conversation.contact.reload.email).to be_nil
+      expect(service).not_to be_may_show_form_again
+    end
+
+    it 'leaves a lead form that is still open alone' do
+      allow(Captain::Leads::FollowupFormService).to receive(:new).and_return(instance_double(Captain::Leads::FollowupFormService, pending?: true))
+
+      expect(service).not_to be_may_show_form_again
+    end
+
+    it 'stays away once an address is known, and after a refusal' do
+      expect(service).to be_may_show_form_again
+      conversation.contact.update!(email: 'ann@example.com')
+      expect(service).not_to be_may_show_form_again
+
+      conversation.contact.update!(email: nil)
+      write('No emails please')
+      expect(service).not_to be_may_show_form_again
+    end
+  end
 end

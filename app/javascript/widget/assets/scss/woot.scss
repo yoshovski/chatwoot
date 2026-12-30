@@ -56,7 +56,8 @@ body {
 }
 
 .is-flat-design {
-  .chat-bubble {
+  .chat-bubble,
+  .chat-card {
     border-radius: 0 !important;
     box-shadow: none;
   }

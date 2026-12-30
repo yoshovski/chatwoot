@@ -23,7 +23,7 @@ RSpec.describe Captain::Evals::Suite do
   it 'loads conversation_flow, with a page or history for every case that needs one' do
     cases = described_class.load('conversation_flow').cases
 
-    expect(cases.pluck('id')).to eq((1..10).map { |number| format('F%02d', number) })
+    expect(cases.pluck('id')).to eq((1..12).map { |number| format('F%02d', number) })
     expect(cases.select { |test_case| test_case['page'] }.pluck('id')).to eq(%w[F05 F10])
   end
 

@@ -239,6 +239,25 @@ RSpec.describe Widget::AttentionService do
     expect(service.perform(kind: 'check_in', message_id: exchange('answer_complete').id)).to be_nil
   end
 
+  context 'when the conversation was handed over' do
+    before do
+      assistant.update!(config: { 'continue_while_waiting' => true })
+      conversation.update!(status: :open)
+      conversation.update!(status_changed_at: 5.minutes.ago)
+    end
+
+    it 'follows up while a colleague is awaited' do
+      expect(follow_up('check_in', exchange('answer_complete'))).to be_present
+    end
+
+    it 'stays quiet once a colleague answered, also after a later reply of the assistant' do
+      create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :outgoing,
+                       sender: create(:user, account: account), created_at: 2.minutes.ago)
+
+      expect(follow_up('check_in', exchange('answer_complete'))).to be_nil
+    end
+  end
+
   it 'grants nothing while a human owns the conversation' do
     reply = exchange('answer_complete')
     conversation.update!(status: :open)

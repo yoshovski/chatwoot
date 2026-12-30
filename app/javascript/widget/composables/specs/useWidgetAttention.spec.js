@@ -10,7 +10,12 @@ vi.mock('widget/helpers/utils', () => ({
   IFrameHelper: { isIFrame: () => true, sendMessage: vi.fn() },
 }));
 
-const showChat = ({ nudgeReady, route = 'messages', open = true }) => {
+const showChat = ({
+  nudgeReady,
+  route = 'messages',
+  open = true,
+  status = 'pending',
+}) => {
   const seconds = Date.now() / 1000;
   const messages = reactive({
     1: { id: 1, message_type: 0, content: 'a tent', created_at: seconds - 2 },
@@ -34,7 +39,7 @@ const showChat = ({ nudgeReady, route = 'messages', open = true }) => {
       getters: {
         'conversation/getConversation': messages,
         'conversation/getIsAgentTyping': false,
-        'conversationAttributes/getConversationParams': { status: 'pending' },
+        'conversationAttributes/getConversationParams': { status },
         'appConfig/getIsWidgetOpen': open,
       },
     },
@@ -73,6 +78,17 @@ describe('startWidgetAttention', () => {
     await flushPromises();
     expect(claims()).toEqual([['question', { messageId: 2 }]]);
     expect(IFrameHelper.sendMessage).not.toHaveBeenCalled();
+  });
+
+  it('also follows up while a colleague is awaited, but not in a closed conversation', async () => {
+    showChat({ nudgeReady: true, status: 'open' });
+    await vi.advanceTimersByTimeAsync(21000);
+    expect(claims()).toHaveLength(1);
+
+    requestAttention.mockClear();
+    showChat({ nudgeReady: true, status: 'resolved' });
+    await vi.advanceTimersByTimeAsync(21000);
+    expect(claims()).toHaveLength(0);
   });
 
   it('leaves a waiting question alone when nothing was written for it', async () => {

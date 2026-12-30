@@ -11,7 +11,7 @@ RSpec.describe Captain::ReplyPolicy do
   it 'enforces restrictions after generation, including greetings and optional questions' do
     ['€49', '49 USD', 'https://example.org', 'I booked an appointment.', 'We refunded the charge.', 'I saved your details.'].each do |claim|
       response = { 'welcome' => claim, 'response' => 'Answer', 'suggested_replies' => ['Pay'] }
-      expect(policy.enforce!(response, {})['response']).to eq(policy.fallback)
+      expect(policy.enforce!(response, {})).to include('response' => policy.fallback, 'reply_replaced' => true)
       expect(response['suggested_replies']).to be_empty
     end
     expect(policy.enforce!({ 'follow_up' => { 'kind' => 'clarification' } }, {})).to have_key('follow_up')

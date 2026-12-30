@@ -1,3 +1,4 @@
+import { reactive } from 'vue';
 import { mount } from '@vue/test-utils';
 import AgentMessageBubble from '../AgentMessageBubble.vue';
 
@@ -54,5 +55,58 @@ describe('AgentMessageBubble with suggestion buttons', () => {
     expect(wrapper.find('figure img').attributes('alt')).toBe(
       'The service account permissions'
     );
+  });
+});
+
+describe('AgentMessageBubble with a contact form', () => {
+  const form = { type: 'contact_capture', items: [] };
+  const mountForm = (messages, attributes = form) =>
+    mount(AgentMessageBubble, {
+      props: {
+        message: 'Leave your email and we will answer there.',
+        contentType: 'form',
+        messageType: 1,
+        messageId: 5,
+        messageContentAttributes: attributes,
+      },
+      global: {
+        mocks: {
+          $t: key => key,
+          $store: { getters: { 'conversation/getConversation': messages } },
+        },
+        stubs: { ChatForm: true },
+      },
+    });
+
+  it('keeps only the newest form open', () => {
+    const current = { 5: { id: 5, content_attributes: form } };
+    expect(
+      mountForm(current).findComponent({ name: 'ChatForm' }).exists()
+    ).toBe(true);
+
+    const replaced = mountForm({
+      ...current,
+      9: { id: 9, content_attributes: form },
+    });
+    expect(replaced.findComponent({ name: 'ChatForm' }).exists()).toBe(false);
+    expect(replaced.text()).toContain('Leave your email');
+  });
+
+  it('never takes away a form the visitor is filling in, nor one with another purpose', async () => {
+    const newer = { 9: { id: 9, content_attributes: form } };
+    const lead = mountForm(newer, { ...form, purpose: 'business_followup' });
+    expect(lead.findComponent({ name: 'ChatForm' }).exists()).toBe(true);
+
+    const formAfterNewer = async start => {
+      const messages = reactive({});
+      const wrapper = mountForm(messages);
+      if (start)
+        wrapper.findComponent({ name: 'ChatForm' }).vm.$emit('started');
+      Object.assign(messages, newer);
+      await wrapper.vm.$nextTick();
+      return wrapper.findComponent({ name: 'ChatForm' }).exists();
+    };
+    expect(await formAfterNewer(false)).toBe(false);
+    expect(await formAfterNewer(true)).toBe(true);
   });
 });

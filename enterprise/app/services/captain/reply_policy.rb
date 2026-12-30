@@ -151,8 +151,9 @@ class Captain::ReplyPolicy
     Rails.logger.warn "[Captain][ReplyPolicy] replaced_reply assistant_id=#{@assistant.id}"
     text = fallback(state&.dig(Captain::Conversation::CustomerLocale::STATE_KEY))
     response.except!(Captain::Conversation::ScenarioProgress::KEY, 'welcome', 'follow_up', 'if_quiet', 'product_handles',
-                     'reasoning', 'separate_parts')
-    response.merge!('response' => text, 'response_parts' => [{ 'text' => text, 'citation_indexes' => [] }], 'suggested_replies' => [])
+                     'reasoning', 'separate_parts', 'show_contact_form')
+    response.merge!('response' => text, 'response_parts' => [{ 'text' => text, 'citation_indexes' => [] }], 'suggested_replies' => [],
+                    'reply_replaced' => true)
   end
 
   private

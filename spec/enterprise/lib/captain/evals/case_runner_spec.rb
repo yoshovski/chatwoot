@@ -114,6 +114,19 @@ RSpec.describe Captain::Evals::CaseRunner do
     expect(seen[:scenarios]).to eq(['Company size'])
   end
 
+  it 'runs a waiting case after the handoff, with the contact form available' do
+    flow = Captain::Evals::Suite.load('conversation_flow')
+    allow(runner).to receive(:generate_response) do
+      waiting = Captain::Conversation::OwnershipService.new(conversation: seen[:conversation], assistant: seen[:assistant]).waiting?
+      capture = Captain::Conversation::ContactCaptureService.new(conversation: seen[:conversation], assistant: seen[:assistant])
+      seen.merge!(waiting: waiting, form: capture.may_show_form_again?)
+      response
+    end
+    described_class.new(suite: flow, test_case: flow.cases(only: ['F11']).first).run
+
+    expect(seen).to include(waiting: true, form: true)
+  end
+
   it 'reports a runner error instead of composing' do
     allow(runner).to receive(:generate_response).and_return({ 'error' => 'boom' })
 

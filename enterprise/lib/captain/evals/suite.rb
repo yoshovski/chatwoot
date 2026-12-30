@@ -3,7 +3,7 @@ require 'digest'
 # A YAML file of invented conversations and the checks their replies must pass. See README.md for the format.
 class Captain::Evals::Suite
   DIRECTORY = Rails.root.join('enterprise/lib/captain/evals/suites')
-  CASE_KEYS = %w[id title settings message history channel campaign page routing locale contact_name scenarios expect].freeze
+  CASE_KEYS = %w[id title settings message history channel campaign page routing locale contact_name scenarios waiting expect].freeze
 
   class Invalid < StandardError; end
 

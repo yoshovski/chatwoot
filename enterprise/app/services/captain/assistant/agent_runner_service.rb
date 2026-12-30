@@ -221,14 +221,23 @@ class Captain::Assistant::AgentRunnerService # rubocop:disable Metrics/ClassLeng
       separate_parts: !reply_suggestion? && @assistant.separate_parts_requested?,
       welcome: ai_welcome?,
       follow_up: Captain::ResponseSchema.v2?(@assistant.account_id),
+      contact_form: contact_form_possible?,
       if_quiet: nudge_possible?
     )
   end
 
-  # Part of schema v2, and only where it can be shown: a website chat the assistant still owns.
+  # The handoff itself shows the form; this is for the replies after it, while no colleague has answered.
+  def contact_form_possible?
+    return @contact_form_possible if defined?(@contact_form_possible)
+
+    @contact_form_possible = !reply_suggestion? && website_chat? && waiting_for_human? &&
+                             Captain::Conversation::ContactCaptureService.new(conversation: @conversation, assistant: @assistant).may_show_form_again?
+  end
+
+  # Part of schema v2, and only where it can be shown: a website chat, also while the visitor waits for a colleague.
   def nudge_possible?
     return false unless Captain::ResponseSchema.v2?(@assistant.account_id)
-    return false if reply_suggestion? || waiting_for_human? || !website_chat?
+    return false if reply_suggestion? || !website_chat?
 
     @assistant.config['widget_attention_enabled'] != false && Captain::ReplyPolicy.new(@assistant).reminder?
   end

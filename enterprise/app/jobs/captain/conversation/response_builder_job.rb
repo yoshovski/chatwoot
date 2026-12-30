@@ -259,7 +259,9 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
       next if captain_v2_enabled? && newer_customer_message_arrived?
 
       preserve_waiting = delegate_ownership_service.waiting?
-      message = create_messages(preserve_waiting_since: preserve_waiting)
+      form_next = contact_form_next?
+      message = create_messages(preserve_waiting_since: preserve_waiting, quiet: form_next)
+      show_contact_form_again if form_next
       Rails.logger.info("[CAPTAIN][ResponseBuilderJob] Incrementing response usage for #{account.id}")
       account.increment_response_usage
     end
@@ -335,7 +337,7 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
     # HandoffTool already ran bot_handoff! + OOO inside the agent loop. Preserve
     # waiting_since so this message doesn't clear the timestamp it left in place.
     I18n.with_locale(@assistant.account.locale) do
-      answer = create_messages(preserve_waiting_since: true) if deliverable_v2_handoff_answer?
+      answer = create_messages(preserve_waiting_since: true, quiet: true) if deliverable_v2_handoff_answer?
       # A delivered answer already tells the customer a colleague will continue.
       @handoff_message = answer || create_handoff_message(preserve_waiting_since: true)
       ensure_handoff_note_ordering(@handoff_message) if @handoff_message
@@ -364,7 +366,7 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
   def handoff_reply(custom_message)
     return create_outgoing_message(custom_message, preserve_waiting_since: true) if custom_message.present?
 
-    create_messages(preserve_waiting_since: true)
+    create_messages(preserve_waiting_since: true, quiet: true)
   end
 
   # When a pending conversation has a declared transfer but no completed tool
@@ -545,6 +547,24 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
       conversation: @conversation,
       assistant: @assistant
     ).trigger_contact_capture_form!(triggering_message: responding_to_customer_message, locale: reply_locale)
+  end
+
+  # The model asks for the form, or promises a colleague although one is awaited already. "Could you try asking that another
+  # way?" stands for a reply that was not sent, and promises nothing.
+  def contact_form_next?
+    return false if @response['reply_replaced']
+    return false unless captain_v2_enabled? && inbox.web_widget? && waiting_for_human?
+    return false unless @response['show_contact_form'] == true || v2_handoff_declared?
+
+    contact_capture_service.may_show_form_again?
+  end
+
+  def show_contact_form_again
+    contact_capture_service.show_form_again!(triggering_message: responding_to_customer_message, locale: reply_locale)
+  end
+
+  def contact_capture_service
+    Captain::Conversation::ContactCaptureService.new(conversation: @conversation, assistant: @assistant)
   end
 
   def responding_to_customer_message

@@ -74,7 +74,8 @@ module Captain::Assistant::RunnerStateHelper
 
     # While a handoff already waits for a colleague, only the ownership state applies.
     policy = handoff_policy.prompt_instruction unless ownership_service.waiting?
-    [ownership_service.prompt_instruction, policy].compact.join("\n").presence
+    contact_form = contact_form_possible? if website_chat?
+    [ownership_service.prompt_instruction(contact_form: contact_form), policy].compact.join("\n").presence
   end
 
   def handoff_tool_disabled?

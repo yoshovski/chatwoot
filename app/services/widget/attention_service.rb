@@ -69,7 +69,7 @@ class Widget::AttentionService
 
   def idle_eligible?(kind)
     return false if @session.snoozed? || cue_cooling_down?
-    return false unless @conversation.pending? && latest_reply? && assistant_eligible?(kind)
+    return false unless latest_reply? && assistant_eligible?(kind)
 
     kind == 'check_in' ? check_in_available? : @session.question_count < MAX_QUESTIONS
   end

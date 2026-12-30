@@ -146,9 +146,11 @@ export default {
           !['form', 'input_csat'].includes(this.contentType))
       );
     },
+    // A click is stored on the message that holds the buttons, so a reply to it refers to that message.
     responseMessage() {
+      const { id } = this.message;
       if (this.messageContentAttributes.submitted_email) {
-        return { content: this.messageContentAttributes.submitted_email };
+        return { id, content: this.messageContentAttributes.submitted_email };
       }
 
       if (this.messageContentAttributes.submitted_values) {
@@ -157,9 +159,15 @@ export default {
             this.messageContentAttributes.submitted_values;
           // Suggestion buttons show a short title and send their value, the full question.
           if (this.messageContentAttributes.submit_value) {
-            return { content: selectionOption.value || selectionOption.title };
+            return {
+              id,
+              content: selectionOption.value || selectionOption.title,
+            };
           }
-          return { content: selectionOption.title || selectionOption.value };
+          return {
+            id,
+            content: selectionOption.title || selectionOption.value,
+          };
         }
       }
       return '';
@@ -210,14 +218,14 @@ export default {
 
 <template>
   <div
-    class="agent-message-wrap group"
+    class="agent-message-wrap"
     :class="{
       'has-response': hasRecordedResponse || isASubmittedForm,
     }"
   >
     <div
       v-if="!isASubmittedForm"
-      class="agent-message"
+      class="agent-message group"
       :class="{ 'has-carousel': isCards }"
     >
       <div class="avatar-wrap" :class="{ '!self-start !mt-4': isOptions }">

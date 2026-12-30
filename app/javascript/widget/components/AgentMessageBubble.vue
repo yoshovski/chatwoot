@@ -50,6 +50,9 @@ export default {
       highlightContent,
     };
   },
+  data() {
+    return { isFormStarted: false };
+  },
   computed: {
     isTemplate() {
       return this.messageType === 3;
@@ -65,6 +68,20 @@ export default {
     },
     isForm() {
       return this.contentType === 'form';
+    },
+    // An ignored contact form can come back later in the chat, and only the newest one stays open. A form the visitor is
+    // filling in stays too, and so does one with another purpose: a lead form saves more than an address.
+    isReplacedForm() {
+      const { type, purpose } = this.messageContentAttributes || {};
+      if (type !== 'contact_capture' || this.isFormStarted) return false;
+      const messages =
+        this.$store.getters['conversation/getConversation'] || {};
+      return Object.values(messages).some(
+        ({ id, content_attributes: attributes }) =>
+          id > this.messageId &&
+          attributes?.type === type &&
+          attributes.purpose === purpose
+      );
     },
     isArticle() {
       return this.contentType === 'article';
@@ -164,13 +181,20 @@ export default {
         />
       </ChatOptions>
     </div>
+    <div
+      v-if="isForm && isReplacedForm"
+      class="chat-bubble agent bg-n-slate-3 dark:bg-n-solid-3 text-n-slate-12"
+    >
+      {{ message }}
+    </div>
     <ChatForm
-      v-if="isForm && !messageContentAttributes.submitted_values"
+      v-else-if="isForm && !messageContentAttributes.submitted_values"
       :title="message"
       :items="messageContentAttributes.items"
       :button-label="messageContentAttributes.button_label"
       :language="messageContentAttributes.contact_form_locale"
       :submitted-values="messageContentAttributes.submitted_values"
+      @started="isFormStarted = true"
       @submit="onFormSubmit"
     />
     <!-- Products arrive as one message carrying every card, so they read as a carousel rather

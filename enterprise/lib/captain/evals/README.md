@@ -103,6 +103,7 @@ Cases live in `suites/*.yml`. Use invented businesses only (no client names, URL
   campaign: Opener text     # the conversation started with this campaign message
   page: { url:, title: }    # the page the visitor has open; a knowledge url gives the agent that page's facts
   scenarios: [{ title:, description:, instruction: }]
+  waiting: true             # handed to a colleague who has not answered yet, and the visitor's email is unknown
   locale: de
   message: The customer's message
   expect:
@@ -114,6 +115,7 @@ Checks (`checks.rb`): `welcome_once`, `starts_with_greeting`, `greeting_first` (
 appears once), `no_repeated_sentences`, `no_empty_bubbles`, `bubbles`, `question_bubble`, `max_questions` (question
 sentences in the whole reply), `no_click_paths`, `links_from_knowledge`, `contains_video`, `mentions_all` (a list of terms the reply
 names), `language`, `handoff`, `route`, `max_chars`, `if_quiet` (whether the model wrote a follow-up for a silent
-visitor; means something only with `CAPTAIN_REPLY_SCHEMA_V2=on`), `judge` (a rubric, graded only with `JUDGE=1`) and `any_of` (a list
+visitor; means something only with `CAPTAIN_REPLY_SCHEMA_V2=on`), `contact_form` (whether the form for name and email returns below
+the reply, in cases with `waiting: true`), `judge` (a rubric, graded only with `JUDGE=1`) and `any_of` (a list
 of checks, one of which must pass). The suite's SHA-256 in the report names exactly which
 cases ran.

@@ -26,7 +26,7 @@ export default {
       default: () => [],
     },
   },
-  emits: ['submit'],
+  emits: ['submit', 'started'],
   setup() {
     return { formId: useId() };
   },
@@ -111,7 +111,11 @@ export default {
     <p v-if="title" class="mb-3 mt-0 text-n-slate-12">
       {{ title }}
     </p>
-    <form :novalidate="!!language" @submit.prevent="onSubmit">
+    <form
+      :novalidate="!!language"
+      @submit.prevent="onSubmit"
+      @input.once="$emit('started')"
+    >
       <div
         v-for="item in items"
         :key="item.name"
