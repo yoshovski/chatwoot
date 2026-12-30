@@ -1,0 +1,65 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+fr:
+  captain:
+    leads:
+      question_limit_reply: Nous pouvons continuer ici à chercher la solution la plus adaptée à votre entreprise.
+    order_card:
+      arrival_date_format: "%-d/%-m"
+      arrives: Arrivée prévue le %{date}
+      date_format: "%-d/%-m/%Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        many: "+%{count} autres articles"
+        one: "+%{count} autre article"
+        other: "+%{count} autres articles"
+      title: Commande %{order} · %{date}
+      track_package: Suivre le colis
+      view_order: Voir la commande
+    order_status:
+      cancelled: Annulée
+      fulfillment:
+        fulfilled: Expédiée
+        in_progress: En préparation
+        on_hold: En attente
+        open: Pas encore expédiée
+        partially_fulfilled: Partiellement expédiée
+        pending_fulfillment: En préparation
+        request_declined: Pas encore expédiée
+        restocked: Remise en stock
+        scheduled: Planifiée
+        unfulfilled: Pas encore expédiée
+      payment:
+        authorized: Paiement autorisé
+        expired: Paiement expiré
+        paid: Payée
+        partially_paid: Partiellement payée
+        partially_refunded: Partiellement remboursée
+        pending: Paiement en attente
+        refunded: Remboursée
+        voided: Paiement annulé
+      shipment:
+        attempted_delivery: Tentative de livraison
+        canceled: Expédition annulée
+        carrier_picked_up: Prise en charge par le transporteur
+        confirmed: Expédition confirmée
+        delivered: Livrée
+        failure: Échec de la livraison
+        fulfilled: Expédiée
+        in_transit: En transit
+        label_printed: Étiquette imprimée
+        label_purchased: Étiquette créée
+        label_voided: Étiquette annulée
+        marked_as_fulfilled: Expédiée
+        not_delivered: Non livrée
+        out_for_delivery: En cours de livraison
+        picked_up: Retirée
+        ready_for_pickup: Prête à être retirée
+        submitted: Expédition enregistrée
+  conversations:
+    captain:
+      automation_paused: J’ai mis les réponses automatiques en pause. Vous pouvez demander à parler à une personne ou réessayer dans quelques minutes.
+    messages:
+      whatsapp:
+        request_contact_info: Souhaitez-vous nous communiquer votre numéro de téléphone ?
+    templates:
+      over_conversations_limit_message_body: Merci pour votre message. L’équipe vous répondra par e-mail.

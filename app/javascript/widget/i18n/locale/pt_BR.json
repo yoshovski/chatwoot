@@ -1,7 +1,7 @@
 {
   "COMPONENTS": {
     "FILE_BUBBLE": {
-      "DOWNLOAD": "Download",
+      "DOWNLOAD": "Baixar",
       "UPLOADING": "Enviando..."
     },
     "FORM_BUBBLE": {
@@ -10,6 +10,10 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "Enviar mensagem novamente",
       "ERROR_MESSAGE": "Não foi possível enviar, tente novamente"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "Produtos anteriores",
+      "NEXT": "Mais produtos"
     }
   },
   "THUMBNAIL": {
@@ -23,6 +27,7 @@
     "BACK_AS_SOON_AS_POSSIBLE": "Estaremos de volta em breve"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "Respondemos na hora",
     "IN_A_FEW_MINUTES": "Normalmente responde em alguns minutos",
     "IN_A_FEW_HOURS": "Normalmente responde em algumas horas",
     "IN_A_DAY": "Normalmente responde em um dia",
@@ -42,12 +47,32 @@
     "FRIDAY": "Sexta-feira",
     "SATURDAY": "Sábado"
   },
+  "WELCOME": {
+    "TITLE": "Olá 👋",
+    "DESCRIPTION": "Como podemos ajudar você hoje?",
+    "CHAT_DESCRIPTION": "Faça uma pergunta. Estamos aqui para ajudar.",
+    "NAVIGATION": "Navegação do suporte",
+    "HOME": "Início",
+    "CHAT": "Chat"
+  },
   "START_CONVERSATION": "Iniciar Conversa",
   "END_CONVERSATION": "Finalizar Conversa",
   "CONTINUE_CONVERSATION": "Continuar conversa",
   "YOU": "Você",
   "START_NEW_CONVERSATION": "Iniciar uma nova conversa",
   "VIEW_UNREAD_MESSAGES": "Você tem mensagens não lidas",
+  "MESSAGE_VIDEO": {
+    "PLAY": "Reproduzir vídeo"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "Fontes"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "Abrir chat",
+    "NEW_REPLY": "Você tem uma nova resposta",
+    "MUTE": "Desativar som das notificações",
+    "UNMUTE": "Ativar som das notificações"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "Ver novas mensagens",
     "CLOSE_MESSAGES_BUTTON": "Fechar",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "Fale conosco no chat"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "Prévia",
+    "SAMPLE": {
+      "AGENT_NAME": "Agente de IA",
+      "GREETING": "Olá! Estou aqui para ajudar com pedidos, entregas e devoluções. O que posso fazer por você?",
+      "QUESTION": "Qual é o prazo de entrega?",
+      "ANSWER": "Os pedidos costumam chegar em 2 a 4 dias úteis. Assim que o pacote for enviado, você recebe um link de rastreamento por e-mail.",
+      "SOURCE_TITLE": "Entrega e envio",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "Rastrear meu pedido",
+          "VALUE": "Como posso rastrear meu pedido?"
+        },
+        "RETURNS": {
+          "TITLE": "Devoluções",
+          "VALUE": "Como faço para devolver um item?"
+        }
+      }
+    }
+  },
   "POWERED_BY": "Desenvolvido por Chatwoot",
   "EMAIL_PLACEHOLDER": "Por favor, insira seu e-mail",
   "CHAT_PLACEHOLDER": "Digite sua mensagem",
+  "SEND_MESSAGE": "Enviar mensagem",
   "TODAY": "Hoje",
   "YESTERDAY": "Ontem",
   "PRE_CHAT_FORM": {
@@ -150,7 +196,8 @@
     },
     "fallback": {
       "CONTENT": "compartilhou uma URL"
-    }
+    },
+    "REMOVE": "Remover anexo"
   },
   "FOOTER_REPLY_TO": {
     "REPLY_TO": "Respondendo a:"

@@ -10,44 +10,69 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "ส่งข้อความอีกครั้ง",
       "ERROR_MESSAGE": "ไม่สามารถส่งได้ ลองอีกครั้ง"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "สินค้าก่อนหน้า",
+      "NEXT": "สินค้าเพิ่มเติม"
     }
   },
   "THUMBNAIL": {
     "AUTHOR": {
-      "NOT_AVAILABLE": "Not available"
+      "NOT_AVAILABLE": "ไม่อยู่ในขณะนี้"
     }
   },
   "TEAM_AVAILABILITY": {
     "ONLINE": "เรากำลังออนไลน์",
     "OFFLINE": "เราไม่อยู่",
-    "BACK_AS_SOON_AS_POSSIBLE": "We will be back as soon as possible"
+    "BACK_AS_SOON_AS_POSSIBLE": "เราจะกลับมาโดยเร็วที่สุด"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "เราตอบกลับทันที",
     "IN_A_FEW_MINUTES": "ปกติจะตอบกลับภายในไม่กี่นาที",
     "IN_A_FEW_HOURS": "ปกติจะตอบกลับในไม่กี่ชั่วโมง",
     "IN_A_DAY": "ปกติจะตอบกลับภายใน 1 วัน",
-    "BACK_IN_HOURS": "We will be back online in {n} hour | We will be back online in {n} hours",
-    "BACK_IN_MINUTES": "We will be back online in {time} minutes",
-    "BACK_AT_TIME": "We will be back online at {time}",
-    "BACK_ON_DAY": "We will be back online on {day}",
-    "BACK_TOMORROW": "We will be back online tomorrow",
-    "BACK_IN_SOME_TIME": "We will be back online in some time"
+    "BACK_IN_HOURS": "เราจะกลับมาออนไลน์ในอีก {n} ชั่วโมง | เราจะกลับมาออนไลน์ในอีก {n} ชั่วโมง",
+    "BACK_IN_MINUTES": "เราจะกลับมาออนไลน์ในอีก {time} นาที",
+    "BACK_AT_TIME": "เราจะกลับมาออนไลน์เวลา {time}",
+    "BACK_ON_DAY": "เราจะกลับมาออนไลน์ใน{day}",
+    "BACK_TOMORROW": "เราจะกลับมาออนไลน์พรุ่งนี้",
+    "BACK_IN_SOME_TIME": "เราจะกลับมาออนไลน์ในภายหลัง"
   },
   "DAY_NAMES": {
-    "SUNDAY": "Sunday",
-    "MONDAY": "Monday",
-    "TUESDAY": "Tuesday",
-    "WEDNESDAY": "Wednesday",
-    "THURSDAY": "Thursday",
-    "FRIDAY": "Friday",
-    "SATURDAY": "Saturday"
+    "SUNDAY": "วันอาทิตย์",
+    "MONDAY": "วันจันทร์",
+    "TUESDAY": "วันอังคาร",
+    "WEDNESDAY": "วันพุธ",
+    "THURSDAY": "วันพฤหัสบดี",
+    "FRIDAY": "วันศุกร์",
+    "SATURDAY": "วันเสาร์"
+  },
+  "WELCOME": {
+    "TITLE": "สวัสดี 👋",
+    "DESCRIPTION": "วันนี้มีอะไรให้เราช่วยไหม",
+    "CHAT_DESCRIPTION": "สอบถามได้เลย เราพร้อมช่วยเหลือคุณ",
+    "NAVIGATION": "เมนูช่วยเหลือ",
+    "HOME": "หน้าแรก",
+    "CHAT": "แชต"
   },
   "START_CONVERSATION": "เริ่มการสนทนา",
   "END_CONVERSATION": "จบการสนทนา",
   "CONTINUE_CONVERSATION": "สนทนาต่อ",
   "YOU": "You",
   "START_NEW_CONVERSATION": "เริ่มการสนทนาใหม่",
-  "VIEW_UNREAD_MESSAGES": "You have unread messages",
+  "VIEW_UNREAD_MESSAGES": "คุณมีข้อความที่ยังไม่ได้อ่าน",
+  "MESSAGE_VIDEO": {
+    "PLAY": "เล่นวิดีโอ"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "แหล่งข้อมูล"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "เปิดแชต",
+    "NEW_REPLY": "คุณมีข้อความตอบกลับใหม่",
+    "MUTE": "ปิดเสียงแจ้งเตือน",
+    "UNMUTE": "เปิดเสียงแจ้งเตือน"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "ดูข้อความใหม่",
     "CLOSE_MESSAGES_BUTTON": "ปิด",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "คุยกับเรา"
   },
-  "POWERED_BY": "Powered by Chatwoot",
+  "PREVIEW": {
+    "COMPOSER_HINT": "ตัวอย่าง",
+    "SAMPLE": {
+      "AGENT_NAME": "ผู้ช่วย AI",
+      "GREETING": "สวัสดี! เราพร้อมช่วยเรื่องคำสั่งซื้อ การจัดส่ง และการคืนสินค้า มีอะไรให้ช่วยไหม",
+      "QUESTION": "จัดส่งใช้เวลานานเท่าไร",
+      "ANSWER": "โดยปกติสินค้าจะถึงภายใน 2 ถึง 4 วันทำการ คุณจะได้รับลิงก์ติดตามพัสดุทางอีเมลทันทีที่จัดส่งพัสดุ",
+      "SOURCE_TITLE": "การจัดส่งสินค้า",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "ติดตามคำสั่งซื้อ",
+          "VALUE": "ติดตามคำสั่งซื้อได้อย่างไร"
+        },
+        "RETURNS": {
+          "TITLE": "การคืนสินค้า",
+          "VALUE": "คืนสินค้าได้อย่างไร"
+        }
+      }
+    }
+  },
+  "POWERED_BY": "ขับเคลื่อนโดย Chatwoot",
   "EMAIL_PLACEHOLDER": "กรุณากรอกอีเมล์ของคุณ",
   "CHAT_PLACEHOLDER": "พิมพ์ข้อความ",
+  "SEND_MESSAGE": "ส่งข้อความ",
   "TODAY": "วันนี้",
   "YESTERDAY": "เมื่อวาน",
   "PRE_CHAT_FORM": {
@@ -72,17 +118,17 @@
       "EMAIL_ADDRESS": {
         "LABEL": "ที่อยู่อีเมล์",
         "PLACEHOLDER": "โปรดใส่อีเมล์ของคุณ",
-        "REQUIRED_ERROR": "Email Address is required",
+        "REQUIRED_ERROR": "จำเป็นต้องใส่ที่อยู่อีเมล",
         "VALID_ERROR": "กรุณากรอกที่อยู่อีเมล์ให้ถูกต้อง"
       },
       "PHONE_NUMBER": {
         "LABEL": "หมายเลขโทรศัพท์",
-        "PLACEHOLDER": "Please enter your phone number",
-        "REQUIRED_ERROR": "Phone Number is required",
-        "DIAL_CODE_VALID_ERROR": "Please select a country code",
-        "VALID_ERROR": "Please enter a valid phone number",
-        "DROPDOWN_EMPTY": "No results found",
-        "DROPDOWN_SEARCH": "Search country"
+        "PLACEHOLDER": "โปรดใส่หมายเลขโทรศัพท์ของคุณ",
+        "REQUIRED_ERROR": "จำเป็นต้องใส่หมายเลขโทรศัพท์",
+        "DIAL_CODE_VALID_ERROR": "โปรดเลือกรหัสประเทศ",
+        "VALID_ERROR": "โปรดใส่หมายเลขโทรศัพท์ให้ถูกต้อง",
+        "DROPDOWN_EMPTY": "ไม่พบผลลัพธ์",
+        "DROPDOWN_SEARCH": "ค้นหาประเทศ"
       },
       "MESSAGE": {
         "LABEL": "ข้อความ",
@@ -91,25 +137,25 @@
       }
     },
     "CAMPAIGN_HEADER": "โปรดแจ้งชื่อ และ อีเมลื ก่อนเริ่มการสนทนา",
-    "IS_REQUIRED": "is required",
+    "IS_REQUIRED": "จำเป็นต้องระบุ",
     "REQUIRED": "โปรดระบุ",
-    "REGEX_ERROR": "Please provide a valid input"
+    "REGEX_ERROR": "โปรดใส่ข้อมูลให้ถูกต้อง"
   },
   "FILE_SIZE_LIMIT": "ไฟล์ใหเกินกว่า {MAXIMUM_FILE_UPLOAD_SIZE} ที่กำหนดไว้",
   "CHAT_FORM": {
     "INVALID": {
-      "FIELD": "Invalid field"
+      "FIELD": "ข้อมูลในช่องนี้ไม่ถูกต้อง"
     }
   },
   "EMOJI": {
-    "PLACEHOLDER": "Search emojis",
-    "NOT_FOUND": "No emoji match your search",
-    "ARIA_LABEL": "Emoji picker"
+    "PLACEHOLDER": "ค้นหาอีโมจิ",
+    "NOT_FOUND": "ไม่พบอีโมจิที่ตรงกับคำค้นหา",
+    "ARIA_LABEL": "ตัวเลือกอีโมจิ"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
-    "NO_EMOJI": "No emoji match your search"
+    "SEARCH_EMOJI": "ค้นหาอีโมจิ…",
+    "FREQUENTLY_USED": "ใช้บ่อย",
+    "NO_EMOJI": "ไม่พบอีโมจิที่ตรงกับคำค้นหา"
   },
   "CSAT": {
     "TITLE": "ให้คะแนนการสนทนาครั้งนี้",
@@ -123,14 +169,14 @@
   },
   "INTEGRATIONS": {
     "DYTE": {
-      "CLICK_HERE_TO_JOIN": "Click here to join",
-      "LEAVE_THE_ROOM": "Leave the call"
+      "CLICK_HERE_TO_JOIN": "คลิกที่นี่เพื่อเข้าร่วม",
+      "LEAVE_THE_ROOM": "ออกจากการโทร"
     }
   },
   "PORTAL": {
-    "POPULAR_ARTICLES": "Popular Articles",
-    "VIEW_ALL_ARTICLES": "View all articles",
-    "IFRAME_LOAD_ERROR": "There was an error loading the article, please refresh the page and try again."
+    "POPULAR_ARTICLES": "บทความยอดนิยม",
+    "VIEW_ALL_ARTICLES": "ดูบทความทั้งหมด",
+    "IFRAME_LOAD_ERROR": "เกิดข้อผิดพลาดในการโหลดบทความ โปรดรีเฟรชหน้านี้แล้วลองอีกครั้ง"
   },
   "ATTACHMENTS": {
     "image": {
@@ -150,9 +196,10 @@
     },
     "fallback": {
       "CONTENT": "ได้เเชร์ลิ้ง"
-    }
+    },
+    "REMOVE": "ลบไฟล์แนบ"
   },
   "FOOTER_REPLY_TO": {
-    "REPLY_TO": "Replying to:"
+    "REPLY_TO": "กำลังตอบกลับ:"
   }
 }

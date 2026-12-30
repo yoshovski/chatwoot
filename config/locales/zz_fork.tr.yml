@@ -1,0 +1,84 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+tr:
+  captain:
+    action_confirmation:
+      cancel: Vazgeç
+      cancelled: Tamam, işlemi yapmadım.
+      confirm: Onayla
+      confirm_prompt: 'Şu işlemi yapmamı ister misiniz: %{title}?'
+      failure: Üzgünüm, bu işlemi tamamlayamadım (%{title}). Ekibimizden biri yardımcı olabilir.
+      success: 'Tamamlandı: %{title}.'
+    check_in:
+      default: Yardımcı olabileceğim başka bir konu var mı?
+    leads:
+      question_limit_reply: İşletmeniz için doğru çözümü burada birlikte aramaya devam edebiliriz.
+    order_card:
+      arrival_date_format: "%-d.%-m"
+      arrives: 'Tahmini teslimat: %{date}'
+      date_format: "%-d.%-m.%Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        one: "+%{count} ürün daha"
+        other: "+%{count} ürün daha"
+      title: Sipariş %{order} · %{date}
+      track_package: Kargoyu takip et
+      view_order: Siparişi görüntüle
+    order_status:
+      cancelled: İptal edildi
+      fulfillment:
+        fulfilled: Kargoya verildi
+        in_progress: Hazırlanıyor
+        on_hold: Beklemede
+        open: Henüz kargoya verilmedi
+        partially_fulfilled: Kısmen kargoya verildi
+        pending_fulfillment: Hazırlanıyor
+        request_declined: Henüz kargoya verilmedi
+        restocked: Stoklara geri alındı
+        scheduled: Planlandı
+        unfulfilled: Henüz kargoya verilmedi
+      payment:
+        authorized: Ödeme provizyonda
+        expired: Ödeme süresi doldu
+        paid: Ödendi
+        partially_paid: Kısmen ödendi
+        partially_refunded: Kısmi para iadesi yapıldı
+        pending: Ödeme bekleniyor
+        refunded: Para iadesi yapıldı
+        voided: Ödeme iptal edildi
+      shipment:
+        attempted_delivery: Teslimat denendi
+        canceled: Gönderi iptal edildi
+        carrier_picked_up: Kargo firması teslim aldı
+        confirmed: Gönderi onaylandı
+        delivered: Teslim edildi
+        failure: Teslimat başarısız
+        fulfilled: Kargoya verildi
+        in_transit: Yolda
+        label_printed: Etiket yazdırıldı
+        label_purchased: Etiket oluşturuldu
+        label_voided: Etiket iptal edildi
+        marked_as_fulfilled: Kargoya verildi
+        not_delivered: Teslim edilmedi
+        out_for_delivery: Dağıtımda
+        picked_up: Teslim alındı
+        ready_for_pickup: Teslim alınmaya hazır
+        submitted: Gönderi kaydedildi
+    product_card:
+      recommendation: 'İşte ürün:'
+      recommendations: 'İşte önerilen ürünler:'
+      view_product: Ürünü görüntüle
+    reply_languages:
+      retry: Bunu başka bir şekilde sorabilir misiniz?
+  conversations:
+    captain:
+      automation_paused: Otomatik yanıtları duraklattım. Bir temsilciyle görüşmeyi talep edebilir veya birkaç dakika sonra tekrar deneyebilirsiniz.
+      empty_response_attachments: Lütfen neyi kontrol etmemi istediğinizi kısa bir mesajla açıklayın.
+      empty_response_catalog_empty: Güncel kataloğumuzda eşleşen bir ürün bulamadım.
+      empty_response_handoff: Bu isteği tamamlayamadım. Ekibimizden biri bu sohbette size yardımcı olmaya devam edecek.
+      empty_response_unusable: Üzgünüm, bunu anlayamadım. Başka bir şekilde ifade edebilir misiniz?
+      no_handoff: Ekibimiz şu anda bu sohbete katılamıyor ama burada size yardımcı olmaya devam edeceğim. E-posta adresinizi de bırakabilirsiniz, size dönüş yaparız.
+    messages:
+      whatsapp:
+        request_contact_info: Telefon numaranızı bizimle paylaşmak ister misiniz?
+    templates:
+      over_conversations_limit_message_body: Mesajınız için teşekkürler. Ekibimiz size e-postayla yanıt verecek.

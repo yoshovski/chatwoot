@@ -10,6 +10,10 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "メッセージを再送信",
       "ERROR_MESSAGE": "送信できませんでした。もう一度お試しください"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "前の商品",
+      "NEXT": "他の商品を見る"
     }
   },
   "THUMBNAIL": {
@@ -23,6 +27,7 @@
     "BACK_AS_SOON_AS_POSSIBLE": "間もなく対応再開"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "すぐにご返信します",
     "IN_A_FEW_MINUTES": "通常数分以内にご返信します。",
     "IN_A_FEW_HOURS": "通常数時間以内にご返信します。",
     "IN_A_DAY": "通常数日以内にご返信します。",
@@ -42,12 +47,32 @@
     "FRIDAY": "金",
     "SATURDAY": "土"
   },
+  "WELCOME": {
+    "TITLE": "こんにちは 👋",
+    "DESCRIPTION": "本日はどのようなご用件でしょうか？",
+    "CHAT_DESCRIPTION": "お気軽にご質問ください。お手伝いいたします。",
+    "NAVIGATION": "サポートメニュー",
+    "HOME": "ホーム",
+    "CHAT": "チャット"
+  },
   "START_CONVERSATION": "チャットを開始する",
   "END_CONVERSATION": "会話を終了",
   "CONTINUE_CONVERSATION": "会話を続行",
   "YOU": "あなた",
   "START_NEW_CONVERSATION": "新しいチャットを開始する",
   "VIEW_UNREAD_MESSAGES": "未読メッセージがあります",
+  "MESSAGE_VIDEO": {
+    "PLAY": "動画を再生"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "参照元"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "チャットを開く",
+    "NEW_REPLY": "新しい返信があります",
+    "MUTE": "通知音をオフにする",
+    "UNMUTE": "通知音をオンにする"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "新しいメッセージを見る",
     "CLOSE_MESSAGES_BUTTON": "閉じる",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "チャットをする"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "プレビュー",
+    "SAMPLE": {
+      "AGENT_NAME": "AIエージェント",
+      "GREETING": "こんにちは！ご注文、配送、返品についてお手伝いします。どのようなご用件でしょうか？",
+      "QUESTION": "配送にはどのくらいかかりますか？",
+      "ANSWER": "ご注文の商品は通常2～4営業日以内に届きます。発送され次第、追跡リンクをメールでお送りします。",
+      "SOURCE_TITLE": "配送とお届けについて",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "注文を追跡",
+          "VALUE": "注文はどうやって追跡できますか？"
+        },
+        "RETURNS": {
+          "TITLE": "返品",
+          "VALUE": "商品を返品するにはどうすればよいですか？"
+        }
+      }
+    }
+  },
   "POWERED_BY": "提供：Chatwoot",
   "EMAIL_PLACEHOLDER": "メールアドレスを入力してください。",
   "CHAT_PLACEHOLDER": "メッセージを入力してください。",
+  "SEND_MESSAGE": "メッセージを送信",
   "TODAY": "今日",
   "YESTERDAY": "昨日",
   "PRE_CHAT_FORM": {
@@ -107,8 +153,8 @@
     "ARIA_LABEL": "絵文字選択"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
+    "SEARCH_EMOJI": "絵文字を検索…",
+    "FREQUENTLY_USED": "よく使う絵文字",
     "NO_EMOJI": "検索条件に一致する絵文字が見つかりません"
   },
   "CSAT": {
@@ -150,7 +196,8 @@
     },
     "fallback": {
       "CONTENT": "URLを共有しています"
-    }
+    },
+    "REMOVE": "添付ファイルを削除"
   },
   "FOOTER_REPLY_TO": {
     "REPLY_TO": "返信先："

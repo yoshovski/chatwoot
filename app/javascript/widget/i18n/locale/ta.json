@@ -8,129 +8,175 @@
       "SUBMIT": "சமர்பிக்கவும்"
     },
     "MESSAGE_BUBBLE": {
-      "RETRY": "Send message again",
-      "ERROR_MESSAGE": "Couldn't send, try again"
+      "RETRY": "செய்தியை மீண்டும் அனுப்பவும்",
+      "ERROR_MESSAGE": "அனுப்ப முடியவில்லை, மீண்டும் முயலவும்"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "முந்தைய தயாரிப்புகள்",
+      "NEXT": "மேலும் தயாரிப்புகள்"
     }
   },
   "THUMBNAIL": {
     "AUTHOR": {
-      "NOT_AVAILABLE": "Not available"
+      "NOT_AVAILABLE": "தற்போது இல்லை"
     }
   },
   "TEAM_AVAILABILITY": {
-    "ONLINE": "We are online",
-    "OFFLINE": "We are away at the moment",
-    "BACK_AS_SOON_AS_POSSIBLE": "We will be back as soon as possible"
+    "ONLINE": "நாங்கள் ஆன்லைனில் இருக்கிறோம்",
+    "OFFLINE": "நாங்கள் தற்போது ஆன்லைனில் இல்லை",
+    "BACK_AS_SOON_AS_POSSIBLE": "கூடிய விரைவில் திரும்பி வருவோம்"
   },
   "REPLY_TIME": {
-    "IN_A_FEW_MINUTES": "Typically replies in a few minutes",
-    "IN_A_FEW_HOURS": "Typically replies in a few hours",
-    "IN_A_DAY": "Typically replies in a day",
-    "BACK_IN_HOURS": "We will be back online in {n} hour | We will be back online in {n} hours",
-    "BACK_IN_MINUTES": "We will be back online in {time} minutes",
-    "BACK_AT_TIME": "We will be back online at {time}",
-    "BACK_ON_DAY": "We will be back online on {day}",
-    "BACK_TOMORROW": "We will be back online tomorrow",
-    "BACK_IN_SOME_TIME": "We will be back online in some time"
+    "IMMEDIATELY": "உடனடியாகப் பதிலளிக்கிறோம்",
+    "IN_A_FEW_MINUTES": "பொதுவாகச் சில நிமிடங்களில் பதிலளிக்கிறோம்",
+    "IN_A_FEW_HOURS": "பொதுவாகச் சில மணிநேரங்களில் பதிலளிக்கிறோம்",
+    "IN_A_DAY": "பொதுவாக ஒரு நாளுக்குள் பதிலளிக்கிறோம்",
+    "BACK_IN_HOURS": "{n} மணிநேரத்தில் மீண்டும் ஆன்லைனுக்கு வருவோம் | {n} மணிநேரத்தில் மீண்டும் ஆன்லைனுக்கு வருவோம்",
+    "BACK_IN_MINUTES": "{time} நிமிடங்களில் மீண்டும் ஆன்லைனுக்கு வருவோம்",
+    "BACK_AT_TIME": "{time}-க்கு மீண்டும் ஆன்லைனுக்கு வருவோம்",
+    "BACK_ON_DAY": "{day} அன்று மீண்டும் ஆன்லைனுக்கு வருவோம்",
+    "BACK_TOMORROW": "நாளை மீண்டும் ஆன்லைனுக்கு வருவோம்",
+    "BACK_IN_SOME_TIME": "சிறிது நேரத்தில் மீண்டும் ஆன்லைனுக்கு வருவோம்"
   },
   "DAY_NAMES": {
-    "SUNDAY": "Sunday",
-    "MONDAY": "Monday",
-    "TUESDAY": "Tuesday",
-    "WEDNESDAY": "Wednesday",
-    "THURSDAY": "Thursday",
-    "FRIDAY": "Friday",
-    "SATURDAY": "Saturday"
+    "SUNDAY": "ஞாயிற்றுக்கிழமை",
+    "MONDAY": "திங்கட்கிழமை",
+    "TUESDAY": "செவ்வாய்க்கிழமை",
+    "WEDNESDAY": "புதன்கிழமை",
+    "THURSDAY": "வியாழக்கிழமை",
+    "FRIDAY": "வெள்ளிக்கிழமை",
+    "SATURDAY": "சனிக்கிழமை"
   },
-  "START_CONVERSATION": "Start Conversation",
-  "END_CONVERSATION": "End Conversation",
-  "CONTINUE_CONVERSATION": "Continue conversation",
+  "WELCOME": {
+    "TITLE": "வணக்கம் 👋",
+    "DESCRIPTION": "இன்று உங்களுக்கு எப்படி உதவலாம்?",
+    "CHAT_DESCRIPTION": "கேள்வி கேளுங்கள். உதவ நாங்கள் இருக்கிறோம்.",
+    "NAVIGATION": "உதவி மெனு",
+    "HOME": "முகப்பு",
+    "CHAT": "அரட்டை"
+  },
+  "START_CONVERSATION": "உரையாடலைத் தொடங்கவும்",
+  "END_CONVERSATION": "உரையாடலை முடிக்கவும்",
+  "CONTINUE_CONVERSATION": "உரையாடலைத் தொடரவும்",
   "YOU": "You",
-  "START_NEW_CONVERSATION": "Start a new conversation",
-  "VIEW_UNREAD_MESSAGES": "You have unread messages",
+  "START_NEW_CONVERSATION": "புதிய உரையாடலைத் தொடங்கவும்",
+  "VIEW_UNREAD_MESSAGES": "உங்களுக்குப் படிக்காத செய்திகள் உள்ளன",
+  "MESSAGE_VIDEO": {
+    "PLAY": "வீடியோவை இயக்கவும்"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "ஆதாரங்கள்"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "அரட்டையைத் திறக்கவும்",
+    "NEW_REPLY": "உங்களுக்குப் புதிய பதில் வந்துள்ளது",
+    "MUTE": "அறிவிப்பு ஒலியை முடக்கவும்",
+    "UNMUTE": "அறிவிப்பு ஒலியை இயக்கவும்"
+  },
   "UNREAD_VIEW": {
-    "VIEW_MESSAGES_BUTTON": "See new messages",
+    "VIEW_MESSAGES_BUTTON": "புதிய செய்திகளைப் பார்க்கவும்",
     "CLOSE_MESSAGES_BUTTON": "மூடு",
-    "COMPANY_FROM": "from",
+    "COMPANY_FROM": "நிறுவனம்:",
     "BOT": "Bot"
   },
   "BUBBLE": {
-    "LABEL": "Chat with us"
+    "LABEL": "எங்களுடன் அரட்டையடிக்கவும்"
   },
-  "POWERED_BY": "சாட்வுட் மூலம் இயக்கபடுகிறது",
+  "PREVIEW": {
+    "COMPOSER_HINT": "முன்னோட்டம்",
+    "SAMPLE": {
+      "AGENT_NAME": "AI உதவியாளர்",
+      "GREETING": "வணக்கம்! ஆர்டர்கள், டெலிவரி, ரிட்டர்ன் தொடர்பாக உதவ நான் இருக்கிறேன். உங்களுக்கு என்ன உதவி வேண்டும்?",
+      "QUESTION": "டெலிவரிக்கு எத்தனை நாட்கள் ஆகும்?",
+      "ANSWER": "ஆர்டர்கள் வழக்கமாக 2 முதல் 4 வேலை நாட்களுக்குள் வந்து சேரும். உங்கள் பார்சல் அனுப்பப்பட்டதும், கண்காணிப்பு இணைப்பு மின்னஞ்சலில் வரும்.",
+      "SOURCE_TITLE": "டெலிவரி மற்றும் ஷிப்பிங்",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "எனது ஆர்டரைக் கண்காணிக்க",
+          "VALUE": "எனது ஆர்டரை எப்படிக் கண்காணிப்பது?"
+        },
+        "RETURNS": {
+          "TITLE": "ரிட்டர்ன்கள்",
+          "VALUE": "ஒரு பொருளை எப்படித் திருப்பி அனுப்புவது?"
+        }
+      }
+    }
+  },
+  "POWERED_BY": "Chatwoot மூலம் இயக்கப்படுகிறது",
   "EMAIL_PLACEHOLDER": "உங்கள் ஈ-மெயில் முகவரியை பதிவிடவும்",
   "CHAT_PLACEHOLDER": "உங்கள் செய்தியை உள்ளிடவும்",
+  "SEND_MESSAGE": "செய்தி அனுப்பவும்",
   "TODAY": "இன்று",
   "YESTERDAY": "நேற்று",
   "PRE_CHAT_FORM": {
     "FIELDS": {
       "FULL_NAME": {
-        "LABEL": "Full Name",
-        "PLACEHOLDER": "Please enter your full name",
-        "REQUIRED_ERROR": "Full Name is required"
+        "LABEL": "முழுப் பெயர்",
+        "PLACEHOLDER": "உங்கள் முழுப் பெயரை உள்ளிடவும்",
+        "REQUIRED_ERROR": "முழுப் பெயர் தேவை"
       },
       "EMAIL_ADDRESS": {
         "LABEL": "ஈ-மெயில் முகவரி",
-        "PLACEHOLDER": "Please enter your email address",
-        "REQUIRED_ERROR": "Email Address is required",
+        "PLACEHOLDER": "உங்கள் மின்னஞ்சல் முகவரியை உள்ளிடவும்",
+        "REQUIRED_ERROR": "மின்னஞ்சல் முகவரி தேவை",
         "VALID_ERROR": "சரியான ஈமெயில் முகவரியை பதிவிடவும்"
       },
       "PHONE_NUMBER": {
-        "LABEL": "Phone Number",
-        "PLACEHOLDER": "Please enter your phone number",
-        "REQUIRED_ERROR": "Phone Number is required",
-        "DIAL_CODE_VALID_ERROR": "Please select a country code",
-        "VALID_ERROR": "Please enter a valid phone number",
-        "DROPDOWN_EMPTY": "No results found",
-        "DROPDOWN_SEARCH": "Search country"
+        "LABEL": "தொலைபேசி எண்",
+        "PLACEHOLDER": "உங்கள் தொலைபேசி எண்ணை உள்ளிடவும்",
+        "REQUIRED_ERROR": "தொலைபேசி எண் தேவை",
+        "DIAL_CODE_VALID_ERROR": "நாட்டுக் குறியீட்டைத் தேர்ந்தெடுக்கவும்",
+        "VALID_ERROR": "சரியான தொலைபேசி எண்ணை உள்ளிடவும்",
+        "DROPDOWN_EMPTY": "முடிவுகள் எதுவும் இல்லை",
+        "DROPDOWN_SEARCH": "நாட்டைத் தேடவும்"
       },
       "MESSAGE": {
-        "LABEL": "Message",
-        "PLACEHOLDER": "Please enter your message",
-        "ERROR": "Message too short"
+        "LABEL": "செய்தி",
+        "PLACEHOLDER": "உங்கள் செய்தியை உள்ளிடவும்",
+        "ERROR": "செய்தி மிகவும் சிறியது"
       }
     },
-    "CAMPAIGN_HEADER": "Please provide your name and email before starting the conversation",
-    "IS_REQUIRED": "is required",
-    "REQUIRED": "Required",
-    "REGEX_ERROR": "Please provide a valid input"
+    "CAMPAIGN_HEADER": "உரையாடலைத் தொடங்கும் முன் உங்கள் பெயரையும் மின்னஞ்சலையும் வழங்கவும்",
+    "IS_REQUIRED": "தேவை",
+    "REQUIRED": "தேவை",
+    "REGEX_ERROR": "சரியான தகவலை உள்ளிடவும்"
   },
-  "FILE_SIZE_LIMIT": "File exceeds the {MAXIMUM_FILE_UPLOAD_SIZE} attachment limit",
+  "FILE_SIZE_LIMIT": "கோப்பு {MAXIMUM_FILE_UPLOAD_SIZE} இணைப்பு வரம்பை மீறுகிறது",
   "CHAT_FORM": {
     "INVALID": {
-      "FIELD": "Invalid field"
+      "FIELD": "தவறான புலம்"
     }
   },
   "EMOJI": {
-    "PLACEHOLDER": "Search emojis",
-    "NOT_FOUND": "No emoji match your search",
-    "ARIA_LABEL": "Emoji picker"
+    "PLACEHOLDER": "ஈமோஜிகளைத் தேடவும்",
+    "NOT_FOUND": "உங்கள் தேடலுக்குப் பொருந்தும் ஈமோஜி இல்லை",
+    "ARIA_LABEL": "ஈமோஜி தேர்வு"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
-    "NO_EMOJI": "No emoji match your search"
+    "SEARCH_EMOJI": "ஈமோஜியைத் தேடவும்…",
+    "FREQUENTLY_USED": "அடிக்கடி பயன்படுத்தியவை",
+    "NO_EMOJI": "உங்கள் தேடலுக்குப் பொருந்தும் ஈமோஜி இல்லை"
   },
   "CSAT": {
-    "TITLE": "Rate your conversation",
-    "SUBMITTED_TITLE": "Thank you for submitting the rating",
-    "PLACEHOLDER": "Tell us more..."
+    "TITLE": "உங்கள் உரையாடலை மதிப்பிடவும்",
+    "SUBMITTED_TITLE": "மதிப்பீட்டை வழங்கியதற்கு நன்றி",
+    "PLACEHOLDER": "மேலும் சொல்லுங்கள்..."
   },
   "EMAIL_TRANSCRIPT": {
-    "BUTTON_TEXT": "Request a conversation transcript",
-    "SEND_EMAIL_SUCCESS": "The chat transcript was sent successfully",
-    "SEND_EMAIL_ERROR": "There was an error, please try again"
+    "BUTTON_TEXT": "உரையாடலின் பதிவைக் கோரவும்",
+    "SEND_EMAIL_SUCCESS": "அரட்டைப் பதிவு வெற்றிகரமாக அனுப்பப்பட்டது",
+    "SEND_EMAIL_ERROR": "பிழை ஏற்பட்டது, மீண்டும் முயலவும்"
   },
   "INTEGRATIONS": {
     "DYTE": {
-      "CLICK_HERE_TO_JOIN": "Click here to join",
-      "LEAVE_THE_ROOM": "Leave the call"
+      "CLICK_HERE_TO_JOIN": "சேர இங்கே கிளிக் செய்யவும்",
+      "LEAVE_THE_ROOM": "அழைப்பிலிருந்து வெளியேறவும்"
     }
   },
   "PORTAL": {
-    "POPULAR_ARTICLES": "Popular Articles",
-    "VIEW_ALL_ARTICLES": "View all articles",
-    "IFRAME_LOAD_ERROR": "There was an error loading the article, please refresh the page and try again."
+    "POPULAR_ARTICLES": "பிரபலமான கட்டுரைகள்",
+    "VIEW_ALL_ARTICLES": "எல்லாக் கட்டுரைகளையும் பார்க்கவும்",
+    "IFRAME_LOAD_ERROR": "கட்டுரையை ஏற்றுவதில் பிழை ஏற்பட்டது, பக்கத்தைப் புதுப்பித்து மீண்டும் முயலவும்."
   },
   "ATTACHMENTS": {
     "image": {
@@ -150,9 +196,10 @@
     },
     "fallback": {
       "CONTENT": "ஒரு URL ஐப் பகிர்ந்துள்ளார்"
-    }
+    },
+    "REMOVE": "இணைப்பை அகற்றவும்"
   },
   "FOOTER_REPLY_TO": {
-    "REPLY_TO": "Replying to:"
+    "REPLY_TO": "பதிலளிப்பது:"
   }
 }

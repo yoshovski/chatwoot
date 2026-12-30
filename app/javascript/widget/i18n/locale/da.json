@@ -10,28 +10,33 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "Send besked igen",
       "ERROR_MESSAGE": "Kunne ikke sende, prøv igen"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "Forrige produkter",
+      "NEXT": "Flere produkter"
     }
   },
   "THUMBNAIL": {
     "AUTHOR": {
-      "NOT_AVAILABLE": "Not available"
+      "NOT_AVAILABLE": "Ikke tilgængelig"
     }
   },
   "TEAM_AVAILABILITY": {
     "ONLINE": "Vi er online",
     "OFFLINE": "Vi er ikke tilgængelige i øjeblikket",
-    "BACK_AS_SOON_AS_POSSIBLE": "We will be back as soon as possible"
+    "BACK_AS_SOON_AS_POSSIBLE": "Vi er tilbage hurtigst muligt"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "Vi svarer med det samme",
     "IN_A_FEW_MINUTES": "Svarer typisk på et par minutter",
     "IN_A_FEW_HOURS": "Svarer typisk på et par timer",
     "IN_A_DAY": "Svarer typisk på en dag",
-    "BACK_IN_HOURS": "We will be back online in {n} hour | We will be back online in {n} hours",
-    "BACK_IN_MINUTES": "We will be back online in {time} minutes",
-    "BACK_AT_TIME": "We will be back online at {time}",
-    "BACK_ON_DAY": "We will be back online on {day}",
-    "BACK_TOMORROW": "We will be back online tomorrow",
-    "BACK_IN_SOME_TIME": "We will be back online in some time"
+    "BACK_IN_HOURS": "Vi er online igen om {n} time | Vi er online igen om {n} timer",
+    "BACK_IN_MINUTES": "Vi er online igen om {time} minutter",
+    "BACK_AT_TIME": "Vi er online igen kl. {time}",
+    "BACK_ON_DAY": "Vi er online igen på {day}",
+    "BACK_TOMORROW": "Vi er online igen i morgen",
+    "BACK_IN_SOME_TIME": "Vi er online igen senere"
   },
   "DAY_NAMES": {
     "SUNDAY": "søndag",
@@ -42,12 +47,32 @@
     "FRIDAY": "fredag",
     "SATURDAY": "lørdag"
   },
+  "WELCOME": {
+    "TITLE": "Hej 👋",
+    "DESCRIPTION": "Hvad kan vi hjælpe dig med i dag?",
+    "CHAT_DESCRIPTION": "Stil et spørgsmål. Vi er klar til at hjælpe.",
+    "NAVIGATION": "Supportnavigation",
+    "HOME": "Hjem",
+    "CHAT": "Chat"
+  },
   "START_CONVERSATION": "Start Samtale",
   "END_CONVERSATION": "Afslut Samtale",
   "CONTINUE_CONVERSATION": "Fortsæt samtale",
   "YOU": "Dig",
   "START_NEW_CONVERSATION": "Start en ny samtale",
   "VIEW_UNREAD_MESSAGES": "Du har ulæste beskeder",
+  "MESSAGE_VIDEO": {
+    "PLAY": "Afspil video"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "Kilder"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "Åbn chat",
+    "NEW_REPLY": "Du har fået et nyt svar",
+    "MUTE": "Slå notifikationslyd fra",
+    "UNMUTE": "Slå notifikationslyd til"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "Se nye beskeder",
     "CLOSE_MESSAGES_BUTTON": "Luk",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "Chat med os"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "Forhåndsvisning",
+    "SAMPLE": {
+      "AGENT_NAME": "AI-assistent",
+      "GREETING": "Hej! Jeg hjælper gerne med ordrer, levering og returnering. Hvad kan jeg gøre for dig?",
+      "QUESTION": "Hvor lang er leveringstiden?",
+      "ANSWER": "Ordrer ankommer normalt inden for 2 til 4 hverdage. Du får et trackinglink på e-mail, så snart din pakke er afsendt.",
+      "SOURCE_TITLE": "Levering og forsendelse",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "Spor min ordre",
+          "VALUE": "Hvordan kan jeg spore min ordre?"
+        },
+        "RETURNS": {
+          "TITLE": "Returnering",
+          "VALUE": "Hvordan returnerer jeg en vare?"
+        }
+      }
+    }
+  },
   "POWERED_BY": "Drevet af Chatwoot",
   "EMAIL_PLACEHOLDER": "Indtast venligst din e-mail",
   "CHAT_PLACEHOLDER": "Skriv din besked",
+  "SEND_MESSAGE": "Send besked",
   "TODAY": "I dag",
   "YESTERDAY": "I går",
   "PRE_CHAT_FORM": {
@@ -107,8 +153,8 @@
     "ARIA_LABEL": "Emoji vælger"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
+    "SEARCH_EMOJI": "Søg efter emoji…",
+    "FREQUENTLY_USED": "Ofte brugt",
     "NO_EMOJI": "Ingen emoji matcher din søgning"
   },
   "CSAT": {
@@ -150,7 +196,8 @@
     },
     "fallback": {
       "CONTENT": "har delt en URL"
-    }
+    },
+    "REMOVE": "Fjern vedhæftet fil"
   },
   "FOOTER_REPLY_TO": {
     "REPLY_TO": "Besvarer til:"

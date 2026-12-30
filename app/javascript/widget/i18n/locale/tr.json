@@ -10,6 +10,10 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "Mesajı tekrar gönder",
       "ERROR_MESSAGE": "Gönderilemedi, tekrar deneyin"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "Önceki ürünler",
+      "NEXT": "Diğer ürünler"
     }
   },
   "THUMBNAIL": {
@@ -23,6 +27,7 @@
     "BACK_AS_SOON_AS_POSSIBLE": "En kısa sürede geri döneceğiz"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "Hemen yanıt veriyoruz",
     "IN_A_FEW_MINUTES": "Genellikle birkaç dakika içinde yanıt verir",
     "IN_A_FEW_HOURS": "Genellikle birkaç saat içinde yanıt verir",
     "IN_A_DAY": "Genellikle bir gün içinde yanıtlar",
@@ -42,12 +47,32 @@
     "FRIDAY": "Cuma",
     "SATURDAY": "Cumartesi"
   },
+  "WELCOME": {
+    "TITLE": "Merhaba 👋",
+    "DESCRIPTION": "Bugün size nasıl yardımcı olabiliriz?",
+    "CHAT_DESCRIPTION": "Bir soru sorun. Yardımcı olmak için buradayız.",
+    "NAVIGATION": "Destek menüsü",
+    "HOME": "Ana sayfa",
+    "CHAT": "Sohbet"
+  },
   "START_CONVERSATION": "Görüşmeyi Başlatın",
   "END_CONVERSATION": "Görüşmeyi Sonlandır",
   "CONTINUE_CONVERSATION": "Görüşmeye devam et",
   "YOU": "Sen",
   "START_NEW_CONVERSATION": "Yeni Görüşme Başlatın",
   "VIEW_UNREAD_MESSAGES": "Okunmamış mesajlarınız var",
+  "MESSAGE_VIDEO": {
+    "PLAY": "Videoyu oynat"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "Kaynaklar"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "Sohbeti aç",
+    "NEW_REPLY": "Yeni bir yanıtınız var",
+    "MUTE": "Bildirim sesini kapat",
+    "UNMUTE": "Bildirim sesini aç"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "Yeni mesajları gör",
     "CLOSE_MESSAGES_BUTTON": "Kapat",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "Sohbet et"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "Önizleme",
+    "SAMPLE": {
+      "AGENT_NAME": "Yapay zeka asistanı",
+      "GREETING": "Merhaba! Sipariş, teslimat ve iade konularında yardımcı olmak için buradayım. Sizin için ne yapabilirim?",
+      "QUESTION": "Teslimat ne kadar sürer?",
+      "ANSWER": "Siparişler genellikle 2-4 iş günü içinde ulaşır. Paketiniz kargoya verilir verilmez takip bağlantısını e-postayla alırsınız.",
+      "SOURCE_TITLE": "Teslimat ve kargo",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "Siparişimi takip et",
+          "VALUE": "Siparişimi nasıl takip edebilirim?"
+        },
+        "RETURNS": {
+          "TITLE": "İadeler",
+          "VALUE": "Bir ürünü nasıl iade edebilirim?"
+        }
+      }
+    }
+  },
   "POWERED_BY": "Chatwoot tarafından desteklenmektedir",
   "EMAIL_PLACEHOLDER": "Lütfen E-postanızı Girin",
   "CHAT_PLACEHOLDER": "Mesajınız",
+  "SEND_MESSAGE": "Mesaj gönder",
   "TODAY": "Bugün",
   "YESTERDAY": "Dün",
   "PRE_CHAT_FORM": {
@@ -107,8 +153,8 @@
     "ARIA_LABEL": "Emoji seçimi"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
+    "SEARCH_EMOJI": "Emoji ara…",
+    "FREQUENTLY_USED": "Sık kullanılanlar",
     "NO_EMOJI": "Aramanızla eşleşen emoji yok"
   },
   "CSAT": {
@@ -150,7 +196,8 @@
     },
     "fallback": {
       "CONTENT": "bir bağlantı paylaştı"
-    }
+    },
+    "REMOVE": "Eki kaldır"
   },
   "FOOTER_REPLY_TO": {
     "REPLY_TO": "Cevap veriliyor:"

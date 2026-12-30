@@ -10,28 +10,33 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "Üzenet elküldése újból",
       "ERROR_MESSAGE": "Nem sikerült az elküldés, kérjük próbáld később"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "Előző termékek",
+      "NEXT": "További termékek"
     }
   },
   "THUMBNAIL": {
     "AUTHOR": {
-      "NOT_AVAILABLE": "Not available"
+      "NOT_AVAILABLE": "Nem elérhető"
     }
   },
   "TEAM_AVAILABILITY": {
     "ONLINE": "Online vagyunk",
     "OFFLINE": "Jelenleg nem vagyunk elérhetőek",
-    "BACK_AS_SOON_AS_POSSIBLE": "We will be back as soon as possible"
+    "BACK_AS_SOON_AS_POSSIBLE": "A lehető leghamarabb visszatérünk"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "Azonnal válaszolunk",
     "IN_A_FEW_MINUTES": "Néhány percen belül válaszol",
     "IN_A_FEW_HOURS": "Néhány órán belül válaszol",
     "IN_A_DAY": "Általánban egy napon belül válaszol",
-    "BACK_IN_HOURS": "We will be back online in {n} hour | We will be back online in {n} hours",
-    "BACK_IN_MINUTES": "We will be back online in {time} minutes",
-    "BACK_AT_TIME": "We will be back online at {time}",
-    "BACK_ON_DAY": "We will be back online on {day}",
-    "BACK_TOMORROW": "We will be back online tomorrow",
-    "BACK_IN_SOME_TIME": "We will be back online in some time"
+    "BACK_IN_HOURS": "{n} óra múlva újra elérhetőek leszünk | {n} óra múlva újra elérhetőek leszünk",
+    "BACK_IN_MINUTES": "{time} perc múlva újra elérhetőek leszünk",
+    "BACK_AT_TIME": "Ekkor leszünk újra elérhetőek: {time}",
+    "BACK_ON_DAY": "Ekkor leszünk újra elérhetőek: {day}",
+    "BACK_TOMORROW": "Holnap újra elérhetőek leszünk",
+    "BACK_IN_SOME_TIME": "Hamarosan újra elérhetőek leszünk"
   },
   "DAY_NAMES": {
     "SUNDAY": "vasárnap",
@@ -42,12 +47,32 @@
     "FRIDAY": "péntek",
     "SATURDAY": "szombat"
   },
+  "WELCOME": {
+    "TITLE": "Üdvözöljük 👋",
+    "DESCRIPTION": "Miben segíthetünk ma?",
+    "CHAT_DESCRIPTION": "Tegye fel kérdését. Szívesen segítünk.",
+    "NAVIGATION": "Ügyfélszolgálati navigáció",
+    "HOME": "Kezdőlap",
+    "CHAT": "Csevegés"
+  },
   "START_CONVERSATION": "Beszélgetés megkezdése",
   "END_CONVERSATION": "Beszélgetés befejezése",
   "CONTINUE_CONVERSATION": "Beszélgetés folytatása",
   "YOU": "Ön",
   "START_NEW_CONVERSATION": "Új beszélgetés megkezdése",
   "VIEW_UNREAD_MESSAGES": "Olvasatlan üzenetei vannak",
+  "MESSAGE_VIDEO": {
+    "PLAY": "Videó lejátszása"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "Források"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "Csevegés megnyitása",
+    "NEW_REPLY": "Új válasza érkezett",
+    "MUTE": "Értesítési hang kikapcsolása",
+    "UNMUTE": "Értesítési hang bekapcsolása"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "Új üzenetek",
     "CLOSE_MESSAGES_BUTTON": "Bezárás",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "Chatelj velünk"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "Előnézet",
+    "SAMPLE": {
+      "AGENT_NAME": "AI-asszisztens",
+      "GREETING": "Üdvözlöm! Rendeléssel, szállítással és visszaküldéssel kapcsolatban állok rendelkezésére. Miben segíthetek?",
+      "QUESTION": "Mennyi idő a kiszállítás?",
+      "ANSWER": "A rendelések általában 2–4 munkanapon belül megérkeznek. Amint feladtuk a csomagját, e-mailben elküldjük a nyomkövetési linket.",
+      "SOURCE_TITLE": "Szállítás és kézbesítés",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "Rendelésem követése",
+          "VALUE": "Hogyan követhetem nyomon a rendelésemet?"
+        },
+        "RETURNS": {
+          "TITLE": "Visszaküldés",
+          "VALUE": "Hogyan küldhetek vissza egy terméket?"
+        }
+      }
+    }
+  },
   "POWERED_BY": "Chatwoot",
   "EMAIL_PLACEHOLDER": "Add meg az e-mailed",
   "CHAT_PLACEHOLDER": "Gépeld be üzeneted",
+  "SEND_MESSAGE": "Üzenet küldése",
   "TODAY": "Ma",
   "YESTERDAY": "Tegnap",
   "PRE_CHAT_FORM": {
@@ -82,7 +128,7 @@
         "DIAL_CODE_VALID_ERROR": "Kérlek válassz országot",
         "VALID_ERROR": "Kérlek egy valós telefonszámot adj meg",
         "DROPDOWN_EMPTY": "Nincs találat",
-        "DROPDOWN_SEARCH": "Search country"
+        "DROPDOWN_SEARCH": "Ország keresése"
       },
       "MESSAGE": {
         "LABEL": "Üzenet",
@@ -93,7 +139,7 @@
     "CAMPAIGN_HEADER": "Kérjük a beszélgetés megkezdése előtt add meg neved és e-mail címed",
     "IS_REQUIRED": "kötelező",
     "REQUIRED": "Kötelező",
-    "REGEX_ERROR": "Please provide a valid input"
+    "REGEX_ERROR": "Kérjük, érvényes értéket adjon meg"
   },
   "FILE_SIZE_LIMIT": "A file mérete meghaladja a {MAXIMUM_FILE_UPLOAD_SIZE} limitet",
   "CHAT_FORM": {
@@ -104,11 +150,11 @@
   "EMOJI": {
     "PLACEHOLDER": "Emoji keresése",
     "NOT_FOUND": "Nem található emoji",
-    "ARIA_LABEL": "Emoji picker"
+    "ARIA_LABEL": "Emojiválasztó"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
+    "SEARCH_EMOJI": "Emoji keresése…",
+    "FREQUENTLY_USED": "Gyakran használt",
     "NO_EMOJI": "Nem található emoji"
   },
   "CSAT": {
@@ -150,7 +196,8 @@
     },
     "fallback": {
       "CONTENT": "megosztott URL-t tartalmaz"
-    }
+    },
+    "REMOVE": "Melléklet eltávolítása"
   },
   "FOOTER_REPLY_TO": {
     "REPLY_TO": "Válaszolva a következőre:"

@@ -1,0 +1,90 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+is:
+  captain:
+    action_confirmation:
+      cancel: Hætta við
+      cancelled: Allt í lagi, ég gerði þetta ekki.
+      confirm: Staðfesta
+      confirm_prompt: 'Viltu að ég geri þetta: %{title}?'
+      failure: Því miður tókst mér ekki að ljúka þessu (%{title}). Einhver úr teyminu getur aðstoðað þig.
+      success: 'Lokið: %{title}.'
+    check_in:
+      default: Get ég aðstoðað þig með eitthvað fleira?
+    leads:
+      question_limit_reply: Við getum haldið áfram hér að finna réttu lausnina fyrir fyrirtækið þitt.
+    order_card:
+      arrival_date_format: "%-d.%-m."
+      arrives: Áætluð afhending %{date}
+      date_format: "%-d.%-m.%Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        one: "+%{count} vara í viðbót"
+        other: "+%{count} vörur í viðbót"
+      title: Pöntun %{order} · %{date}
+      track_package: Rekja pakka
+      view_order: Skoða pöntun
+    order_status:
+      cancelled: Afturkölluð
+      fulfillment:
+        fulfilled: Send
+        in_progress: Í undirbúningi
+        on_hold: Í bið
+        open: Ekki send enn
+        partially_fulfilled: Send að hluta
+        pending_fulfillment: Í undirbúningi
+        request_declined: Ekki send enn
+        restocked: Sett aftur á lager
+        scheduled: Tímasett
+        unfulfilled: Ekki send enn
+      payment:
+        authorized: Greiðsla heimiluð
+        expired: Greiðsla útrunnin
+        paid: Greidd
+        partially_paid: Greidd að hluta
+        partially_refunded: Endurgreidd að hluta
+        pending: Greiðsla í bið
+        refunded: Endurgreidd
+        voided: Greiðsla ógilt
+      shipment:
+        attempted_delivery: Reynt að afhenda
+        canceled: Sending afturkölluð
+        carrier_picked_up: Sótt af flutningsaðila
+        confirmed: Sending staðfest
+        delivered: Afhent
+        failure: Afhending mistókst
+        fulfilled: Send
+        in_transit: Á leiðinni
+        label_printed: Sendingarmiði prentaður
+        label_purchased: Sendingarmiði útbúinn
+        label_voided: Sendingarmiði ógiltur
+        marked_as_fulfilled: Send
+        not_delivered: Ekki afhent
+        out_for_delivery: Í útkeyrslu
+        picked_up: Sótt
+        ready_for_pickup: Hægt að sækja
+        submitted: Sending skráð
+    product_card:
+      recommendation: 'Hér er varan:'
+      recommendations: 'Hér eru vörurnar sem mælt er með:'
+      view_product: Skoða vöru
+    reply_languages:
+      retry: Geturðu spurt að þessu á annan hátt?
+  conversations:
+    activity:
+      auto_resolution_message: Samtalinu er lokað þar sem það hefur verið óvirkt um tíma. Byrjaðu nýtt samtal ef þú þarft frekari aðstoð.
+    captain:
+      automation_paused: Ég hef gert hlé á sjálfvirkum svörum. Þú getur beðið um að tala við starfsmann eða reynt aftur eftir nokkrar mínútur.
+      empty_response_attachments: Sendu stutt skilaboð og segðu mér hvað ég á að skoða.
+      empty_response_catalog_empty: Ég fann enga viðeigandi vöru í núverandi vöruúrvali okkar.
+      empty_response_handoff: Mér tókst ekki að ljúka við þetta. Einhver úr teyminu heldur áfram að aðstoða þig hér í spjallinu.
+      empty_response_unusable: Því miður skildi ég þetta ekki. Geturðu orðað þetta öðruvísi?
+      handoff: Ég kem þér í samband við starfsmann sem getur aðstoðað þig frekar.
+      no_handoff: Teymið okkar kemst ekki í spjallið eins og er en ég held áfram að aðstoða þig hér. Þú getur líka skilið eftir netfangið þitt og við höfum samband við þig.
+    messages:
+      whatsapp:
+        request_contact_info: Viltu deila símanúmerinu þínu með okkur?
+    templates:
+      csat_input_message_body: Vinsamlegast gefðu samtalinu einkunn
+      email_input_box_message_body: Fáðu tilkynningu í tölvupósti
+      over_conversations_limit_message_body: Takk fyrir skilaboðin. Teymið svarar í tölvupósti.
+      ways_to_reach_you_message_body: Láttu teymið vita hvernig hægt er að ná í þig.

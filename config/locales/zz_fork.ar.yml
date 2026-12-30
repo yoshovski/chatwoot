@@ -1,0 +1,90 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+ar:
+  captain:
+    action_confirmation:
+      cancel: إلغاء
+      cancelled: حسنًا، لم أنفذ ذلك.
+      confirm: تأكيد
+      confirm_prompt: 'هل تريد مني تنفيذ ما يلي: %{title}؟'
+      failure: عذرًا، لم أتمكن من إتمام ذلك (%{title}). يمكن لأحد أعضاء فريقنا مساعدتك.
+      success: 'تم: %{title}.'
+    check_in:
+      default: هل يمكنني مساعدتك في شيء آخر؟
+    leads:
+      question_limit_reply: يمكننا مواصلة البحث هنا عن الحل المناسب لنشاطك التجاري.
+    order_card:
+      arrival_date_format: "%-d/%-m"
+      arrives: يصل في %{date}
+      date_format: "%-d/%-m/%Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        few: "+%{count} منتجات أخرى"
+        many: "+%{count} منتجًا آخر"
+        one: "+%{count} منتج آخر"
+        other: "+%{count} منتج آخر"
+        two: "+%{count} من المنتجات الأخرى"
+        zero: "+%{count} منتج آخر"
+      title: الطلب %{order} · %{date}
+      track_package: تتبع الطرد
+      view_order: عرض الطلب
+    order_status:
+      cancelled: تم الإلغاء
+      fulfillment:
+        fulfilled: تم الشحن
+        in_progress: قيد التحضير
+        on_hold: معلّق
+        open: لم يتم الشحن بعد
+        partially_fulfilled: تم الشحن جزئيًا
+        pending_fulfillment: قيد التحضير
+        request_declined: لم يتم الشحن بعد
+        restocked: أُعيد إلى المخزون
+        scheduled: مجدول
+        unfulfilled: لم يتم الشحن بعد
+      payment:
+        authorized: تم تفويض الدفع
+        expired: انتهت صلاحية الدفع
+        paid: تم الدفع
+        partially_paid: تم الدفع جزئيًا
+        partially_refunded: تم رد المبلغ جزئيًا
+        pending: في انتظار الدفع
+        refunded: تم رد المبلغ
+        voided: تم إلغاء الدفع
+      shipment:
+        attempted_delivery: تمت محاولة التوصيل
+        canceled: تم إلغاء الشحنة
+        carrier_picked_up: استلمته شركة الشحن
+        confirmed: تم تأكيد الشحنة
+        delivered: تم التوصيل
+        failure: تعذر التوصيل
+        fulfilled: تم الشحن
+        in_transit: في الطريق
+        label_printed: تمت طباعة الملصق
+        label_purchased: تم إنشاء الملصق
+        label_voided: تم إلغاء الملصق
+        marked_as_fulfilled: تم الشحن
+        not_delivered: لم يتم التوصيل
+        out_for_delivery: خرج للتوصيل
+        picked_up: تم الاستلام
+        ready_for_pickup: جاهز للاستلام
+        submitted: تم تسجيل الشحنة
+    product_card:
+      recommendation: 'إليك المنتج:'
+      recommendations: 'إليك المنتجات الموصى بها:'
+      view_product: عرض المنتج
+    reply_languages:
+      retry: هل يمكنك طرح السؤال بطريقة أخرى؟
+  conversations:
+    activity:
+      auto_resolution_message: نغلق هذه المحادثة لعدم وجود نشاط فيها منذ فترة. يرجى بدء محادثة جديدة إذا احتجت إلى مزيد من المساعدة.
+    captain:
+      automation_paused: تم إيقاف الردود التلقائية مؤقتًا. يمكنك طلب التحدث مع أحد أعضاء فريقنا أو المحاولة مرة أخرى بعد بضع دقائق.
+      empty_response_attachments: يرجى إرسال رسالة قصيرة توضح ما المطلوب التحقق منه.
+      empty_response_catalog_empty: لم أجد منتجًا مطابقًا في الكتالوج الحالي لدينا.
+      empty_response_handoff: لم أتمكن من إكمال هذا الطلب. سيتابع معك أحد أعضاء فريقنا في هذه المحادثة.
+      empty_response_unusable: عذرًا، لم أفهم ذلك. هل يمكنك إعادة صياغته؟
+      no_handoff: لا يمكن لفريقنا الانضمام إلى هذه المحادثة الآن، لكنني سأواصل مساعدتك هنا. يمكنك أيضًا ترك بريدك الإلكتروني وسنتواصل معك.
+    messages:
+      whatsapp:
+        request_contact_info: هل يمكنك مشاركة رقم هاتفك معنا؟
+    templates:
+      over_conversations_limit_message_body: شكرًا على رسالتك. سيرد عليك فريقنا بالبريد الإلكتروني.

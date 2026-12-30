@@ -10,6 +10,10 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "重新發送訊息",
       "ERROR_MESSAGE": "無法傳送！請重新嘗試。"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "上一組商品",
+      "NEXT": "更多商品"
     }
   },
   "THUMBNAIL": {
@@ -23,6 +27,7 @@
     "BACK_AS_SOON_AS_POSSIBLE": "我們會盡快回來"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "我們會立即回覆",
     "IN_A_FEW_MINUTES": "通常在幾分鐘內回覆",
     "IN_A_FEW_HOURS": "通常在幾小時內回覆",
     "IN_A_DAY": "通常在一天內回覆",
@@ -42,12 +47,32 @@
     "FRIDAY": "週五",
     "SATURDAY": "週六"
   },
+  "WELCOME": {
+    "TITLE": "您好 👋",
+    "DESCRIPTION": "今天有什麼可以為您服務的嗎？",
+    "CHAT_DESCRIPTION": "有任何問題都歡迎提問，我們很樂意協助您。",
+    "NAVIGATION": "客服選單",
+    "HOME": "首頁",
+    "CHAT": "聊天"
+  },
   "START_CONVERSATION": "開始對話",
   "END_CONVERSATION": "結束對話",
   "CONTINUE_CONVERSATION": "繼續對話",
   "YOU": "您",
   "START_NEW_CONVERSATION": "開始一個新對話",
   "VIEW_UNREAD_MESSAGES": "您有未讀訊息",
+  "MESSAGE_VIDEO": {
+    "PLAY": "播放影片"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "資料來源"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "開啟聊天",
+    "NEW_REPLY": "您有一則新回覆",
+    "MUTE": "關閉通知音效",
+    "UNMUTE": "開啟通知音效"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "查看新訊息",
     "CLOSE_MESSAGES_BUTTON": "關閉",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "與我們對話"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "預覽",
+    "SAMPLE": {
+      "AGENT_NAME": "AI 客服",
+      "GREETING": "您好！我可以協助您處理訂單、配送和退貨的問題。請問有什麼可以為您服務的嗎？",
+      "QUESTION": "配送需要多久時間？",
+      "ANSWER": "訂單通常會在 2 到 4 個工作天內送達。包裹寄出後，您會立即收到附有追蹤連結的電子郵件。",
+      "SOURCE_TITLE": "配送說明",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "追蹤我的訂單",
+          "VALUE": "我要如何追蹤訂單？"
+        },
+        "RETURNS": {
+          "TITLE": "退貨",
+          "VALUE": "我要如何退貨？"
+        }
+      }
+    }
+  },
   "POWERED_BY": "由 Chatwoot 支援",
   "EMAIL_PLACEHOLDER": "請輸入您的電子信箱",
   "CHAT_PLACEHOLDER": "輸入你的訊息",
+  "SEND_MESSAGE": "傳送訊息",
   "TODAY": "今天",
   "YESTERDAY": "昨天",
   "PRE_CHAT_FORM": {
@@ -107,8 +153,8 @@
     "ARIA_LABEL": "表情選擇"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
+    "SEARCH_EMOJI": "搜尋表情符號…",
+    "FREQUENTLY_USED": "常用",
     "NO_EMOJI": "找不到符合的表情符號"
   },
   "CSAT": {
@@ -150,7 +196,8 @@
     },
     "fallback": {
       "CONTENT": "分享了一個網址"
-    }
+    },
+    "REMOVE": "移除附件"
   },
   "FOOTER_REPLY_TO": {
     "REPLY_TO": "回覆:"

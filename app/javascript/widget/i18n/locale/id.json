@@ -10,28 +10,33 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "Kirim pesan lagi",
       "ERROR_MESSAGE": "Tidak dapat mengirim, coba lagi"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "Produk sebelumnya",
+      "NEXT": "Produk lainnya"
     }
   },
   "THUMBNAIL": {
     "AUTHOR": {
-      "NOT_AVAILABLE": "Not available"
+      "NOT_AVAILABLE": "Tidak tersedia"
     }
   },
   "TEAM_AVAILABILITY": {
     "ONLINE": "Kami sedang online",
     "OFFLINE": "Kami sedang tidak tersedia saat ini",
-    "BACK_AS_SOON_AS_POSSIBLE": "We will be back as soon as possible"
+    "BACK_AS_SOON_AS_POSSIBLE": "Kami akan kembali secepatnya"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "Kami langsung membalas",
     "IN_A_FEW_MINUTES": "Biasanya membalas dalam beberapa menit",
     "IN_A_FEW_HOURS": "Biasanya membalas dalam beberapa jam",
     "IN_A_DAY": "Biasanya membalas dalam sehari",
-    "BACK_IN_HOURS": "We will be back online in {n} hour | We will be back online in {n} hours",
-    "BACK_IN_MINUTES": "We will be back online in {time} minutes",
-    "BACK_AT_TIME": "We will be back online at {time}",
-    "BACK_ON_DAY": "We will be back online on {day}",
-    "BACK_TOMORROW": "We will be back online tomorrow",
-    "BACK_IN_SOME_TIME": "We will be back online in some time"
+    "BACK_IN_HOURS": "Kami akan kembali online dalam {n} jam | Kami akan kembali online dalam {n} jam",
+    "BACK_IN_MINUTES": "Kami akan kembali online dalam {time} menit",
+    "BACK_AT_TIME": "Kami akan kembali online pukul {time}",
+    "BACK_ON_DAY": "Kami akan kembali online pada hari {day}",
+    "BACK_TOMORROW": "Kami akan kembali online besok",
+    "BACK_IN_SOME_TIME": "Kami akan kembali online beberapa saat lagi"
   },
   "DAY_NAMES": {
     "SUNDAY": "Minggu",
@@ -42,12 +47,32 @@
     "FRIDAY": "Jumat",
     "SATURDAY": "Sabtu"
   },
+  "WELCOME": {
+    "TITLE": "Halo 👋",
+    "DESCRIPTION": "Ada yang bisa kami bantu hari ini?",
+    "CHAT_DESCRIPTION": "Ajukan pertanyaan. Kami siap membantu.",
+    "NAVIGATION": "Navigasi bantuan",
+    "HOME": "Beranda",
+    "CHAT": "Chat"
+  },
   "START_CONVERSATION": "Mulai Percakapan",
   "END_CONVERSATION": "Akhiri Percakapan",
   "CONTINUE_CONVERSATION": "Lanjutkan Percakapan",
   "YOU": "Anda",
   "START_NEW_CONVERSATION": "Mulai Percakapan",
   "VIEW_UNREAD_MESSAGES": "Anda memiliki pesan yang belum dibaca",
+  "MESSAGE_VIDEO": {
+    "PLAY": "Putar video"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "Sumber"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "Buka chat",
+    "NEW_REPLY": "Anda memiliki balasan baru",
+    "MUTE": "Matikan suara notifikasi",
+    "UNMUTE": "Aktifkan suara notifikasi"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "Lihat pesan baru",
     "CLOSE_MESSAGES_BUTTON": "Tutup",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "Chat dengan kami"
   },
-  "POWERED_BY": "Powered by Chatwoot",
+  "PREVIEW": {
+    "COMPOSER_HINT": "Pratinjau",
+    "SAMPLE": {
+      "AGENT_NAME": "Asisten AI",
+      "GREETING": "Halo! Saya siap membantu soal pesanan, pengiriman, dan pengembalian barang. Ada yang bisa saya bantu?",
+      "QUESTION": "Berapa lama pengirimannya?",
+      "ANSWER": "Pesanan biasanya tiba dalam 2 sampai 4 hari kerja. Anda akan menerima tautan pelacakan melalui email segera setelah paket dikirim.",
+      "SOURCE_TITLE": "Info pengiriman",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "Lacak pesanan saya",
+          "VALUE": "Bagaimana cara melacak pesanan saya?"
+        },
+        "RETURNS": {
+          "TITLE": "Pengembalian barang",
+          "VALUE": "Bagaimana cara mengembalikan barang?"
+        }
+      }
+    }
+  },
+  "POWERED_BY": "Didukung oleh Chatwoot",
   "EMAIL_PLACEHOLDER": "Masukkan email Anda",
   "CHAT_PLACEHOLDER": "Ketik pesan Anda",
+  "SEND_MESSAGE": "Kirim pesan",
   "TODAY": "Hari ini",
   "YESTERDAY": "Kemarin",
   "PRE_CHAT_FORM": {
@@ -82,7 +128,7 @@
         "DIAL_CODE_VALID_ERROR": "Silakan pilih kode negara",
         "VALID_ERROR": "Mohon berikan nomor telepon yang valid",
         "DROPDOWN_EMPTY": "Tidak ada hasil ditemukan",
-        "DROPDOWN_SEARCH": "Search country"
+        "DROPDOWN_SEARCH": "Cari negara"
       },
       "MESSAGE": {
         "LABEL": "Pesan",
@@ -104,11 +150,11 @@
   "EMOJI": {
     "PLACEHOLDER": "Cari emoji",
     "NOT_FOUND": "Tidak ada emoji yang cocok dengan penelusuran anda",
-    "ARIA_LABEL": "Emoji picker"
+    "ARIA_LABEL": "Pemilih emoji"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
+    "SEARCH_EMOJI": "Cari emoji…",
+    "FREQUENTLY_USED": "Sering digunakan",
     "NO_EMOJI": "Tidak ditemukan emoji yang sesuai dengan pencarian Anda"
   },
   "CSAT": {
@@ -150,9 +196,10 @@
     },
     "fallback": {
       "CONTENT": "telah membagikan url"
-    }
+    },
+    "REMOVE": "Hapus lampiran"
   },
   "FOOTER_REPLY_TO": {
-    "REPLY_TO": "Replying to:"
+    "REPLY_TO": "Membalas:"
   }
 }

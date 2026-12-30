@@ -1,0 +1,84 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+ja:
+  captain:
+    action_confirmation:
+      cancel: キャンセル
+      cancelled: 承知しました。実行は取りやめました。
+      confirm: 実行する
+      confirm_prompt: "「%{title}」を実行してもよろしいですか？"
+      failure: 申し訳ありません。「%{title}」を完了できませんでした。担当者がお手伝いできます。
+      success: "「%{title}」が完了しました。"
+    check_in:
+      default: 他にお手伝いできることはありますか？
+    leads:
+      question_limit_reply: 貴社に合った構成を、引き続きこちらで一緒に検討できます。
+    order_card:
+      arrival_date_format: "%-m月%-d日"
+      arrives: "%{date}お届け予定"
+      date_format: "%Y年%-m月%-d日"
+      item: "%{name} × %{quantity}"
+      more_items:
+        other: ほか%{count}点
+      title: 注文番号 %{order} · %{date}
+      track_package: 荷物を追跡
+      view_order: 注文を見る
+    order_status:
+      cancelled: キャンセル済み
+      fulfillment:
+        fulfilled: 発送済み
+        in_progress: 発送準備中
+        on_hold: 保留中
+        open: 未発送
+        partially_fulfilled: 一部発送済み
+        pending_fulfillment: 発送準備中
+        request_declined: 未発送
+        restocked: 在庫戻し済み
+        scheduled: 発送予定
+        unfulfilled: 未発送
+      payment:
+        authorized: 支払い承認済み
+        expired: 支払い期限切れ
+        paid: 支払い済み
+        partially_paid: 一部支払い済み
+        partially_refunded: 一部返金済み
+        pending: 支払い待ち
+        refunded: 返金済み
+        voided: 支払い取り消し済み
+      shipment:
+        attempted_delivery: 配達を試みました
+        canceled: 配送キャンセル済み
+        carrier_picked_up: 配送業者が集荷済み
+        confirmed: 配送受付済み
+        delivered: 配達済み
+        failure: 配達失敗
+        fulfilled: 発送済み
+        in_transit: 輸送中
+        label_printed: 配送ラベル印刷済み
+        label_purchased: 配送ラベル作成済み
+        label_voided: 配送ラベル取り消し済み
+        marked_as_fulfilled: 発送済み
+        not_delivered: 未配達
+        out_for_delivery: 配達中
+        picked_up: 受け取り済み
+        ready_for_pickup: 受け取り可能
+        submitted: 配送依頼済み
+    product_card:
+      recommendation: こちらの商品です：
+      recommendations: おすすめの商品はこちらです：
+      view_product: 商品を見る
+    reply_languages:
+      retry: 別の言い方でもう一度ご質問いただけますか？
+  conversations:
+    captain:
+      automation_paused: 自動返信を一時停止しました。担当者との会話をご希望の場合はお知らせいただくか、数分後にもう一度お試しください。
+      empty_response_attachments: 何を確認すればよいか、短いメッセージでお知らせください。
+      empty_response_catalog_empty: 現在のカタログには、該当する商品が見つかりませんでした。
+      empty_response_handoff: ご依頼を完了できませんでした。このチャットで担当者が引き続き対応します。
+      empty_response_unusable: 申し訳ありません、うまく理解できませんでした。別の言い方で教えていただけますか？
+      handoff: 引き続きサポートできるよう、別の担当者におつなぎします。
+      no_handoff: ただいま担当チームはこのチャットに参加できませんが、引き続きこちらでお手伝いします。メールアドレスをお知らせいただければ、後ほどご連絡いたします。
+    messages:
+      whatsapp:
+        request_contact_info: お電話番号を共有していただけますか？
+    templates:
+      over_conversations_limit_message_body: メッセージをお送りいただきありがとうございます。担当チームがメールで返信いたします。

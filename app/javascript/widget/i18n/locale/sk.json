@@ -9,45 +9,70 @@
     },
     "MESSAGE_BUBBLE": {
       "RETRY": "Znova odoslať správu",
-      "ERROR_MESSAGE": "Couldn't send, try again"
+      "ERROR_MESSAGE": "Nepodarilo sa odoslať, skúste to znova"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "Predchádzajúce produkty",
+      "NEXT": "Ďalšie produkty"
     }
   },
   "THUMBNAIL": {
     "AUTHOR": {
-      "NOT_AVAILABLE": "Not available"
+      "NOT_AVAILABLE": "Nie je k dispozícii"
     }
   },
   "TEAM_AVAILABILITY": {
     "ONLINE": "Sme online",
     "OFFLINE": "Momentálne nie sme k dispozícii",
-    "BACK_AS_SOON_AS_POSSIBLE": "We will be back as soon as possible"
+    "BACK_AS_SOON_AS_POSSIBLE": "Vrátime sa čo najskôr"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "Odpovedáme ihneď",
     "IN_A_FEW_MINUTES": "Zvyčajne odpovedá do niekoľkých minút",
     "IN_A_FEW_HOURS": "Zvyčajne odpovedá do niekoľkých hodín",
     "IN_A_DAY": "Zvyčajne odpovedá do dňa",
-    "BACK_IN_HOURS": "We will be back online in {n} hour | We will be back online in {n} hours",
-    "BACK_IN_MINUTES": "We will be back online in {time} minutes",
-    "BACK_AT_TIME": "We will be back online at {time}",
-    "BACK_ON_DAY": "We will be back online on {day}",
-    "BACK_TOMORROW": "We will be back online tomorrow",
-    "BACK_IN_SOME_TIME": "We will be back online in some time"
+    "BACK_IN_HOURS": "Opäť budeme k dispozícii o {n} hodinu | Opäť budeme k dispozícii o {n} hodiny",
+    "BACK_IN_MINUTES": "Opäť budeme k dispozícii o {time} minút",
+    "BACK_AT_TIME": "Opäť budeme k dispozícii o {time}",
+    "BACK_ON_DAY": "Opäť budeme k dispozícii: {day}",
+    "BACK_TOMORROW": "Opäť budeme k dispozícii zajtra",
+    "BACK_IN_SOME_TIME": "Čoskoro budeme opäť k dispozícii"
   },
   "DAY_NAMES": {
     "SUNDAY": "Nedeľa",
     "MONDAY": "Pondelok",
-    "TUESDAY": "Tuesday",
+    "TUESDAY": "Utorok",
     "WEDNESDAY": "Streda",
-    "THURSDAY": "Thursday",
+    "THURSDAY": "Štvrtok",
     "FRIDAY": "Piatok",
-    "SATURDAY": "Saturday"
+    "SATURDAY": "Sobota"
+  },
+  "WELCOME": {
+    "TITLE": "Dobrý deň 👋",
+    "DESCRIPTION": "Ako vám dnes môžeme pomôcť?",
+    "CHAT_DESCRIPTION": "Opýtajte sa nás. Radi vám pomôžeme.",
+    "NAVIGATION": "Navigácia podpory",
+    "HOME": "Domov",
+    "CHAT": "Chat"
   },
   "START_CONVERSATION": "Začať konverzáciu",
   "END_CONVERSATION": "Ukončiť konverzáciu",
   "CONTINUE_CONVERSATION": "Pokračovať v konverzácii",
   "YOU": "Vy",
   "START_NEW_CONVERSATION": "Začať novú konverzáciu",
-  "VIEW_UNREAD_MESSAGES": "You have unread messages",
+  "VIEW_UNREAD_MESSAGES": "Máte neprečítané správy",
+  "MESSAGE_VIDEO": {
+    "PLAY": "Prehrať video"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "Zdroje"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "Otvoriť chat",
+    "NEW_REPLY": "Máte novú odpoveď",
+    "MUTE": "Vypnúť zvuk upozornení",
+    "UNMUTE": "Zapnúť zvuk upozornení"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "Zobraziť nové správy",
     "CLOSE_MESSAGES_BUTTON": "Zatvoriť",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "Četujte s nami"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "Náhľad",
+    "SAMPLE": {
+      "AGENT_NAME": "AI agent",
+      "GREETING": "Dobrý deň! Pomôžem vám s objednávkami, doručením aj vrátením tovaru. Čo pre vás môžem urobiť?",
+      "QUESTION": "Ako dlho trvá doručenie?",
+      "ANSWER": "Objednávky zvyčajne dorazia do 2 až 4 pracovných dní. Hneď ako zásielku odošleme, dostanete e-mailom odkaz na jej sledovanie.",
+      "SOURCE_TITLE": "Doprava a doručenie",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "Sledovať objednávku",
+          "VALUE": "Ako môžem sledovať svoju objednávku?"
+        },
+        "RETURNS": {
+          "TITLE": "Vrátenie tovaru",
+          "VALUE": "Ako môžem vrátiť tovar?"
+        }
+      }
+    }
+  },
   "POWERED_BY": "Používame Chatwoot",
   "EMAIL_PLACEHOLDER": "Zadajte svoj e-mail",
   "CHAT_PLACEHOLDER": "Zadajte svoju správu",
+  "SEND_MESSAGE": "Odoslať správu",
   "TODAY": "Dnes",
   "YESTERDAY": "Včera",
   "PRE_CHAT_FORM": {
@@ -80,9 +126,9 @@
         "PLACEHOLDER": "Zadajte svoje telefónne číslo",
         "REQUIRED_ERROR": "Telefónne číslo je povinné",
         "DIAL_CODE_VALID_ERROR": "Vyberte kód krajiny",
-        "VALID_ERROR": "Please enter a valid phone number",
+        "VALID_ERROR": "Zadajte platné telefónne číslo",
         "DROPDOWN_EMPTY": "Žiadne výsledky neboli nájdené",
-        "DROPDOWN_SEARCH": "Search country"
+        "DROPDOWN_SEARCH": "Hľadať krajinu"
       },
       "MESSAGE": {
         "LABEL": "Správa",
@@ -90,47 +136,47 @@
         "ERROR": "Správa je príliš krátka"
       }
     },
-    "CAMPAIGN_HEADER": "Please provide your name and email before starting the conversation",
+    "CAMPAIGN_HEADER": "Pred začatím konverzácie zadajte svoje meno a e-mail",
     "IS_REQUIRED": "je povinné",
     "REQUIRED": "Povinné",
-    "REGEX_ERROR": "Please provide a valid input"
+    "REGEX_ERROR": "Zadajte platnú hodnotu"
   },
-  "FILE_SIZE_LIMIT": "File exceeds the {MAXIMUM_FILE_UPLOAD_SIZE} attachment limit",
+  "FILE_SIZE_LIMIT": "Súbor prekračuje limit {MAXIMUM_FILE_UPLOAD_SIZE} na prílohu",
   "CHAT_FORM": {
     "INVALID": {
-      "FIELD": "Invalid field"
+      "FIELD": "Neplatné pole"
     }
   },
   "EMOJI": {
-    "PLACEHOLDER": "Search emojis",
-    "NOT_FOUND": "No emoji match your search",
-    "ARIA_LABEL": "Emoji picker"
+    "PLACEHOLDER": "Hľadať emoji",
+    "NOT_FOUND": "Vášmu hľadaniu nezodpovedá žiadne emoji",
+    "ARIA_LABEL": "Výber emoji"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
-    "NO_EMOJI": "No emoji match your search"
+    "SEARCH_EMOJI": "Hľadať emoji…",
+    "FREQUENTLY_USED": "Často používané",
+    "NO_EMOJI": "Vášmu hľadaniu nezodpovedá žiadne emoji"
   },
   "CSAT": {
     "TITLE": "Ohodnoťte konverzáciu",
-    "SUBMITTED_TITLE": "Thank you for submitting the rating",
+    "SUBMITTED_TITLE": "Ďakujeme za vaše hodnotenie",
     "PLACEHOLDER": "Povedzte nám viac..."
   },
   "EMAIL_TRANSCRIPT": {
-    "BUTTON_TEXT": "Request a conversation transcript",
+    "BUTTON_TEXT": "Vyžiadať prepis konverzácie",
     "SEND_EMAIL_SUCCESS": "Prepis chatu bol úspešne odoslaný",
-    "SEND_EMAIL_ERROR": "There was an error, please try again"
+    "SEND_EMAIL_ERROR": "Vyskytla sa chyba, skúste to znova"
   },
   "INTEGRATIONS": {
     "DYTE": {
-      "CLICK_HERE_TO_JOIN": "Click here to join",
+      "CLICK_HERE_TO_JOIN": "Kliknutím sem sa pripojíte",
       "LEAVE_THE_ROOM": "Opustiť hovor"
     }
   },
   "PORTAL": {
-    "POPULAR_ARTICLES": "Popular Articles",
+    "POPULAR_ARTICLES": "Obľúbené články",
     "VIEW_ALL_ARTICLES": "Zobraziť všetky články",
-    "IFRAME_LOAD_ERROR": "There was an error loading the article, please refresh the page and try again."
+    "IFRAME_LOAD_ERROR": "Pri načítaní článku sa vyskytla chyba. Obnovte stránku a skúste to znova."
   },
   "ATTACHMENTS": {
     "image": {
@@ -150,9 +196,10 @@
     },
     "fallback": {
       "CONTENT": "zdieľal/a url"
-    }
+    },
+    "REMOVE": "Odstrániť prílohu"
   },
   "FOOTER_REPLY_TO": {
-    "REPLY_TO": "Replying to:"
+    "REPLY_TO": "Odpoveď na:"
   }
 }

@@ -1,0 +1,89 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+cs:
+  captain:
+    action_confirmation:
+      cancel: Zrušit
+      cancelled: Dobře, neudělám to.
+      confirm: Potvrdit
+      confirm_prompt: 'Mám provést toto: %{title}?'
+      failure: Omlouvám se, nepodařilo se to dokončit (%{title}). Může vám pomoci někdo z našeho týmu.
+      success: 'Hotovo: %{title}.'
+    check_in:
+      default: Mohu vám ještě s něčím pomoci?
+    leads:
+      question_limit_reply: Můžeme tu dál hledat to nejlepší řešení pro vaši firmu.
+    order_card:
+      arrival_date_format: "%-d. %-m."
+      arrives: 'Doručení: %{date}'
+      date_format: "%-d. %-m. %Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        few: "+%{count} další položky"
+        one: "+%{count} další položka"
+        other: "+%{count} dalších položek"
+      title: Objednávka %{order} · %{date}
+      track_package: Sledovat zásilku
+      view_order: Zobrazit objednávku
+    order_status:
+      cancelled: Zrušeno
+      fulfillment:
+        fulfilled: Odesláno
+        in_progress: Připravuje se
+        on_hold: Pozastaveno
+        open: Zatím neodesláno
+        partially_fulfilled: Částečně odesláno
+        pending_fulfillment: Připravuje se
+        request_declined: Zatím neodesláno
+        restocked: Vráceno na sklad
+        scheduled: Naplánováno
+        unfulfilled: Zatím neodesláno
+      payment:
+        authorized: Platba autorizována
+        expired: Platnost platby vypršela
+        paid: Zaplaceno
+        partially_paid: Částečně zaplaceno
+        partially_refunded: Platba částečně vrácena
+        pending: Čeká na platbu
+        refunded: Platba vrácena
+        voided: Platba zrušena
+      shipment:
+        attempted_delivery: Proběhl pokus o doručení
+        canceled: Zásilka zrušena
+        carrier_picked_up: Převzato dopravcem
+        confirmed: Zásilka potvrzena
+        delivered: Doručeno
+        failure: Doručení se nezdařilo
+        fulfilled: Odesláno
+        in_transit: Na cestě
+        label_printed: Štítek vytištěn
+        label_purchased: Štítek vytvořen
+        label_voided: Štítek zrušen
+        marked_as_fulfilled: Odesláno
+        not_delivered: Nedoručeno
+        out_for_delivery: Doručuje se
+        picked_up: Vyzvednuto
+        ready_for_pickup: Připraveno k vyzvednutí
+        submitted: Zásilka předána ke zpracování
+    product_card:
+      recommendation: 'Zde je produkt:'
+      recommendations: 'Zde jsou doporučené produkty:'
+      view_product: Zobrazit produkt
+    reply_languages:
+      retry: Můžete se na to prosím zeptat jinak?
+  conversations:
+    activity:
+      auto_resolution_message: Konverzaci uzavíráme, protože v ní už delší dobu neproběhla žádná aktivita. Pokud budete potřebovat další pomoc, zahajte prosím novou konverzaci.
+    captain:
+      automation_paused: Automatické odpovědi jsou pozastavené. Můžete požádat o rozhovor s člověkem nebo to zkusit znovu za pár minut.
+      empty_response_attachments: Napište prosím krátce, co mám zkontrolovat.
+      empty_response_catalog_empty: V naší aktuální nabídce se mi nepodařilo najít odpovídající produkt.
+      empty_response_handoff: Tento požadavek se mi nepodařilo vyřídit. V tomto chatu vám dál pomůže někdo z našeho týmu.
+      empty_response_unusable: Omlouvám se, nerozumím. Můžete to prosím napsat jinak?
+      handoff: Předávám konverzaci našemu týmu, který vám dál pomůže.
+      no_handoff: Náš tým se teď k tomuto chatu nemůže připojit, ale budu vám tu dál pomáhat. Můžete nám také nechat svůj e-mail a my se vám ozveme.
+    messages:
+      whatsapp:
+        request_contact_info: Chcete nám sdělit své telefonní číslo?
+    templates:
+      greeting_message_body: "%{account_name} obvykle odpovídá během několika hodin."
+      over_conversations_limit_message_body: Děkujeme za zprávu. Náš tým vám odpoví e-mailem.

@@ -10,28 +10,33 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "Torna a enviar el missatge",
       "ERROR_MESSAGE": "No s'ha pogut enviar, torna-ho a provar"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "Productes anteriors",
+      "NEXT": "Més productes"
     }
   },
   "THUMBNAIL": {
     "AUTHOR": {
-      "NOT_AVAILABLE": "Not available"
+      "NOT_AVAILABLE": "No disponible"
     }
   },
   "TEAM_AVAILABILITY": {
     "ONLINE": "Estem en línia",
     "OFFLINE": "Estem fora en aquest moment",
-    "BACK_AS_SOON_AS_POSSIBLE": "We will be back as soon as possible"
+    "BACK_AS_SOON_AS_POSSIBLE": "Tornarem tan aviat com puguem"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "Responem immediatament",
     "IN_A_FEW_MINUTES": "Normalment responem en pocs minuts",
     "IN_A_FEW_HOURS": "Normalment responem en poques hores",
     "IN_A_DAY": "Normalment respon en un dia",
-    "BACK_IN_HOURS": "We will be back online in {n} hour | We will be back online in {n} hours",
-    "BACK_IN_MINUTES": "We will be back online in {time} minutes",
-    "BACK_AT_TIME": "We will be back online at {time}",
-    "BACK_ON_DAY": "We will be back online on {day}",
-    "BACK_TOMORROW": "We will be back online tomorrow",
-    "BACK_IN_SOME_TIME": "We will be back online in some time"
+    "BACK_IN_HOURS": "Tornarem a estar en línia d’aquí a {n} hora | Tornarem a estar en línia d’aquí a {n} hores",
+    "BACK_IN_MINUTES": "Tornarem a estar en línia d’aquí a {time} minuts",
+    "BACK_AT_TIME": "Tornarem a estar en línia a les {time}",
+    "BACK_ON_DAY": "Tornarem a estar en línia {day}",
+    "BACK_TOMORROW": "Tornarem a estar en línia demà",
+    "BACK_IN_SOME_TIME": "Tornarem a estar en línia d’aquí a una estona"
   },
   "DAY_NAMES": {
     "SUNDAY": "Diumenge",
@@ -42,12 +47,32 @@
     "FRIDAY": "Divendres",
     "SATURDAY": "Dissabte"
   },
+  "WELCOME": {
+    "TITLE": "Hola 👋",
+    "DESCRIPTION": "Com et podem ajudar avui?",
+    "CHAT_DESCRIPTION": "Fes una pregunta. Som aquí per ajudar-te.",
+    "NAVIGATION": "Navegació de l’assistència",
+    "HOME": "Inici",
+    "CHAT": "Xat"
+  },
   "START_CONVERSATION": "Inicia la conversa",
   "END_CONVERSATION": "Finalitzar la conversa",
   "CONTINUE_CONVERSATION": "Continua la conversa",
   "YOU": "Tu",
   "START_NEW_CONVERSATION": "Inicia una nova conversa",
   "VIEW_UNREAD_MESSAGES": "Tens missatges no llegits",
+  "MESSAGE_VIDEO": {
+    "PLAY": "Reprodueix el vídeo"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "Fonts"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "Obre el xat",
+    "NEW_REPLY": "Tens una resposta nova",
+    "MUTE": "Silencia el so de les notificacions",
+    "UNMUTE": "Activa el so de les notificacions"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "Veure missatges nous",
     "CLOSE_MESSAGES_BUTTON": "Tanca",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "Xateja amb nosaltres"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "Previsualització",
+    "SAMPLE": {
+      "AGENT_NAME": "Agent d’IA",
+      "GREETING": "Hola! Soc aquí per ajudar-te amb les comandes, els lliuraments i les devolucions. Què puc fer per tu?",
+      "QUESTION": "Quant triga el lliurament?",
+      "ANSWER": "Les comandes solen arribar en un termini de 2 a 4 dies laborables. Tan bon punt s’enviï el paquet, rebràs un enllaç de seguiment per correu electrònic.",
+      "SOURCE_TITLE": "Enviaments i lliuraments",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "Seguir la meva comanda",
+          "VALUE": "Com puc seguir la meva comanda?"
+        },
+        "RETURNS": {
+          "TITLE": "Devolucions",
+          "VALUE": "Com puc tornar un article?"
+        }
+      }
+    }
+  },
   "POWERED_BY": "Desenvolupat per Chatwoot",
   "EMAIL_PLACEHOLDER": "Introduïu el correu electrònic",
   "CHAT_PLACEHOLDER": "Escriu el missatge",
+  "SEND_MESSAGE": "Envia el missatge",
   "TODAY": "Avui",
   "YESTERDAY": "Ahir",
   "PRE_CHAT_FORM": {
@@ -82,7 +128,7 @@
         "DIAL_CODE_VALID_ERROR": "Selecciona un codi de país",
         "VALID_ERROR": "Introdueix un número de telèfon vàlid",
         "DROPDOWN_EMPTY": "No s'ha trobat agents",
-        "DROPDOWN_SEARCH": "Search country"
+        "DROPDOWN_SEARCH": "Cerca un país"
       },
       "MESSAGE": {
         "LABEL": "Missatge",
@@ -104,11 +150,11 @@
   "EMOJI": {
     "PLACEHOLDER": "Cerca emojis",
     "NOT_FOUND": "Cap emoji coincideix amb la teva cerca",
-    "ARIA_LABEL": "Emoji picker"
+    "ARIA_LABEL": "Selector d’emojis"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
+    "SEARCH_EMOJI": "Cerca un emoji…",
+    "FREQUENTLY_USED": "Utilitzats sovint",
     "NO_EMOJI": "Cap emoji coincideix amb la teva cerca"
   },
   "CSAT": {
@@ -150,7 +196,8 @@
     },
     "fallback": {
       "CONTENT": "ha compartit una URL"
-    }
+    },
+    "REMOVE": "Elimina el fitxer adjunt"
   },
   "FOOTER_REPLY_TO": {
     "REPLY_TO": "Responent a:"

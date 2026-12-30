@@ -10,6 +10,10 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "שלח שוב הודעה",
       "ERROR_MESSAGE": "לא ניתן לשלוח, נסה שוב"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "מוצרים קודמים",
+      "NEXT": "מוצרים נוספים"
     }
   },
   "THUMBNAIL": {
@@ -23,6 +27,7 @@
     "BACK_AS_SOON_AS_POSSIBLE": "נחזור בהקדם האפשרי"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "אנחנו עונים מיד",
     "IN_A_FEW_MINUTES": "זמן מענה טיפוסי תוך כמה דקות",
     "IN_A_FEW_HOURS": "מענה ממוצע תוך כמה שעות",
     "IN_A_DAY": "מענה ממוצע לאחר יום",
@@ -42,12 +47,32 @@
     "FRIDAY": "שישי",
     "SATURDAY": "יום שבת"
   },
+  "WELCOME": {
+    "TITLE": "שלום 👋",
+    "DESCRIPTION": "איך נוכל לעזור לכם היום?",
+    "CHAT_DESCRIPTION": "יש לכם שאלה? אנחנו כאן כדי לעזור.",
+    "NAVIGATION": "ניווט בתמיכה",
+    "HOME": "בית",
+    "CHAT": "צ׳אט"
+  },
   "START_CONVERSATION": "התחלת שיחה",
   "END_CONVERSATION": "סיים שיחה",
   "CONTINUE_CONVERSATION": "המשך שיחה",
   "YOU": "אתה",
   "START_NEW_CONVERSATION": "התחל שיחה חדשה",
   "VIEW_UNREAD_MESSAGES": "יש לך הודעות לא נקראו",
+  "MESSAGE_VIDEO": {
+    "PLAY": "הפעלת הסרטון"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "מקורות"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "פתיחת הצ׳אט",
+    "NEW_REPLY": "יש לכם תשובה חדשה",
+    "MUTE": "השתקת צליל ההתראות",
+    "UNMUTE": "הפעלת צליל ההתראות"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "ראה הודעות חדשות",
     "CLOSE_MESSAGES_BUTTON": "סגור",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "דבר איתנו"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "תצוגה מקדימה",
+    "SAMPLE": {
+      "AGENT_NAME": "סוכן AI",
+      "GREETING": "היי! אני כאן כדי לעזור בנושאי הזמנות, משלוחים והחזרות. מה אפשר לעשות בשבילכם?",
+      "QUESTION": "כמה זמן לוקח המשלוח?",
+      "ANSWER": "הזמנות מגיעות בדרך כלל תוך 2 עד 4 ימי עסקים. ברגע שהחבילה תישלח, תקבלו קישור למעקב בדוא״ל.",
+      "SOURCE_TITLE": "משלוחים ואספקה",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "מעקב אחר ההזמנה שלי",
+          "VALUE": "איך אפשר לעקוב אחר ההזמנה שלי?"
+        },
+        "RETURNS": {
+          "TITLE": "החזרות",
+          "VALUE": "איך מחזירים מוצר?"
+        }
+      }
+    }
+  },
   "POWERED_BY": "מופעל על ידי Chatwoot",
   "EMAIL_PLACEHOLDER": "הזן בבקשה את האימייל שלך",
   "CHAT_PLACEHOLDER": "הקלד הודעה",
+  "SEND_MESSAGE": "שליחת הודעה",
   "TODAY": "היום",
   "YESTERDAY": "אתמול",
   "PRE_CHAT_FORM": {
@@ -107,8 +153,8 @@
     "ARIA_LABEL": "בוחר אימוג'י"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
+    "SEARCH_EMOJI": "חיפוש אימוג׳י…",
+    "FREQUENTLY_USED": "בשימוש תדיר",
     "NO_EMOJI": "אין אמוג'י שתואם את החיפוש שלך"
   },
   "CSAT": {
@@ -150,7 +196,8 @@
     },
     "fallback": {
       "CONTENT": "שיתף קישור"
-    }
+    },
+    "REMOVE": "הסרת הקובץ המצורף"
   },
   "FOOTER_REPLY_TO": {
     "REPLY_TO": "משיב ל:"

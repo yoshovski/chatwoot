@@ -1,0 +1,86 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+lv:
+  captain:
+    action_confirmation:
+      cancel: Atcelt
+      cancelled: Labi, es to nedarīju.
+      confirm: Apstiprināt
+      confirm_prompt: 'Vai vēlaties, lai es to izdaru: %{title}?'
+      failure: Diemžēl man neizdevās to pabeigt (%{title}). Kāds no mūsu komandas var palīdzēt.
+      success: 'Izdarīts: %{title}.'
+    check_in:
+      default: Vai varu jums palīdzēt vēl ar kaut ko?
+    leads:
+      question_limit_reply: Varam šeit turpināt meklēt jūsu uzņēmumam piemērotāko risinājumu.
+    order_card:
+      arrival_date_format: "%-d.%-m."
+      arrives: Piegāde %{date}
+      date_format: "%-d.%-m.%Y."
+      item: "%{quantity}× %{name}"
+      more_items:
+        one: "+ vēl %{count} prece"
+        other: "+ vēl %{count} preces"
+        zero: "+ vēl %{count} preču"
+      title: Pasūtījums %{order} · %{date}
+      track_package: Izsekot sūtījumam
+      view_order: Skatīt pasūtījumu
+    order_status:
+      cancelled: Atcelts
+      fulfillment:
+        fulfilled: Nosūtīts
+        in_progress: Tiek sagatavots
+        on_hold: Aizturēts
+        open: Vēl nav nosūtīts
+        partially_fulfilled: Daļēji nosūtīts
+        pending_fulfillment: Tiek sagatavots
+        request_declined: Vēl nav nosūtīts
+        restocked: Atgriezts noliktavā
+        scheduled: Ieplānots
+        unfulfilled: Vēl nav nosūtīts
+      payment:
+        authorized: Maksājums autorizēts
+        expired: Maksājuma termiņš beidzies
+        paid: Apmaksāts
+        partially_paid: Daļēji apmaksāts
+        partially_refunded: Nauda daļēji atmaksāta
+        pending: Gaida apmaksu
+        refunded: Nauda atmaksāta
+        voided: Maksājums anulēts
+      shipment:
+        attempted_delivery: Mēģināts piegādāt
+        canceled: Sūtījums atcelts
+        carrier_picked_up: Nodots pārvadātājam
+        confirmed: Sūtījums apstiprināts
+        delivered: Piegādāts
+        failure: Piegāde neizdevās
+        fulfilled: Nosūtīts
+        in_transit: Ceļā
+        label_printed: Etiķete izdrukāta
+        label_purchased: Etiķete izveidota
+        label_voided: Etiķete anulēta
+        marked_as_fulfilled: Nosūtīts
+        not_delivered: Nav piegādāts
+        out_for_delivery: Kurjers ir ceļā
+        picked_up: Saņemts
+        ready_for_pickup: Gatavs saņemšanai
+        submitted: Sūtījums reģistrēts
+    product_card:
+      recommendation: 'Lūk, prece:'
+      recommendations: 'Lūk, ieteiktās preces:'
+      view_product: Skatīt preci
+    reply_languages:
+      retry: Vai varat to pajautāt citādi?
+  conversations:
+    captain:
+      automation_paused: Automātiskās atbildes ir apturētas. Varat lūgt sarunu ar darbinieku vai mēģināt vēlreiz pēc dažām minūtēm.
+      empty_response_attachments: Lūdzu, īsi uzrakstiet, kas man jāapskata.
+      empty_response_catalog_empty: Mūsu pašreizējā piedāvājumā neatradu atbilstošu preci.
+      empty_response_handoff: Man neizdevās to pabeigt. Kāds no mūsu komandas turpinās jums palīdzēt šajā tērzēšanā.
+      empty_response_unusable: Atvainojiet, es nesapratu. Vai varat to pateikt citādi?
+      handoff: Nododu sarunu mūsu komandai, kas jums palīdzēs tālāk.
+      no_handoff: Mūsu komanda pašlaik nevar pievienoties šai tērzēšanai, bet es turpināšu jums palīdzēt šeit. Varat arī atstāt savu e-pasta adresi, un mēs ar jums sazināsimies.
+    messages:
+      whatsapp:
+        request_contact_info: Vai vēlaties norādīt mums savu tālruņa numuru?
+    templates:
+      over_conversations_limit_message_body: Paldies par ziņojumu. Mūsu komanda atbildēs e-pastā.

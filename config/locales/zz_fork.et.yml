@@ -1,0 +1,88 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+et:
+  captain:
+    action_confirmation:
+      cancel: Tühista
+      cancelled: Selge, ma ei teinud seda.
+      confirm: Kinnita
+      confirm_prompt: 'Kas soovid, et teeksin selle ära: %{title}?'
+      failure: Vabandust, mul ei õnnestunud seda lõpule viia (%{title}). Kolleeg saab sind aidata.
+      success: 'Tehtud: %{title}.'
+    check_in:
+      default: Kas saan sind veel millegagi aidata?
+    leads:
+      question_limit_reply: Võime siin edasi uurida, milline lahendus sinu ettevõttele kõige paremini sobib.
+    order_card:
+      arrival_date_format: "%-d.%-m"
+      arrives: Saabub %{date}
+      date_format: "%-d.%-m.%Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        one: "+ veel %{count} toode"
+        other: "+ veel %{count} toodet"
+      title: Tellimus %{order} · %{date}
+      track_package: Jälgi pakki
+      view_order: Vaata tellimust
+    order_status:
+      cancelled: Tühistatud
+      fulfillment:
+        fulfilled: Saadetud
+        in_progress: Ettevalmistamisel
+        on_hold: Ootel
+        open: Veel saatmata
+        partially_fulfilled: Osaliselt saadetud
+        pending_fulfillment: Ettevalmistamisel
+        request_declined: Veel saatmata
+        restocked: Lattu tagastatud
+        scheduled: Planeeritud
+        unfulfilled: Veel saatmata
+      payment:
+        authorized: Makse autoriseeritud
+        expired: Makse aegunud
+        paid: Makstud
+        partially_paid: Osaliselt makstud
+        partially_refunded: Osaliselt tagasi makstud
+        pending: Makse ootel
+        refunded: Tagasi makstud
+        voided: Makse tühistatud
+      shipment:
+        attempted_delivery: Tarnekatse tehtud
+        canceled: Saadetis tühistatud
+        carrier_picked_up: Vedajale üle antud
+        confirmed: Saadetis kinnitatud
+        delivered: Kohale toimetatud
+        failure: Tarne ebaõnnestus
+        fulfilled: Saadetud
+        in_transit: Teel
+        label_printed: Pakisilt prinditud
+        label_purchased: Pakisilt loodud
+        label_voided: Pakisilt tühistatud
+        marked_as_fulfilled: Saadetud
+        not_delivered: Kohale toimetamata
+        out_for_delivery: Kulleriga teel
+        picked_up: Kätte saadud
+        ready_for_pickup: Valmis kättesaamiseks
+        submitted: Saadetis registreeritud
+    product_card:
+      recommendation: 'Siin on toode:'
+      recommendations: 'Siin on soovitatud tooted:'
+      view_product: Vaata toodet
+    reply_languages:
+      retry: Kas saaksid seda teistmoodi küsida?
+  conversations:
+    activity:
+      auto_resolution_message: Vestlus lõpetatakse, sest selles pole mõnda aega midagi toimunud. Kui vajad veel abi, alusta uut vestlust.
+    captain:
+      automation_paused: Peatasin automaatsed vastused. Võid paluda abi inimeselt või proovida mõne minuti pärast uuesti.
+      empty_response_attachments: Palun kirjuta lühidalt, mida peaksin vaatama.
+      empty_response_catalog_empty: Ma ei leidnud meie praegusest valikust sobivat toodet.
+      empty_response_handoff: Mul ei õnnestunud seda lõpule viia. Kolleeg aitab sind selles vestluses edasi.
+      empty_response_unusable: Vabandust, ma ei saanud aru. Kas saaksid selle teisiti sõnastada?
+      handoff: Suunan su edasi kolleegile, kes saab sind aidata.
+      no_handoff: Meie meeskond ei saa praegu vestlusega liituda, aga aitan sind siin edasi. Võid jätta ka oma e-posti aadressi ja me võtame sinuga ühendust.
+    messages:
+      whatsapp:
+        request_contact_info: Kas soovid oma telefoninumbrit meiega jagada?
+    templates:
+      greeting_message_body: "%{account_name} vastab tavaliselt mõne tunni jooksul."
+      over_conversations_limit_message_body: Aitäh sõnumi eest. Meie meeskond vastab e-posti teel.

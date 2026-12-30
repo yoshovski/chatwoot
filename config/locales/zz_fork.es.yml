@@ -176,11 +176,10 @@ es:
     ai_summary: 'Resumen de la AI: %{summary}'
   conversations:
     captain:
-      handoff: Transferir a otro agente para mayor asistencia.
+      handoff: Te paso con una persona de nuestro equipo para que siga ayudándote.
     messages:
       whatsapp:
-        request_contact_info: ¿Quiere compartir su número de teléfono con
-          nosotros?
+        request_contact_info: "¿Quieres compartir tu número de teléfono con nosotros?"
         list_button_label: Elija un elemento
       instagram_shared_story_content: Historia compartida
       instagram_shared_post_content: Puesto compartido
@@ -217,8 +216,7 @@ es:
         not_sent_due_to_messaging_window: Mensaje de resolución automática no
           enviado debido a restricciones de mensajes salientes
     templates:
-      over_conversations_limit_message_body: Gracias por tu mensaje. El equipo
-        responderá por correo electrónico.
+      over_conversations_limit_message_body: Gracias por tu mensaje. Nuestro equipo te responderá por correo electrónico.
   integration_apps:
     dyte:
       short_description: Iniciar video/voz llamadas con clientes directamente
@@ -287,6 +285,8 @@ es:
         de conversación para proporcionar a su equipo de ventas un contexto
         completo.
   captain:
+    order_card:
+      item: "%{quantity}× %{name}"
     built_in_actions:
       update_contact_attribute:
         title: Actualizar el atributo de contacto
@@ -319,14 +319,13 @@ es:
       invalid_translations: Elija un idioma compatible e ingrese hasta 2, 000
         caracteres para cada traducción.
     leads:
+      question_limit_reply: Podemos seguir viendo aquí qué opción encaja mejor con tu negocio.
       scenario_title: Seguimiento de las perspectivas de venta de empresas
       followup_tool:
         title: Solicitud de seguimiento de negocios
         description: Comienza el seguimiento de correo electrónico de negocios
           utilizando datos de contacto conocidos o un formulario de contacto,
           sin una transferencia en vivo
-      question_limit_reply: Podemos seguir explorando la configuración adecuada
-        para su negocio aquí.
       intake_review: "Revisión de las necesidades de seguimiento de las empresas.
         Detalles proporcionados por los clientes (sin verificar):\n%{details}"
       visitor_location_summary: 'Ubicación del visitante (detectado): %{location}'

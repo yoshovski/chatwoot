@@ -1,0 +1,88 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+ca:
+  captain:
+    action_confirmation:
+      cancel: Cancel·la
+      cancelled: D’acord, no he fet l’acció.
+      confirm: Confirma
+      confirm_prompt: 'Vols que faci aquesta acció: %{title}?'
+      failure: Ho sento, no he pogut completar aquesta acció (%{title}). Una persona del nostre equip et pot ajudar.
+      success: 'Acció completada: %{title}.'
+    check_in:
+      default: Et puc ajudar amb alguna cosa més?
+    leads:
+      question_limit_reply: Podem continuar buscant aquí la solució més adequada per al teu negoci.
+    order_card:
+      arrival_date_format: "%-d/%-m"
+      arrives: 'Arribada prevista: %{date}'
+      date_format: "%-d/%-m/%Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        many: "+%{count} articles més"
+        one: "+%{count} article més"
+        other: "+%{count} articles més"
+      title: Comanda %{order} · %{date}
+      track_package: Segueix el paquet
+      view_order: Mostra la comanda
+    order_status:
+      cancelled: Cancel·lada
+      fulfillment:
+        fulfilled: Enviada
+        in_progress: En preparació
+        on_hold: En espera
+        open: Encara no enviada
+        partially_fulfilled: Enviada parcialment
+        pending_fulfillment: En preparació
+        request_declined: Encara no enviada
+        restocked: Retornada a l’estoc
+        scheduled: Programada
+        unfulfilled: Encara no enviada
+      payment:
+        authorized: Pagament autoritzat
+        expired: Pagament caducat
+        paid: Pagada
+        partially_paid: Pagada parcialment
+        partially_refunded: Reemborsada parcialment
+        pending: Pagament pendent
+        refunded: Reemborsada
+        voided: Pagament anul·lat
+      shipment:
+        attempted_delivery: Intent de lliurament
+        canceled: Enviament cancel·lat
+        carrier_picked_up: Recollida pel transportista
+        confirmed: Enviament confirmat
+        delivered: Lliurada
+        failure: Error en el lliurament
+        fulfilled: Enviada
+        in_transit: En trànsit
+        label_printed: Etiqueta impresa
+        label_purchased: Etiqueta creada
+        label_voided: Etiqueta anul·lada
+        marked_as_fulfilled: Enviada
+        not_delivered: No lliurada
+        out_for_delivery: En repartiment
+        picked_up: Recollida
+        ready_for_pickup: A punt per recollir
+        submitted: Enviament registrat
+    product_card:
+      recommendation: 'Aquest és el producte:'
+      recommendations: 'Aquests són els productes recomanats:'
+      view_product: Mostra el producte
+    reply_languages:
+      retry: Pots fer la pregunta d’una altra manera?
+  conversations:
+    activity:
+      auto_resolution_message: Tanquem aquesta conversa perquè fa una estona que està inactiva. Si necessites més ajuda, inicia una nova conversa.
+    captain:
+      automation_paused: He posat en pausa les respostes automàtiques. Pots demanar parlar amb una persona o tornar-ho a provar d’aquí a uns minuts.
+      empty_response_attachments: Envia un missatge breu per explicar què vols que comprovi.
+      empty_response_catalog_empty: No he trobat cap producte que hi coincideixi al nostre catàleg actual.
+      empty_response_handoff: No he pogut completar aquesta sol·licitud. Una persona del nostre equip et continuarà ajudant en aquest xat.
+      empty_response_unusable: Ho sento, no ho he entès. Ho pots dir d’una altra manera?
+      handoff: Et transferim a un altre agent perquè et continuï ajudant.
+      no_handoff: Ara mateix el nostre equip no es pot unir a aquest xat, però et continuaré ajudant aquí. També ens pots deixar la teva adreça electrònica i ens posarem en contacte amb tu.
+    messages:
+      whatsapp:
+        request_contact_info: Vols compartir amb nosaltres el teu número de telèfon?
+    templates:
+      over_conversations_limit_message_body: Gràcies pel teu missatge. L’equip et respondrà per correu electrònic.

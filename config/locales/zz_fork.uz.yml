@@ -1,0 +1,91 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+uz:
+  captain:
+    action_confirmation:
+      cancel: Bekor qilish
+      cancelled: Yaxshi, bu amalni bajarmadim.
+      confirm: Tasdiqlash
+      confirm_prompt: 'Shu amalni bajarishimni xohlaysizmi: %{title}?'
+      failure: Kechirasiz, bu amalni bajara olmadim (%{title}). Jamoamiz a’zosi yordam berishi mumkin.
+      success: 'Bajarildi: %{title}.'
+    check_in:
+      default: Yana biror narsada yordam bera olamanmi?
+    leads:
+      question_limit_reply: Biznesingizga mos yechimni shu yerda izlashda davom etishimiz mumkin.
+    order_card:
+      arrival_date_format: "%-d.%-m"
+      arrives: 'Yetkazilish sanasi: %{date}'
+      date_format: "%-d.%-m.%Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        one: Yana %{count} ta mahsulot
+        other: Yana %{count} ta mahsulot
+      title: Buyurtma %{order} · %{date}
+      track_package: Posilkani kuzatish
+      view_order: Buyurtmani ko‘rish
+    order_status:
+      cancelled: Bekor qilindi
+      fulfillment:
+        fulfilled: Jo‘natildi
+        in_progress: Tayyorlanmoqda
+        on_hold: To‘xtatib turilibdi
+        open: Hali jo‘natilmagan
+        partially_fulfilled: Qisman jo‘natildi
+        pending_fulfillment: Tayyorlanmoqda
+        request_declined: Hali jo‘natilmagan
+        restocked: Omborga qaytarildi
+        scheduled: Rejalashtirildi
+        unfulfilled: Hali jo‘natilmagan
+      payment:
+        authorized: To‘lov summasi band qilindi
+        expired: To‘lov muddati tugadi
+        paid: To‘landi
+        partially_paid: Qisman to‘landi
+        partially_refunded: Pul qisman qaytarildi
+        pending: To‘lov kutilmoqda
+        refunded: Pul qaytarildi
+        voided: To‘lov bekor qilindi
+      shipment:
+        attempted_delivery: Yetkazishga urinib ko‘rildi
+        canceled: Jo‘natma bekor qilindi
+        carrier_picked_up: Kuryer olib ketdi
+        confirmed: Jo‘natma tasdiqlandi
+        delivered: Yetkazildi
+        failure: Yetkazib bo‘lmadi
+        fulfilled: Jo‘natildi
+        in_transit: Yo‘lda
+        label_printed: Yorliq chop etildi
+        label_purchased: Yorliq yaratildi
+        label_voided: Yorliq bekor qilindi
+        marked_as_fulfilled: Jo‘natildi
+        not_delivered: Yetkazilmadi
+        out_for_delivery: Kuryer yetkazmoqda
+        picked_up: Olib ketildi
+        ready_for_pickup: Olib ketishga tayyor
+        submitted: Jo‘natma ro‘yxatga olindi
+    product_card:
+      recommendation: 'Mana mahsulot:'
+      recommendations: 'Mana tavsiya etilgan mahsulotlar:'
+      view_product: Mahsulotni ko‘rish
+    reply_languages:
+      retry: Savolni boshqacharoq bera olasizmi?
+  conversations:
+    activity:
+      auto_resolution_message: Suhbat bir muddat faol bo‘lmagani uchun yakunlanmoqda. Yana yordam kerak bo‘lsa, yangi suhbat boshlang.
+    captain:
+      automation_paused: Avtomatik javoblarni to‘xtatib turdim. Xodim bilan gaplashishni so‘rashingiz yoki bir necha daqiqadan keyin qayta urinib ko‘rishingiz mumkin.
+      empty_response_attachments: Iltimos, nimani tekshirishim kerakligini qisqacha yozib yuboring.
+      empty_response_catalog_empty: Hozirgi katalogimizdan mos mahsulot topa olmadim.
+      empty_response_handoff: Bu so‘rovni bajara olmadim. Jamoamiz a’zosi shu chatda sizga yordam berishda davom etadi.
+      empty_response_unusable: Kechirasiz, tushunmadim. Boshqacha aytib bera olasizmi?
+      handoff: Sizga yordam berishda davom etish uchun suhbat boshqa xodimga o‘tkazilmoqda.
+      no_handoff: Hozir jamoamiz bu chatga qo‘shila olmaydi, lekin men shu yerda sizga yordam berishda davom etaman. Elektron pochta manzilingizni ham qoldirishingiz mumkin, biz siz bilan bog‘lanamiz.
+    messages:
+      whatsapp:
+        request_contact_info: Telefon raqamingizni biz bilan ulashasizmi?
+    templates:
+      csat_input_message_body: Iltimos, suhbatni baholang
+      email_input_box_message_body: Elektron pochta orqali xabardor bo‘ling
+      greeting_message_body: "%{account_name} odatda bir necha soat ichida javob beradi."
+      over_conversations_limit_message_body: Xabaringiz uchun rahmat. Jamoamiz elektron pochta orqali javob beradi.
+      ways_to_reach_you_message_body: Jamoa siz bilan bog‘lana olishi uchun aloqa ma’lumotlaringizni qoldiring.

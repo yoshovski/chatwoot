@@ -1,0 +1,87 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+hu:
+  captain:
+    action_confirmation:
+      cancel: Mégse
+      cancelled: Rendben, nem végeztem el a műveletet.
+      confirm: Megerősítés
+      confirm_prompt: 'Szeretné, hogy elvégezzem ezt a műveletet: %{title}?'
+      failure: Sajnálom, nem sikerült elvégeznem ezt a műveletet (%{title}). Egy munkatársunk tud segíteni.
+      success: 'Kész: %{title}.'
+    check_in:
+      default: Segíthetek még valamiben?
+    leads:
+      question_limit_reply: Itt tovább kereshetjük a vállalkozásának megfelelő megoldást.
+    order_card:
+      arrival_date_format: "%-m. %-d."
+      arrives: 'Várható érkezés: %{date}'
+      date_format: "%Y. %-m. %-d."
+      item: "%{quantity}× %{name}"
+      more_items:
+        one: "+%{count} további termék"
+        other: "+%{count} további termék"
+      title: 'Rendelés: %{order} · %{date}'
+      track_package: Csomag követése
+      view_order: Rendelés megtekintése
+    order_status:
+      cancelled: Törölve
+      fulfillment:
+        fulfilled: Feladva
+        in_progress: Előkészítés alatt
+        on_hold: Függőben
+        open: Még nincs feladva
+        partially_fulfilled: Részben feladva
+        pending_fulfillment: Előkészítés alatt
+        request_declined: Még nincs feladva
+        restocked: Visszakerült a készletbe
+        scheduled: Ütemezve
+        unfulfilled: Még nincs feladva
+      payment:
+        authorized: Fizetés engedélyezve
+        expired: Fizetés lejárt
+        paid: Kifizetve
+        partially_paid: Részben kifizetve
+        partially_refunded: Részben visszatérítve
+        pending: Fizetés függőben
+        refunded: Visszatérítve
+        voided: Fizetés érvénytelenítve
+      shipment:
+        attempted_delivery: Kézbesítés megkísérelve
+        canceled: Szállítás törölve
+        carrier_picked_up: Átvette a futár
+        confirmed: Szállítás visszaigazolva
+        delivered: Kézbesítve
+        failure: Sikertelen kézbesítés
+        fulfilled: Feladva
+        in_transit: Úton
+        label_printed: Címke kinyomtatva
+        label_purchased: Címke létrehozva
+        label_voided: Címke érvénytelenítve
+        marked_as_fulfilled: Feladva
+        not_delivered: Nincs kézbesítve
+        out_for_delivery: Kézbesítés alatt
+        picked_up: Átvéve
+        ready_for_pickup: Átvehető
+        submitted: Szállítás rögzítve
+    product_card:
+      recommendation: 'Íme a termék:'
+      recommendations: 'Íme az ajánlott termékek:'
+      view_product: Termék megtekintése
+    reply_languages:
+      retry: Feltenné másképp a kérdést?
+  conversations:
+    activity:
+      auto_resolution_message: Lezárjuk a beszélgetést, mert egy ideje inaktív. Ha további segítségre van szüksége, kezdjen új beszélgetést.
+    captain:
+      automation_paused: Szüneteltettem az automatikus válaszokat. Kérheti egy munkatársunk segítségét, vagy próbálja újra néhány perc múlva.
+      empty_response_attachments: Kérem, írja meg röviden, mit ellenőrizzek.
+      empty_response_catalog_empty: Nem találtam megfelelő terméket a jelenlegi kínálatunkban.
+      empty_response_handoff: Nem tudtam teljesíteni ezt a kérést. Egy munkatársunk ebben a csevegésben folytatja a segítségnyújtást.
+      empty_response_unusable: Elnézést, ezt nem értettem. Megfogalmazná másképp?
+      handoff: Átadjuk a beszélgetést egy másik munkatársunknak, aki tovább segít Önnek.
+      no_handoff: Csapatunk most nem tud bekapcsolódni ebbe a csevegésbe, de itt továbbra is segítek Önnek. Megadhatja az e-mail-címét is, és felvesszük Önnel a kapcsolatot.
+    messages:
+      whatsapp:
+        request_contact_info: Megosztaná velünk a telefonszámát?
+    templates:
+      over_conversations_limit_message_body: Köszönjük üzenetét. Csapatunk e-mailben válaszol.

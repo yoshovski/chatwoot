@@ -141,12 +141,10 @@ it:
   conversations:
     messages:
       whatsapp:
-        request_contact_info: Vuoi condividere il tuo numero di telefono con
-          noi?
+        request_contact_info: Vuoi condividere con noi il tuo numero di telefono?
         flow_response: Inviata una risposta di flusso
     templates:
-      over_conversations_limit_message_body: Grazie per il vostro messaggio. Il
-        team risponderà via e-mail.
+      over_conversations_limit_message_body: Grazie per il tuo messaggio. Il team ti risponderà via email.
   integration_apps:
     hubspot:
       invalid_sync_scope: Scegliere tutti i contatti o business lead catturati
@@ -176,6 +174,8 @@ it:
         prossima volta che cambiano.
       name: HubSpot
   captain:
+    order_card:
+      item: "%{quantity}× %{name}"
     built_in_actions:
       update_contact_attribute:
         title: Attributo di contatto di aggiornamento
@@ -207,14 +207,13 @@ it:
       invalid_translations: Scegli una lingua supportata e inserisci fino a 2,
         000 caratteri per ogni traduzione.
     leads:
+      question_limit_reply: Possiamo continuare qui a cercare la soluzione più adatta alla tua attività.
       scenario_title: Prospettive di vendita commerciale follow-up
       followup_tool:
         title: Richiedi il follow-up aziendale
         description: Avvia il follow-up delle email aziendali utilizzando i
           dettagli di contatto noti o un modulo di contatto, senza un
           trasferimento dal vivo
-      question_limit_reply: Possiamo continuare ad esplorare la configurazione
-        giusta per il vostro business qui.
       visitor_location_summary: 'Posizione del visitatore (detected): %{location}'
       tool:
         title: Salvare la prospettiva di vendite di affari

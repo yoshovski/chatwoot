@@ -1,0 +1,90 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+th:
+  captain:
+    action_confirmation:
+      cancel: ยกเลิก
+      cancelled: รับทราบ เราไม่ได้ดำเนินการนี้
+      confirm: ยืนยัน
+      confirm_prompt: 'ต้องการให้ดำเนินการนี้ไหม: %{title}'
+      failure: ขออภัย เราดำเนินการนี้ไม่สำเร็จ (%{title}) เจ้าหน้าที่ของเราช่วยคุณได้
+      success: 'เสร็จแล้ว: %{title}'
+    check_in:
+      default: มีอะไรให้ช่วยอีกไหม
+    leads:
+      question_limit_reply: เราคุยกันต่อที่นี่ได้ เพื่อหารูปแบบที่เหมาะกับธุรกิจของคุณ
+    order_card:
+      arrival_date_format: "%-d/%-m"
+      arrives: คาดว่าจะถึง %{date}
+      date_format: "%-d/%-m/%Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        other: และอีก %{count} รายการ
+      title: คำสั่งซื้อ %{order} · %{date}
+      track_package: ติดตามพัสดุ
+      view_order: ดูคำสั่งซื้อ
+    order_status:
+      cancelled: ยกเลิกแล้ว
+      fulfillment:
+        fulfilled: จัดส่งแล้ว
+        in_progress: กำลังเตรียมสินค้า
+        on_hold: พักไว้ชั่วคราว
+        open: ยังไม่ได้จัดส่ง
+        partially_fulfilled: จัดส่งบางส่วนแล้ว
+        pending_fulfillment: กำลังเตรียมสินค้า
+        request_declined: ยังไม่ได้จัดส่ง
+        restocked: คืนเข้าสต็อกแล้ว
+        scheduled: กำหนดวันจัดส่งแล้ว
+        unfulfilled: ยังไม่ได้จัดส่ง
+      payment:
+        authorized: กันวงเงินไว้แล้ว
+        expired: การชำระเงินหมดอายุ
+        paid: ชำระเงินแล้ว
+        partially_paid: ชำระเงินบางส่วนแล้ว
+        partially_refunded: คืนเงินบางส่วนแล้ว
+        pending: รอการชำระเงิน
+        refunded: คืนเงินแล้ว
+        voided: ยกเลิกการชำระเงินแล้ว
+      shipment:
+        attempted_delivery: พยายามนำส่งแล้ว
+        canceled: ยกเลิกการจัดส่งแล้ว
+        carrier_picked_up: บริษัทขนส่งรับพัสดุแล้ว
+        confirmed: ยืนยันการจัดส่งแล้ว
+        delivered: จัดส่งสำเร็จ
+        failure: จัดส่งไม่สำเร็จ
+        fulfilled: จัดส่งแล้ว
+        in_transit: อยู่ระหว่างขนส่ง
+        label_printed: พิมพ์ใบปะหน้าพัสดุแล้ว
+        label_purchased: สร้างใบปะหน้าพัสดุแล้ว
+        label_voided: ยกเลิกใบปะหน้าพัสดุแล้ว
+        marked_as_fulfilled: จัดส่งแล้ว
+        not_delivered: ยังส่งไม่ถึงผู้รับ
+        out_for_delivery: กำลังนำส่ง
+        picked_up: รับสินค้าแล้ว
+        ready_for_pickup: พร้อมให้รับสินค้า
+        submitted: ส่งคำขอจัดส่งแล้ว
+    product_card:
+      recommendation: 'นี่คือสินค้า:'
+      recommendations: 'นี่คือสินค้าที่แนะนำ:'
+      view_product: ดูสินค้า
+    reply_languages:
+      retry: ช่วยถามใหม่ด้วยคำอื่นได้ไหม
+  conversations:
+    activity:
+      auto_resolution_message: ปิดการสนทนานี้เนื่องจากไม่มีการใช้งานมาระยะหนึ่งแล้ว หากต้องการความช่วยเหลือเพิ่มเติม โปรดเริ่มการสนทนาใหม่
+    captain:
+      automation_paused: เราหยุดการตอบกลับอัตโนมัติไว้ชั่วคราวแล้ว คุณขอคุยกับเจ้าหน้าที่ได้ หรือลองอีกครั้งในอีกไม่กี่นาที
+      empty_response_attachments: โปรดส่งข้อความสั้นๆ อธิบายว่าต้องการให้ตรวจสอบอะไร
+      empty_response_catalog_empty: ไม่พบสินค้าที่ตรงกันในแค็ตตาล็อกปัจจุบันของเรา
+      empty_response_handoff: เราดำเนินการตามคำขอนี้ไม่สำเร็จ เจ้าหน้าที่จะช่วยคุณต่อในแชตนี้
+      empty_response_unusable: ขออภัย เรายังไม่เข้าใจข้อความนี้ ช่วยพิมพ์ใหม่ด้วยคำอื่นได้ไหม
+      handoff: กำลังโอนแชตไปยังเจ้าหน้าที่ท่านอื่นเพื่อช่วยเหลือคุณต่อ
+      no_handoff: ขณะนี้ทีมของเรายังเข้าร่วมแชตนี้ไม่ได้ แต่เราจะช่วยคุณต่อที่นี่ คุณฝากอีเมลไว้ได้เช่นกัน แล้วเราจะติดต่อกลับ
+    messages:
+      whatsapp:
+        request_contact_info: คุณต้องการแชร์หมายเลขโทรศัพท์ให้เราไหม
+    templates:
+      csat_input_message_body: โปรดให้คะแนนการสนทนา
+      email_input_box_message_body: รับการแจ้งเตือนทางอีเมล
+      greeting_message_body: ปกติ %{account_name} จะตอบกลับภายในไม่กี่ชั่วโมง
+      over_conversations_limit_message_body: ขอบคุณสำหรับข้อความ ทีมของเราจะตอบกลับทางอีเมล
+      ways_to_reach_you_message_body: โปรดแจ้งช่องทางให้ทีมติดต่อคุณ

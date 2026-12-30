@@ -10,6 +10,10 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "Siųsti žinutę dar kartą",
       "ERROR_MESSAGE": "Nepavyko išsiųsti! bandykite dar kartą"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "Ankstesnės prekės",
+      "NEXT": "Daugiau prekių"
     }
   },
   "THUMBNAIL": {
@@ -23,6 +27,7 @@
     "BACK_AS_SOON_AS_POSSIBLE": "Grįšime kaip įmanoma greičiau"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "Atsakome iš karto",
     "IN_A_FEW_MINUTES": "Paprastai atsako per kelias minutes",
     "IN_A_FEW_HOURS": "Paprastai atsako per kelias valandas",
     "IN_A_DAY": "Paprastai atsako per dieną",
@@ -42,12 +47,32 @@
     "FRIDAY": "Penktadienis",
     "SATURDAY": "Šeštadienis"
   },
+  "WELCOME": {
+    "TITLE": "Sveiki 👋",
+    "DESCRIPTION": "Kuo galime jums šiandien padėti?",
+    "CHAT_DESCRIPTION": "Užduokite klausimą. Mielai padėsime.",
+    "NAVIGATION": "Pagalbos meniu",
+    "HOME": "Pradžia",
+    "CHAT": "Pokalbis"
+  },
   "START_CONVERSATION": "Pradėti pokalbį",
   "END_CONVERSATION": "Užbaigti pokalbį",
   "CONTINUE_CONVERSATION": "Tęsti pokalbį",
   "YOU": "Jūs",
   "START_NEW_CONVERSATION": "Pradėti naują pokalbį",
   "VIEW_UNREAD_MESSAGES": "Turite neperskaitytų pranešimų",
+  "MESSAGE_VIDEO": {
+    "PLAY": "Leisti vaizdo įrašą"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "Šaltiniai"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "Atidaryti pokalbį",
+    "NEW_REPLY": "Gavote naują atsakymą",
+    "MUTE": "Išjungti pranešimų garsą",
+    "UNMUTE": "Įjungti pranešimų garsą"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "Žiūrėti naujus pranešimus",
     "CLOSE_MESSAGES_BUTTON": "Uždaryti",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "Pabendraukite su mumis"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "Peržiūra",
+    "SAMPLE": {
+      "AGENT_NAME": "DI asistentas",
+      "GREETING": "Sveiki! Mielai padėsiu užsakymų, pristatymo ir grąžinimo klausimais. Kuo galiu jums padėti?",
+      "QUESTION": "Kiek laiko trunka pristatymas?",
+      "ANSWER": "Užsakymai paprastai pristatomi per 2–4 darbo dienas. Kai tik siunta bus išsiųsta, el. paštu gausite jos sekimo nuorodą.",
+      "SOURCE_TITLE": "Pristatymas ir siuntimas",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "Sekti užsakymą",
+          "VALUE": "Kaip galiu sekti savo užsakymą?"
+        },
+        "RETURNS": {
+          "TITLE": "Prekių grąžinimas",
+          "VALUE": "Kaip galiu grąžinti prekę?"
+        }
+      }
+    }
+  },
   "POWERED_BY": "Parengta pagal Chatwoot",
   "EMAIL_PLACEHOLDER": "Prašau įveskite jūsų el. paštą",
   "CHAT_PLACEHOLDER": "Parašykite pranešimą",
+  "SEND_MESSAGE": "Siųsti žinutę",
   "TODAY": "Šiandien",
   "YESTERDAY": "Vakar",
   "PRE_CHAT_FORM": {
@@ -107,8 +153,8 @@
     "ARIA_LABEL": "Jaustukų pasirinkimas"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
+    "SEARCH_EMOJI": "Ieškoti jaustuko…",
+    "FREQUENTLY_USED": "Dažnai naudojami",
     "NO_EMOJI": "Jūsų paieška neatitinka jokių emodži"
   },
   "CSAT": {
@@ -150,7 +196,8 @@
     },
     "fallback": {
       "CONTENT": "pasidalino URL"
-    }
+    },
+    "REMOVE": "Pašalinti priedą"
   },
   "FOOTER_REPLY_TO": {
     "REPLY_TO": "Atsakant į:"

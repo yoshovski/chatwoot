@@ -1,0 +1,86 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+vi:
+  captain:
+    action_confirmation:
+      cancel: Hủy
+      cancelled: Đã hiểu, tôi không thực hiện thao tác này.
+      confirm: Xác nhận
+      confirm_prompt: 'Bạn có muốn tôi thực hiện thao tác này không: %{title}?'
+      failure: Xin lỗi, tôi không thể hoàn tất thao tác này (%{title}). Nhân viên của chúng tôi có thể giúp bạn.
+      success: 'Đã xong: %{title}.'
+    check_in:
+      default: Tôi có thể giúp gì thêm cho bạn không?
+    leads:
+      question_limit_reply: Chúng ta có thể tiếp tục tìm hiểu giải pháp phù hợp cho doanh nghiệp của bạn tại đây.
+    order_card:
+      arrival_date_format: "%-d/%-m"
+      arrives: Dự kiến giao ngày %{date}
+      date_format: "%-d/%-m/%Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        other: "+%{count} sản phẩm khác"
+      title: Đơn hàng %{order} · %{date}
+      track_package: Theo dõi kiện hàng
+      view_order: Xem đơn hàng
+    order_status:
+      cancelled: Đã hủy
+      fulfillment:
+        fulfilled: Đã gửi hàng
+        in_progress: Đang chuẩn bị hàng
+        on_hold: Đang tạm giữ
+        open: Chưa gửi hàng
+        partially_fulfilled: Đã gửi một phần
+        pending_fulfillment: Đang chuẩn bị hàng
+        request_declined: Chưa gửi hàng
+        restocked: Đã nhập lại kho
+        scheduled: Đã lên lịch gửi hàng
+        unfulfilled: Chưa gửi hàng
+      payment:
+        authorized: Đã ủy quyền thanh toán
+        expired: Thanh toán đã hết hạn
+        paid: Đã thanh toán
+        partially_paid: Đã thanh toán một phần
+        partially_refunded: Đã hoàn tiền một phần
+        pending: Chờ thanh toán
+        refunded: Đã hoàn tiền
+        voided: Đã hủy thanh toán
+      shipment:
+        attempted_delivery: Đã thử giao hàng
+        canceled: Đã hủy vận chuyển
+        carrier_picked_up: Đơn vị vận chuyển đã lấy hàng
+        confirmed: Đã xác nhận vận chuyển
+        delivered: Đã giao hàng
+        failure: Giao hàng không thành công
+        fulfilled: Đã gửi hàng
+        in_transit: Đang vận chuyển
+        label_printed: Đã in nhãn vận chuyển
+        label_purchased: Đã tạo nhãn vận chuyển
+        label_voided: Đã hủy nhãn vận chuyển
+        marked_as_fulfilled: Đã gửi hàng
+        not_delivered: Chưa giao được hàng
+        out_for_delivery: Đang giao hàng
+        picked_up: Đã nhận hàng
+        ready_for_pickup: Sẵn sàng để nhận hàng
+        submitted: Đã gửi yêu cầu vận chuyển
+    product_card:
+      recommendation: 'Đây là sản phẩm:'
+      recommendations: 'Đây là các sản phẩm được đề xuất:'
+      view_product: Xem sản phẩm
+    reply_languages:
+      retry: Bạn có thể hỏi lại theo cách khác không?
+  conversations:
+    activity:
+      auto_resolution_message: Cuộc trò chuyện được đóng lại vì đã lâu không có hoạt động. Vui lòng bắt đầu hội thoại mới nếu bạn cần hỗ trợ thêm.
+    captain:
+      automation_paused: Tôi đã tạm dừng trả lời tự động. Bạn có thể yêu cầu gặp nhân viên hỗ trợ hoặc thử lại sau vài phút.
+      empty_response_attachments: Vui lòng gửi một tin nhắn ngắn cho biết bạn cần kiểm tra điều gì.
+      empty_response_catalog_empty: Tôi không tìm thấy sản phẩm phù hợp trong danh mục hiện tại của chúng tôi.
+      empty_response_handoff: Tôi không thể hoàn tất yêu cầu này. Một nhân viên sẽ tiếp tục hỗ trợ bạn trong cuộc trò chuyện này.
+      empty_response_unusable: Xin lỗi, tôi chưa hiểu ý bạn. Bạn có thể diễn đạt lại không?
+      handoff: Đang chuyển bạn đến một nhân viên khác để được hỗ trợ thêm.
+      no_handoff: Hiện tại nhóm của chúng tôi chưa thể tham gia cuộc trò chuyện này, nhưng tôi sẽ tiếp tục hỗ trợ bạn tại đây. Bạn cũng có thể để lại email và chúng tôi sẽ liên hệ lại.
+    messages:
+      whatsapp:
+        request_contact_info: Bạn có muốn chia sẻ số điện thoại với chúng tôi không?
+    templates:
+      over_conversations_limit_message_body: Cảm ơn bạn đã nhắn tin. Nhóm của chúng tôi sẽ trả lời qua email.

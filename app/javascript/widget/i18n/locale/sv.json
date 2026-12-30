@@ -10,28 +10,33 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "Skicka meddelande igen",
       "ERROR_MESSAGE": "Kunde inte skicka, försök igen"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "Föregående produkter",
+      "NEXT": "Fler produkter"
     }
   },
   "THUMBNAIL": {
     "AUTHOR": {
-      "NOT_AVAILABLE": "Not available"
+      "NOT_AVAILABLE": "Inte tillgänglig"
     }
   },
   "TEAM_AVAILABILITY": {
     "ONLINE": "Vi är online",
     "OFFLINE": "Vi är borta för tillfället",
-    "BACK_AS_SOON_AS_POSSIBLE": "We will be back as soon as possible"
+    "BACK_AS_SOON_AS_POSSIBLE": "Vi är tillbaka så snart som möjligt"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "Vi svarar direkt",
     "IN_A_FEW_MINUTES": "Svarar vanligtvis inom några minuter",
     "IN_A_FEW_HOURS": "Svarar vanligtvis inom några timmar",
     "IN_A_DAY": "Svar vanligtvis inom en dag",
-    "BACK_IN_HOURS": "We will be back online in {n} hour | We will be back online in {n} hours",
-    "BACK_IN_MINUTES": "We will be back online in {time} minutes",
-    "BACK_AT_TIME": "We will be back online at {time}",
-    "BACK_ON_DAY": "We will be back online on {day}",
-    "BACK_TOMORROW": "We will be back online tomorrow",
-    "BACK_IN_SOME_TIME": "We will be back online in some time"
+    "BACK_IN_HOURS": "Vi är online igen om {n} timme | Vi är online igen om {n} timmar",
+    "BACK_IN_MINUTES": "Vi är online igen om {time} minuter",
+    "BACK_AT_TIME": "Vi är online igen kl. {time}",
+    "BACK_ON_DAY": "Vi är online igen på {day}",
+    "BACK_TOMORROW": "Vi är online igen imorgon",
+    "BACK_IN_SOME_TIME": "Vi är online igen senare"
   },
   "DAY_NAMES": {
     "SUNDAY": "Söndag",
@@ -42,12 +47,32 @@
     "FRIDAY": "Fredag",
     "SATURDAY": "Lördag"
   },
+  "WELCOME": {
+    "TITLE": "Hej 👋",
+    "DESCRIPTION": "Vad kan vi hjälpa dig med idag?",
+    "CHAT_DESCRIPTION": "Ställ en fråga. Vi hjälper dig gärna.",
+    "NAVIGATION": "Supportnavigering",
+    "HOME": "Hem",
+    "CHAT": "Chatt"
+  },
   "START_CONVERSATION": "Starta konversation",
   "END_CONVERSATION": "Avsluta konversation",
   "CONTINUE_CONVERSATION": "Fortsätt konversation",
   "YOU": "Du",
   "START_NEW_CONVERSATION": "Starta konversation",
   "VIEW_UNREAD_MESSAGES": "Du har olästa meddelanden",
+  "MESSAGE_VIDEO": {
+    "PLAY": "Spela upp video"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "Källor"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "Öppna chatten",
+    "NEW_REPLY": "Du har fått ett nytt svar",
+    "MUTE": "Stäng av aviseringsljud",
+    "UNMUTE": "Slå på aviseringsljud"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "Se nya meddelanden",
     "CLOSE_MESSAGES_BUTTON": "Stäng",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "Chatta med oss"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "Förhandsvisning",
+    "SAMPLE": {
+      "AGENT_NAME": "AI-assistent",
+      "GREETING": "Hej! Jag hjälper dig gärna med beställningar, leverans och returer. Vad kan jag göra för dig?",
+      "QUESTION": "Hur lång är leveranstiden?",
+      "ANSWER": "Beställningar kommer oftast fram inom 2 till 4 arbetsdagar. Du får en spårningslänk via e-post så snart ditt paket har skickats.",
+      "SOURCE_TITLE": "Leverans och frakt",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "Spåra min beställning",
+          "VALUE": "Hur kan jag spåra min beställning?"
+        },
+        "RETURNS": {
+          "TITLE": "Returer",
+          "VALUE": "Hur returnerar jag en vara?"
+        }
+      }
+    }
+  },
   "POWERED_BY": "Drivs av Chatwoot",
   "EMAIL_PLACEHOLDER": "Ange din e-postadress",
   "CHAT_PLACEHOLDER": "Skriv ditt meddelande",
+  "SEND_MESSAGE": "Skicka meddelande",
   "TODAY": "Idag",
   "YESTERDAY": "Igår",
   "PRE_CHAT_FORM": {
@@ -82,7 +128,7 @@
         "DIAL_CODE_VALID_ERROR": "Välj en landskod",
         "VALID_ERROR": "Vänligen ange ett giltigt telefonnummer",
         "DROPDOWN_EMPTY": "Inga resultat hittades",
-        "DROPDOWN_SEARCH": "Search country"
+        "DROPDOWN_SEARCH": "Sök land"
       },
       "MESSAGE": {
         "LABEL": "Meddelande",
@@ -93,7 +139,7 @@
     "CAMPAIGN_HEADER": "Ange ditt namn och e-post innan du startar konversationen",
     "IS_REQUIRED": "är obligatoriskt",
     "REQUIRED": "Obligatoriskt",
-    "REGEX_ERROR": "Please provide a valid input"
+    "REGEX_ERROR": "Ange ett giltigt värde"
   },
   "FILE_SIZE_LIMIT": "Filen överskrider gränsen för {MAXIMUM_FILE_UPLOAD_SIZE} bifogade filer",
   "CHAT_FORM": {
@@ -107,8 +153,8 @@
     "ARIA_LABEL": "Emoji-väljare"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
+    "SEARCH_EMOJI": "Sök emoji…",
+    "FREQUENTLY_USED": "Används ofta",
     "NO_EMOJI": "Ingen emoji matchar din sökning"
   },
   "CSAT": {
@@ -150,7 +196,8 @@
     },
     "fallback": {
       "CONTENT": "har delat en webbadress"
-    }
+    },
+    "REMOVE": "Ta bort bilaga"
   },
   "FOOTER_REPLY_TO": {
     "REPLY_TO": "Svarar till:"

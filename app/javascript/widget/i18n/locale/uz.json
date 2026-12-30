@@ -10,6 +10,10 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "Xabarni qayta yuborish",
       "ERROR_MESSAGE": "Yuborib bo'lmadi, qayta urinib ko'ring"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "Oldingi mahsulotlar",
+      "NEXT": "Boshqa mahsulotlar"
     }
   },
   "THUMBNAIL": {
@@ -23,6 +27,7 @@
     "BACK_AS_SOON_AS_POSSIBLE": "Imkon qadar tezroq qaytamiz"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "Darhol javob beramiz",
     "IN_A_FEW_MINUTES": "Odatda bir necha daqiqada javob beramiz",
     "IN_A_FEW_HOURS": "Odatda bir necha soatda javob beramiz",
     "IN_A_DAY": "Odatda bir kun ichida javob beramiz",
@@ -42,12 +47,32 @@
     "FRIDAY": "Juma",
     "SATURDAY": "Shanba"
   },
+  "WELCOME": {
+    "TITLE": "Salom 👋",
+    "DESCRIPTION": "Bugun sizga qanday yordam bera olamiz?",
+    "CHAT_DESCRIPTION": "Savolingizni bering. Yordam berishga tayyormiz.",
+    "NAVIGATION": "Yordam bo‘limi navigatsiyasi",
+    "HOME": "Bosh sahifa",
+    "CHAT": "Chat"
+  },
   "START_CONVERSATION": "Suhbatni boshlash",
   "END_CONVERSATION": "Suhbatni tugatish",
   "CONTINUE_CONVERSATION": "Suhbatni davom ettirish",
   "YOU": "Siz",
   "START_NEW_CONVERSATION": "Yangi suhbatni boshlash",
   "VIEW_UNREAD_MESSAGES": "Sizda o'qilmagan xabarlar bor",
+  "MESSAGE_VIDEO": {
+    "PLAY": "Videoni ko‘rish"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "Manbalar"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "Chatni ochish",
+    "NEW_REPLY": "Sizga yangi javob keldi",
+    "MUTE": "Bildirishnoma ovozini o‘chirish",
+    "UNMUTE": "Bildirishnoma ovozini yoqish"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "Yangi xabarlarni ko'rish",
     "CLOSE_MESSAGES_BUTTON": "Yopish",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "Biz bilan suhbatlashing"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "Oldindan ko‘rish",
+    "SAMPLE": {
+      "AGENT_NAME": "AI yordamchi",
+      "GREETING": "Salom! Buyurtma, yetkazib berish va qaytarish bo‘yicha yordam berishga tayyorman. Siz uchun nima qila olaman?",
+      "QUESTION": "Yetkazib berish qancha vaqt oladi?",
+      "ANSWER": "Buyurtmalar odatda 2–4 ish kunida yetib boradi. Posilkangiz jo‘natilishi bilan elektron pochtangizga kuzatuv havolasi yuboriladi.",
+      "SOURCE_TITLE": "Yetkazib berish va jo‘natish",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "Buyurtmamni kuzatish",
+          "VALUE": "Buyurtmamni qanday kuzatsam bo‘ladi?"
+        },
+        "RETURNS": {
+          "TITLE": "Qaytarish",
+          "VALUE": "Mahsulotni qanday qaytarsam bo‘ladi?"
+        }
+      }
+    }
+  },
   "POWERED_BY": "Chatwoot yordamida ishlaydi",
   "EMAIL_PLACEHOLDER": "Iltimos, emailingizni kiriting",
   "CHAT_PLACEHOLDER": "Xabaringizni yozing",
+  "SEND_MESSAGE": "Xabar yuborish",
   "TODAY": "Bugun",
   "YESTERDAY": "Kecha",
   "PRE_CHAT_FORM": {
@@ -150,7 +196,8 @@
     },
     "fallback": {
       "CONTENT": "havola ulashdi"
-    }
+    },
+    "REMOVE": "Biriktirilgan faylni olib tashlash"
   },
   "FOOTER_REPLY_TO": {
     "REPLY_TO": "Javob berilmoqda:"

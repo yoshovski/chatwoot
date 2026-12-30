@@ -1,0 +1,86 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+id:
+  captain:
+    action_confirmation:
+      cancel: Batal
+      cancelled: Baik, saya tidak melakukannya.
+      confirm: Konfirmasi
+      confirm_prompt: 'Apakah Anda ingin saya melakukan ini: %{title}?'
+      failure: Maaf, saya tidak dapat menyelesaikannya (%{title}). Rekan kami dapat membantu.
+      success: 'Selesai: %{title}.'
+    check_in:
+      default: Ada lagi yang bisa saya bantu?
+    leads:
+      question_limit_reply: Kita bisa terus mencari solusi yang tepat untuk bisnis Anda di sini.
+    order_card:
+      arrival_date_format: "%-d/%-m"
+      arrives: Perkiraan tiba %{date}
+      date_format: "%-d/%-m/%Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        other: "+%{count} barang lainnya"
+      title: Pesanan %{order} · %{date}
+      track_package: Lacak paket
+      view_order: Lihat pesanan
+    order_status:
+      cancelled: Dibatalkan
+      fulfillment:
+        fulfilled: Sudah dikirim
+        in_progress: Sedang disiapkan
+        on_hold: Ditangguhkan
+        open: Belum dikirim
+        partially_fulfilled: Dikirim sebagian
+        pending_fulfillment: Sedang disiapkan
+        request_declined: Belum dikirim
+        restocked: Dikembalikan ke stok
+        scheduled: Dijadwalkan
+        unfulfilled: Belum dikirim
+      payment:
+        authorized: Pembayaran diotorisasi
+        expired: Pembayaran kedaluwarsa
+        paid: Sudah dibayar
+        partially_paid: Dibayar sebagian
+        partially_refunded: Dana dikembalikan sebagian
+        pending: Menunggu pembayaran
+        refunded: Dana dikembalikan
+        voided: Pembayaran dibatalkan
+      shipment:
+        attempted_delivery: Pengantaran sudah dicoba
+        canceled: Pengiriman dibatalkan
+        carrier_picked_up: Sudah diambil kurir
+        confirmed: Pengiriman dikonfirmasi
+        delivered: Tiba di tujuan
+        failure: Pengantaran gagal
+        fulfilled: Sudah dikirim
+        in_transit: Dalam perjalanan
+        label_printed: Label pengiriman dicetak
+        label_purchased: Label pengiriman dibuat
+        label_voided: Label pengiriman dibatalkan
+        marked_as_fulfilled: Sudah dikirim
+        not_delivered: Tidak sampai ke tujuan
+        out_for_delivery: Sedang diantar
+        picked_up: Sudah diambil
+        ready_for_pickup: Siap diambil
+        submitted: Pengiriman diajukan
+    product_card:
+      recommendation: 'Ini produknya:'
+      recommendations: 'Berikut produk yang direkomendasikan:'
+      view_product: Lihat produk
+    reply_languages:
+      retry: Bisakah Anda menanyakannya dengan cara lain?
+  conversations:
+    activity:
+      auto_resolution_message: Percakapan ini ditutup karena sudah tidak aktif selama beberapa waktu. Silakan mulai percakapan baru jika Anda membutuhkan bantuan lebih lanjut.
+    captain:
+      automation_paused: Saya telah menjeda balasan otomatis. Anda dapat meminta bantuan staf kami atau mencoba lagi dalam beberapa menit.
+      empty_response_attachments: Silakan kirim pesan singkat yang menjelaskan apa yang perlu diperiksa.
+      empty_response_catalog_empty: Saya tidak menemukan produk yang cocok di katalog kami saat ini.
+      empty_response_handoff: Saya tidak dapat menyelesaikan permintaan itu. Rekan kami akan melanjutkan bantuan di chat ini.
+      empty_response_unusable: Maaf, saya kurang memahami maksud Anda. Bisa disampaikan dengan kata lain?
+      handoff: Mengalihkan ke agen lain untuk bantuan lebih lanjut.
+      no_handoff: Tim kami belum bisa bergabung di chat ini sekarang, tetapi saya akan tetap membantu Anda di sini. Anda juga dapat meninggalkan alamat email dan kami akan menghubungi Anda kembali.
+    messages:
+      whatsapp:
+        request_contact_info: Apakah Anda bersedia membagikan nomor telepon Anda kepada kami?
+    templates:
+      over_conversations_limit_message_body: Terima kasih atas pesan Anda. Tim kami akan membalas melalui email.

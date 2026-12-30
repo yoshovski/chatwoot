@@ -10,6 +10,10 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "请重新发送消息",
       "ERROR_MESSAGE": "无法发送，请重试"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "上一组商品",
+      "NEXT": "更多商品"
     }
   },
   "THUMBNAIL": {
@@ -23,6 +27,7 @@
     "BACK_AS_SOON_AS_POSSIBLE": "我们会尽快回复您"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "我们会立即回复您",
     "IN_A_FEW_MINUTES": "通常在几分钟内回复您",
     "IN_A_FEW_HOURS": "通常在几小时内回复您",
     "IN_A_DAY": "通常在一天之内回复您",
@@ -42,12 +47,32 @@
     "FRIDAY": "周五",
     "SATURDAY": "周六"
   },
+  "WELCOME": {
+    "TITLE": "您好 👋",
+    "DESCRIPTION": "今天有什么可以帮您？",
+    "CHAT_DESCRIPTION": "有问题尽管问，我们随时为您提供帮助。",
+    "NAVIGATION": "客服导航",
+    "HOME": "首页",
+    "CHAT": "聊天"
+  },
   "START_CONVERSATION": "开始会话",
   "END_CONVERSATION": "结束对话",
   "CONTINUE_CONVERSATION": "继续对话",
   "YOU": "您",
   "START_NEW_CONVERSATION": "开始新的对话",
   "VIEW_UNREAD_MESSAGES": "您有未读消息",
+  "MESSAGE_VIDEO": {
+    "PLAY": "播放视频"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "来源"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "打开聊天",
+    "NEW_REPLY": "您有一条新回复",
+    "MUTE": "关闭提示音",
+    "UNMUTE": "开启提示音"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "查看新消息",
     "CLOSE_MESSAGES_BUTTON": "关闭",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "联系我们"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "预览",
+    "SAMPLE": {
+      "AGENT_NAME": "AI 客服",
+      "GREETING": "您好！我可以为您解答订单、配送和退货方面的问题。请问有什么可以帮您？",
+      "QUESTION": "配送需要多长时间？",
+      "ANSWER": "订单通常会在 2 到 4 个工作日内送达。包裹发出后，您会立即收到一封包含物流跟踪链接的电子邮件。",
+      "SOURCE_TITLE": "配送与物流",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "查询我的订单",
+          "VALUE": "如何查询我的订单物流？"
+        },
+        "RETURNS": {
+          "TITLE": "退货",
+          "VALUE": "如何退货？"
+        }
+      }
+    }
+  },
   "POWERED_BY": "由 Chatwoot 支持",
   "EMAIL_PLACEHOLDER": "请输入您的电子邮件",
   "CHAT_PLACEHOLDER": "输入您的消息",
+  "SEND_MESSAGE": "发送消息",
   "TODAY": "今天",
   "YESTERDAY": "昨天",
   "PRE_CHAT_FORM": {
@@ -107,8 +153,8 @@
     "ARIA_LABEL": "Emoji选择器"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
+    "SEARCH_EMOJI": "搜索表情…",
+    "FREQUENTLY_USED": "常用",
     "NO_EMOJI": "没有适合你的搜索结果"
   },
   "CSAT": {
@@ -150,7 +196,8 @@
     },
     "fallback": {
       "CONTENT": "分享了一个网址"
-    }
+    },
+    "REMOVE": "移除附件"
   },
   "FOOTER_REPLY_TO": {
     "REPLY_TO": "回复："

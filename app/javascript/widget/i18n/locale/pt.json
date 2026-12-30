@@ -10,28 +10,33 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "Enviar mensagem novamente",
       "ERROR_MESSAGE": "Não foi possível enviar, tente novamente"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "Produtos anteriores",
+      "NEXT": "Mais produtos"
     }
   },
   "THUMBNAIL": {
     "AUTHOR": {
-      "NOT_AVAILABLE": "Not available"
+      "NOT_AVAILABLE": "Indisponível"
     }
   },
   "TEAM_AVAILABILITY": {
     "ONLINE": "Estamos online",
     "OFFLINE": "Estamos ausentes",
-    "BACK_AS_SOON_AS_POSSIBLE": "We will be back as soon as possible"
+    "BACK_AS_SOON_AS_POSSIBLE": "Voltaremos assim que possível"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "Respondemos de imediato",
     "IN_A_FEW_MINUTES": "Normalmente respondemos em poucos minutos",
     "IN_A_FEW_HOURS": "Normalmente respondemos em poucas horas",
     "IN_A_DAY": "Normalmente respondemos num dia",
-    "BACK_IN_HOURS": "We will be back online in {n} hour | We will be back online in {n} hours",
-    "BACK_IN_MINUTES": "We will be back online in {time} minutes",
-    "BACK_AT_TIME": "We will be back online at {time}",
-    "BACK_ON_DAY": "We will be back online on {day}",
-    "BACK_TOMORROW": "We will be back online tomorrow",
-    "BACK_IN_SOME_TIME": "We will be back online in some time"
+    "BACK_IN_HOURS": "Voltaremos a estar online dentro de {n} hora | Voltaremos a estar online dentro de {n} horas",
+    "BACK_IN_MINUTES": "Voltaremos a estar online dentro de {time} minutos",
+    "BACK_AT_TIME": "Voltaremos a estar online às {time}",
+    "BACK_ON_DAY": "Voltaremos a estar online {day}",
+    "BACK_TOMORROW": "Voltaremos a estar online amanhã",
+    "BACK_IN_SOME_TIME": "Voltaremos a estar online em breve"
   },
   "DAY_NAMES": {
     "SUNDAY": "Domingo",
@@ -42,12 +47,32 @@
     "FRIDAY": "Sexta-feira",
     "SATURDAY": "Sábado"
   },
+  "WELCOME": {
+    "TITLE": "Olá 👋",
+    "DESCRIPTION": "Em que podemos ajudar hoje?",
+    "CHAT_DESCRIPTION": "Faça uma pergunta. Estamos aqui para ajudar.",
+    "NAVIGATION": "Navegação do apoio ao cliente",
+    "HOME": "Início",
+    "CHAT": "Chat"
+  },
   "START_CONVERSATION": "Iniciar Conversa",
   "END_CONVERSATION": "Terminar Conversa",
   "CONTINUE_CONVERSATION": "Continuar conversa",
   "YOU": "Você",
   "START_NEW_CONVERSATION": "Iniciar uma nova conversa",
   "VIEW_UNREAD_MESSAGES": "Tem mensagens por ler",
+  "MESSAGE_VIDEO": {
+    "PLAY": "Reproduzir vídeo"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "Fontes"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "Abrir chat",
+    "NEW_REPLY": "Tem uma nova resposta",
+    "MUTE": "Desativar som das notificações",
+    "UNMUTE": "Ativar som das notificações"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "Ver novas mensagens",
     "CLOSE_MESSAGES_BUTTON": "FECHAR",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "Fale connosco"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "Pré-visualização",
+    "SAMPLE": {
+      "AGENT_NAME": "Agente de IA",
+      "GREETING": "Olá! Estou aqui para ajudar com encomendas, entregas e devoluções. O que posso fazer por si?",
+      "QUESTION": "Quanto tempo demora a entrega?",
+      "ANSWER": "As encomendas chegam normalmente em 2 a 4 dias úteis. Assim que a sua for enviada, recebe por e-mail um link para a acompanhar.",
+      "SOURCE_TITLE": "Entregas e envios",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "Seguir a minha encomenda",
+          "VALUE": "Como posso seguir a minha encomenda?"
+        },
+        "RETURNS": {
+          "TITLE": "Devoluções",
+          "VALUE": "Como posso devolver um artigo?"
+        }
+      }
+    }
+  },
   "POWERED_BY": "Desenvolvido por Chatwoot",
   "EMAIL_PLACEHOLDER": "Por favor, digite seu e-mail",
   "CHAT_PLACEHOLDER": "Escreva a sua mensagem",
+  "SEND_MESSAGE": "Enviar mensagem",
   "TODAY": "Hoje",
   "YESTERDAY": "Ontem",
   "PRE_CHAT_FORM": {
@@ -82,7 +128,7 @@
         "DIAL_CODE_VALID_ERROR": "Por favor, selecione um código de país",
         "VALID_ERROR": "Por favor, insira um número de telefone válido",
         "DROPDOWN_EMPTY": "Nenhum resultado encontrado",
-        "DROPDOWN_SEARCH": "Search country"
+        "DROPDOWN_SEARCH": "Pesquisar país"
       },
       "MESSAGE": {
         "LABEL": "Messagem",
@@ -104,11 +150,11 @@
   "EMOJI": {
     "PLACEHOLDER": "Pesquisar emojis",
     "NOT_FOUND": "Nenhum emoji corresponde à sua pesquisa",
-    "ARIA_LABEL": "Emoji picker"
+    "ARIA_LABEL": "Seletor de emojis"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
+    "SEARCH_EMOJI": "Pesquisar emoji…",
+    "FREQUENTLY_USED": "Usados com frequência",
     "NO_EMOJI": "Nenhum emoji corresponde à sua pesquisa"
   },
   "CSAT": {
@@ -150,7 +196,8 @@
     },
     "fallback": {
       "CONTENT": "compartilhou uma url"
-    }
+    },
+    "REMOVE": "Remover anexo"
   },
   "FOOTER_REPLY_TO": {
     "REPLY_TO": "Em resposta a:"

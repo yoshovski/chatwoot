@@ -10,11 +10,15 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "Wyślij wiadomość ponownie",
       "ERROR_MESSAGE": "Nie udało się wysłać! Spróbuj ponownie"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "Poprzednie produkty",
+      "NEXT": "Więcej produktów"
     }
   },
   "THUMBNAIL": {
     "AUTHOR": {
-      "NOT_AVAILABLE": "Not available"
+      "NOT_AVAILABLE": "Niedostępne"
     }
   },
   "TEAM_AVAILABILITY": {
@@ -23,6 +27,7 @@
     "BACK_AS_SOON_AS_POSSIBLE": "Wrócimy tak szybko, jak to możliwe"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "Odpowiadamy od razu",
     "IN_A_FEW_MINUTES": "Zwykle odpowiadamy w ciągu paru minut",
     "IN_A_FEW_HOURS": "Zwykle odpowiadamy w ciągu paru godzin",
     "IN_A_DAY": "Zwykle odpowiadamy w przeciągu jednego dnia",
@@ -42,12 +47,32 @@
     "FRIDAY": "Piątek",
     "SATURDAY": "Sobota"
   },
+  "WELCOME": {
+    "TITLE": "Cześć 👋",
+    "DESCRIPTION": "W czym możemy dziś pomóc?",
+    "CHAT_DESCRIPTION": "Zadaj pytanie. Chętnie pomożemy.",
+    "NAVIGATION": "Nawigacja pomocy",
+    "HOME": "Start",
+    "CHAT": "Czat"
+  },
   "START_CONVERSATION": "Rozpocznij rozmowę",
   "END_CONVERSATION": "Zakończ rozmowę",
   "CONTINUE_CONVERSATION": "Kontynuuj rozmowę",
   "YOU": "You",
   "START_NEW_CONVERSATION": "Rozpocznij nową rozmowę",
-  "VIEW_UNREAD_MESSAGES": "You have unread messages",
+  "VIEW_UNREAD_MESSAGES": "Masz nieprzeczytane wiadomości",
+  "MESSAGE_VIDEO": {
+    "PLAY": "Odtwórz wideo"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "Źródła"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "Otwórz czat",
+    "NEW_REPLY": "Masz nową odpowiedź",
+    "MUTE": "Wycisz dźwięk powiadomień",
+    "UNMUTE": "Włącz dźwięk powiadomień"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "Pokaż nowe wiadomości",
     "CLOSE_MESSAGES_BUTTON": "Zamknij",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "Porozmawiaj z nami"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "Podgląd",
+    "SAMPLE": {
+      "AGENT_NAME": "Agent AI",
+      "GREETING": "Cześć! Pomagam w sprawach zamówień, dostaw i zwrotów. Co mogę dla Ciebie zrobić?",
+      "QUESTION": "Ile trwa dostawa?",
+      "ANSWER": "Zamówienia zwykle docierają w ciągu 2–4 dni roboczych. Gdy tylko wyślemy paczkę, otrzymasz e-mailem link do śledzenia.",
+      "SOURCE_TITLE": "Dostawa i wysyłka",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "Śledź zamówienie",
+          "VALUE": "Jak mogę śledzić moje zamówienie?"
+        },
+        "RETURNS": {
+          "TITLE": "Zwroty",
+          "VALUE": "Jak zwrócić produkt?"
+        }
+      }
+    }
+  },
   "POWERED_BY": "Napędzany przez Chatwoot",
   "EMAIL_PLACEHOLDER": "Wprowadź swój adres e-mail",
   "CHAT_PLACEHOLDER": "Wpisz treść wiadomości",
+  "SEND_MESSAGE": "Wyślij wiadomość",
   "TODAY": "Dzisiaj",
   "YESTERDAY": "Wczoraj",
   "PRE_CHAT_FORM": {
@@ -82,7 +128,7 @@
         "DIAL_CODE_VALID_ERROR": "Proszę wybrać kod kraju",
         "VALID_ERROR": "Wprowadź poprawny numer telefonu",
         "DROPDOWN_EMPTY": "Brak wyników",
-        "DROPDOWN_SEARCH": "Search country"
+        "DROPDOWN_SEARCH": "Szukaj kraju"
       },
       "MESSAGE": {
         "LABEL": "Wiadomość",
@@ -93,7 +139,7 @@
     "CAMPAIGN_HEADER": "Proszę podać swoje imię i nazwisko oraz adres e-mail przed rozpoczęciem rozmowy",
     "IS_REQUIRED": "jest wymagane",
     "REQUIRED": "Wymagane",
-    "REGEX_ERROR": "Please provide a valid input"
+    "REGEX_ERROR": "Wpisz prawidłową wartość"
   },
   "FILE_SIZE_LIMIT": "Plik przekracza limit {MAXIMUM_FILE_UPLOAD_SIZE} dla załącznika",
   "CHAT_FORM": {
@@ -104,11 +150,11 @@
   "EMOJI": {
     "PLACEHOLDER": "Wyszukaj emoji",
     "NOT_FOUND": "Nie znaleziono emoji pasującego do wyszukiwania",
-    "ARIA_LABEL": "Emoji picker"
+    "ARIA_LABEL": "Wybór emoji"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
+    "SEARCH_EMOJI": "Szukaj emoji…",
+    "FREQUENTLY_USED": "Często używane",
     "NO_EMOJI": "Nie znaleziono emoji pasującego do wyszukiwania"
   },
   "CSAT": {
@@ -128,9 +174,9 @@
     }
   },
   "PORTAL": {
-    "POPULAR_ARTICLES": "Popular Articles",
+    "POPULAR_ARTICLES": "Popularne artykuły",
     "VIEW_ALL_ARTICLES": "Zobacz wszystkie artykuły",
-    "IFRAME_LOAD_ERROR": "There was an error loading the article, please refresh the page and try again."
+    "IFRAME_LOAD_ERROR": "Nie udało się wczytać artykułu. Odśwież stronę i spróbuj ponownie."
   },
   "ATTACHMENTS": {
     "image": {
@@ -150,9 +196,10 @@
     },
     "fallback": {
       "CONTENT": "udostępnił adres URL"
-    }
+    },
+    "REMOVE": "Usuń załącznik"
   },
   "FOOTER_REPLY_TO": {
-    "REPLY_TO": "Replying to:"
+    "REPLY_TO": "Odpowiedź na:"
   }
 }

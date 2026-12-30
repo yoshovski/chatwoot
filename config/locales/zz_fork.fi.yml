@@ -1,0 +1,87 @@
+# Texts of this fork that visitors read in the chat. English source: en.yml.
+fi:
+  captain:
+    action_confirmation:
+      cancel: Peruuta
+      cancelled: Selvä, en tehnyt sitä.
+      confirm: Vahvista
+      confirm_prompt: 'Haluatko, että teen tämän: %{title}?'
+      failure: Valitettavasti en saanut tätä tehtyä (%{title}). Tiimimme jäsen voi auttaa.
+      success: 'Tehty: %{title}.'
+    check_in:
+      default: Voinko auttaa vielä jossain muussa?
+    leads:
+      question_limit_reply: Voimme jatkaa täällä yrityksellesi sopivan ratkaisun etsimistä.
+    order_card:
+      arrival_date_format: "%-d.%-m."
+      arrives: Saapuu %{date}
+      date_format: "%-d.%-m.%Y"
+      item: "%{quantity}× %{name}"
+      more_items:
+        one: "+%{count} muu tuote"
+        other: "+%{count} muuta tuotetta"
+      title: Tilaus %{order} · %{date}
+      track_package: Seuraa pakettia
+      view_order: Näytä tilaus
+    order_status:
+      cancelled: Peruttu
+      fulfillment:
+        fulfilled: Lähetetty
+        in_progress: Valmistellaan
+        on_hold: Odotustilassa
+        open: Ei vielä lähetetty
+        partially_fulfilled: Osittain lähetetty
+        pending_fulfillment: Valmistellaan
+        request_declined: Ei vielä lähetetty
+        restocked: Palautettu varastoon
+        scheduled: Ajoitettu
+        unfulfilled: Ei vielä lähetetty
+      payment:
+        authorized: Maksu valtuutettu
+        expired: Maksu vanhentunut
+        paid: Maksettu
+        partially_paid: Osittain maksettu
+        partially_refunded: Osittain hyvitetty
+        pending: Odottaa maksua
+        refunded: Hyvitetty
+        voided: Maksu mitätöity
+      shipment:
+        attempted_delivery: Toimitusta yritetty
+        canceled: Lähetys peruttu
+        carrier_picked_up: Luovutettu kuljetukseen
+        confirmed: Lähetys vahvistettu
+        delivered: Toimitettu
+        failure: Toimitus epäonnistui
+        fulfilled: Lähetetty
+        in_transit: Matkalla
+        label_printed: Lähetystarra tulostettu
+        label_purchased: Lähetystarra luotu
+        label_voided: Lähetystarra mitätöity
+        marked_as_fulfilled: Lähetetty
+        not_delivered: Ei toimitettu
+        out_for_delivery: Jakelussa
+        picked_up: Noudettu
+        ready_for_pickup: Noudettavissa
+        submitted: Lähetys rekisteröity
+    product_card:
+      recommendation: 'Tässä on tuote:'
+      recommendations: 'Tässä ovat suositellut tuotteet:'
+      view_product: Näytä tuote
+    reply_languages:
+      retry: Voisitko kysyä asiaa toisella tavalla?
+  conversations:
+    activity:
+      auto_resolution_message: Keskustelu suljetaan, koska siinä ei ole ollut hetkeen viestejä. Aloita uusi keskustelu, jos tarvitset lisää apua.
+    captain:
+      automation_paused: Keskeytin automaattiset vastaukset. Voit pyytää asiakaspalvelijaa avuksi tai yrittää uudelleen muutaman minuutin kuluttua.
+      empty_response_attachments: Kerro lyhyesti, mitä haluat minun tarkistavan.
+      empty_response_catalog_empty: En löytänyt sopivaa tuotetta nykyisestä valikoimastamme.
+      empty_response_handoff: En saanut hoidettua pyyntöäsi loppuun. Tiimimme jäsen jatkaa auttamistasi tässä keskustelussa.
+      empty_response_unusable: Anteeksi, en ymmärtänyt. Voisitko muotoilla asian toisin?
+      handoff: Siirrän keskustelun tiimimme jäsenelle, joka auttaa sinua eteenpäin.
+      no_handoff: Tiimimme ei pääse juuri nyt mukaan tähän keskusteluun, mutta autan sinua täällä edelleen. Voit myös jättää sähköpostiosoitteesi, niin otamme sinuun yhteyttä.
+    messages:
+      whatsapp:
+        request_contact_info: Haluatko jakaa puhelinnumerosi kanssamme?
+    templates:
+      over_conversations_limit_message_body: Kiitos viestistäsi. Tiimimme vastaa sähköpostitse.

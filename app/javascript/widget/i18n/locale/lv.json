@@ -10,28 +10,33 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "Sūtīt ziņojumu vēlreiz",
       "ERROR_MESSAGE": "Nevarēja nosūtīt. Lūdzu, mēģiniet vēlreiz"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "Iepriekšējās preces",
+      "NEXT": "Vairāk preču"
     }
   },
   "THUMBNAIL": {
     "AUTHOR": {
-      "NOT_AVAILABLE": "Not available"
+      "NOT_AVAILABLE": "Nav pieejams"
     }
   },
   "TEAM_AVAILABILITY": {
     "ONLINE": "Mēs esam tiešsaistē",
     "OFFLINE": "Šobrīd mēs neesam uz vietas",
-    "BACK_AS_SOON_AS_POSSIBLE": "We will be back as soon as possible"
+    "BACK_AS_SOON_AS_POSSIBLE": "Atgriezīsimies, cik drīz vien iespējams"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "Atbildam uzreiz",
     "IN_A_FEW_MINUTES": "Parasti atbild pēc dažām minūtēm",
     "IN_A_FEW_HOURS": "Parasti atbild pēc dažām stundām",
     "IN_A_DAY": "Parasti atbild vienas dienas laikā",
-    "BACK_IN_HOURS": "We will be back online in {n} hour | We will be back online in {n} hours",
-    "BACK_IN_MINUTES": "We will be back online in {time} minutes",
-    "BACK_AT_TIME": "We will be back online at {time}",
-    "BACK_ON_DAY": "We will be back online on {day}",
-    "BACK_TOMORROW": "We will be back online tomorrow",
-    "BACK_IN_SOME_TIME": "We will be back online in some time"
+    "BACK_IN_HOURS": "Atkal būsim tiešsaistē pēc {n} stundas | Atkal būsim tiešsaistē pēc {n} stundām",
+    "BACK_IN_MINUTES": "Atkal būsim tiešsaistē pēc {time} minūtēm",
+    "BACK_AT_TIME": "Atkal būsim tiešsaistē plkst. {time}",
+    "BACK_ON_DAY": "Atkal būsim tiešsaistē: {day}",
+    "BACK_TOMORROW": "Atkal būsim tiešsaistē rīt",
+    "BACK_IN_SOME_TIME": "Atkal būsim tiešsaistē vēlāk"
   },
   "DAY_NAMES": {
     "SUNDAY": "Svētdiena",
@@ -42,12 +47,32 @@
     "FRIDAY": "Piektdiena",
     "SATURDAY": "Sestdiena"
   },
+  "WELCOME": {
+    "TITLE": "Sveiki 👋",
+    "DESCRIPTION": "Kā varam jums šodien palīdzēt?",
+    "CHAT_DESCRIPTION": "Uzdodiet jautājumu. Labprāt palīdzēsim.",
+    "NAVIGATION": "Atbalsta izvēlne",
+    "HOME": "Sākums",
+    "CHAT": "Tērzēšana"
+  },
   "START_CONVERSATION": "Sākt Sarunu",
   "END_CONVERSATION": "Beigt Sarunu",
   "CONTINUE_CONVERSATION": "Turpināt Sarunu",
   "YOU": "Jūs",
   "START_NEW_CONVERSATION": "Sākt jaunu sarunu",
   "VIEW_UNREAD_MESSAGES": "Jums ir nelasītas ziņas",
+  "MESSAGE_VIDEO": {
+    "PLAY": "Atskaņot video"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "Avoti"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "Atvērt tērzēšanu",
+    "NEW_REPLY": "Jums ir jauna atbilde",
+    "MUTE": "Izslēgt paziņojumu skaņu",
+    "UNMUTE": "Ieslēgt paziņojumu skaņu"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "Skatīt jaunus ziņojumus",
     "CLOSE_MESSAGES_BUTTON": "Aizvērt",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "Tērzēt ar mums"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "Priekšskatījums",
+    "SAMPLE": {
+      "AGENT_NAME": "MI asistents",
+      "GREETING": "Sveiki! Labprāt palīdzēšu ar pasūtījumiem, piegādi un preču atgriešanu. Kā varu jums palīdzēt?",
+      "QUESTION": "Cik ilgs ir piegādes laiks?",
+      "ANSWER": "Pasūtījumus parasti piegādājam 2–4 darba dienu laikā. Tiklīdz sūtījums būs nosūtīts, saņemsiet e-pastā saiti tā izsekošanai.",
+      "SOURCE_TITLE": "Piegāde un sūtīšana",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "Izsekot pasūtījumam",
+          "VALUE": "Kā varu izsekot savam pasūtījumam?"
+        },
+        "RETURNS": {
+          "TITLE": "Preču atgriešana",
+          "VALUE": "Kā varu atgriezt preci?"
+        }
+      }
+    }
+  },
   "POWERED_BY": "Darbināts ar Chatwoot",
   "EMAIL_PLACEHOLDER": "Lūdzu, ievadiet savu e-pastu",
   "CHAT_PLACEHOLDER": "Rakstiet savu ziņojumu",
+  "SEND_MESSAGE": "Nosūtīt ziņojumu",
   "TODAY": "Šodien",
   "YESTERDAY": "Vakar",
   "PRE_CHAT_FORM": {
@@ -107,8 +153,8 @@
     "ARIA_LABEL": "Emocijzīmju atlasītājs"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
+    "SEARCH_EMOJI": "Meklēt emocijzīmi…",
+    "FREQUENTLY_USED": "Bieži lietotās",
     "NO_EMOJI": "Neviena emocijzīme neatbilst jūsu meklēšanas vaicājumam"
   },
   "CSAT": {
@@ -150,7 +196,8 @@
     },
     "fallback": {
       "CONTENT": "ir kopīgojis URL"
-    }
+    },
+    "REMOVE": "Noņemt pielikumu"
   },
   "FOOTER_REPLY_TO": {
     "REPLY_TO": "Atbildot uz:"

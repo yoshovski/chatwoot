@@ -10,44 +10,69 @@
     "MESSAGE_BUBBLE": {
       "RETRY": "Ponovo pošalji poruku",
       "ERROR_MESSAGE": "Slanje neuspešno, pokušajte ponovo"
+    },
+    "CARD_CAROUSEL": {
+      "PREVIOUS": "Prethodni proizvodi",
+      "NEXT": "Još proizvoda"
     }
   },
   "THUMBNAIL": {
     "AUTHOR": {
-      "NOT_AVAILABLE": "Not available"
+      "NOT_AVAILABLE": "Nije dostupno"
     }
   },
   "TEAM_AVAILABILITY": {
     "ONLINE": "Dostupni smo",
     "OFFLINE": "Trenutno nismo dostupni",
-    "BACK_AS_SOON_AS_POSSIBLE": "We will be back as soon as possible"
+    "BACK_AS_SOON_AS_POSSIBLE": "Vratićemo se što je pre moguće"
   },
   "REPLY_TIME": {
+    "IMMEDIATELY": "Odgovaramo odmah",
     "IN_A_FEW_MINUTES": "Obično odgovaramo u roku od nekoliko minuta",
     "IN_A_FEW_HOURS": "Obično odgovaramo u roku od nekoliko sati",
     "IN_A_DAY": "Obično odgovaramo u roku od jednog dana",
-    "BACK_IN_HOURS": "We will be back online in {n} hour | We will be back online in {n} hours",
-    "BACK_IN_MINUTES": "We will be back online in {time} minutes",
-    "BACK_AT_TIME": "We will be back online at {time}",
-    "BACK_ON_DAY": "We will be back online on {day}",
-    "BACK_TOMORROW": "We will be back online tomorrow",
-    "BACK_IN_SOME_TIME": "We will be back online in some time"
+    "BACK_IN_HOURS": "Ponovo smo dostupni za {n} sat | Ponovo smo dostupni za {n} sata",
+    "BACK_IN_MINUTES": "Ponovo smo dostupni za {time} minuta",
+    "BACK_AT_TIME": "Ponovo smo dostupni u {time}",
+    "BACK_ON_DAY": "Ponovo smo dostupni u {day}",
+    "BACK_TOMORROW": "Ponovo smo dostupni sutra",
+    "BACK_IN_SOME_TIME": "Uskoro smo ponovo dostupni"
   },
   "DAY_NAMES": {
-    "SUNDAY": "Sunday",
-    "MONDAY": "Monday",
-    "TUESDAY": "Tuesday",
-    "WEDNESDAY": "Wednesday",
-    "THURSDAY": "Thursday",
-    "FRIDAY": "Friday",
-    "SATURDAY": "Saturday"
+    "SUNDAY": "nedelju",
+    "MONDAY": "ponedeljak",
+    "TUESDAY": "utorak",
+    "WEDNESDAY": "sredu",
+    "THURSDAY": "četvrtak",
+    "FRIDAY": "petak",
+    "SATURDAY": "subotu"
+  },
+  "WELCOME": {
+    "TITLE": "Zdravo 👋",
+    "DESCRIPTION": "Kako možemo da vam pomognemo danas?",
+    "CHAT_DESCRIPTION": "Postavite pitanje. Tu smo da pomognemo.",
+    "NAVIGATION": "Navigacija podrške",
+    "HOME": "Početna",
+    "CHAT": "Čet"
   },
   "START_CONVERSATION": "Započnite razgovor",
   "END_CONVERSATION": "Završi razgovor",
   "CONTINUE_CONVERSATION": "Nastavi razgovor",
   "YOU": "You",
   "START_NEW_CONVERSATION": "Započnite novi razgovor",
-  "VIEW_UNREAD_MESSAGES": "You have unread messages",
+  "VIEW_UNREAD_MESSAGES": "Imate nepročitane poruke",
+  "MESSAGE_VIDEO": {
+    "PLAY": "Pusti video"
+  },
+  "MESSAGE_SOURCES": {
+    "LABEL": "Izvori"
+  },
+  "ATTENTION": {
+    "OPEN_CHAT": "Otvori čet",
+    "NEW_REPLY": "Imate novi odgovor",
+    "MUTE": "Isključi zvuk obaveštenja",
+    "UNMUTE": "Uključi zvuk obaveštenja"
+  },
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "Pogledajte nove poruke",
     "CLOSE_MESSAGES_BUTTON": "Zatvori",
@@ -57,9 +82,30 @@
   "BUBBLE": {
     "LABEL": "Razgovarajte sa nama"
   },
+  "PREVIEW": {
+    "COMPOSER_HINT": "Pregled",
+    "SAMPLE": {
+      "AGENT_NAME": "AI agent",
+      "GREETING": "Zdravo! Tu sam da pomognem oko porudžbina, dostave i povraćaja. Šta mogu da učinim za vas?",
+      "QUESTION": "Koliko traje dostava?",
+      "ANSWER": "Porudžbine obično stižu za 2 do 4 radna dana. Čim pošaljemo paket, dobićete imejlom link za praćenje.",
+      "SOURCE_TITLE": "Dostava i slanje",
+      "SUGGESTIONS": {
+        "TRACK": {
+          "TITLE": "Praćenje porudžbine",
+          "VALUE": "Kako mogu da pratim svoju porudžbinu?"
+        },
+        "RETURNS": {
+          "TITLE": "Povraćaj robe",
+          "VALUE": "Kako da vratim proizvod?"
+        }
+      }
+    }
+  },
   "POWERED_BY": "Pokreće Chatwoot",
   "EMAIL_PLACEHOLDER": "Molimo unesite vašu e-mail adresu",
   "CHAT_PLACEHOLDER": "Napišite vašu poruku",
+  "SEND_MESSAGE": "Pošalji poruku",
   "TODAY": "Danas",
   "YESTERDAY": "Juče",
   "PRE_CHAT_FORM": {
@@ -79,10 +125,10 @@
         "LABEL": "Broj telefona",
         "PLACEHOLDER": "Molim vas unesite vaš broj telefona",
         "REQUIRED_ERROR": "Broj telefona je obavezan",
-        "DIAL_CODE_VALID_ERROR": "Please select a country code",
-        "VALID_ERROR": "Please enter a valid phone number",
+        "DIAL_CODE_VALID_ERROR": "Izaberite pozivni broj države",
+        "VALID_ERROR": "Unesite ispravan broj telefona",
         "DROPDOWN_EMPTY": "Ništa nije pronađeno",
-        "DROPDOWN_SEARCH": "Search country"
+        "DROPDOWN_SEARCH": "Pretraži države"
       },
       "MESSAGE": {
         "LABEL": "Poruka",
@@ -93,7 +139,7 @@
     "CAMPAIGN_HEADER": "Molim vas dostavite vaše ime i e-poštu pre započinjanja razgovora",
     "IS_REQUIRED": "je obavezno",
     "REQUIRED": "Obavezno",
-    "REGEX_ERROR": "Please provide a valid input"
+    "REGEX_ERROR": "Unesite ispravnu vrednost"
   },
   "FILE_SIZE_LIMIT": "Datoteka prevazilazi {MAXIMUM_FILE_UPLOAD_SIZE} ograničenje priloga",
   "CHAT_FORM": {
@@ -102,14 +148,14 @@
     }
   },
   "EMOJI": {
-    "PLACEHOLDER": "Search emojis",
-    "NOT_FOUND": "No emoji match your search",
-    "ARIA_LABEL": "Emoji picker"
+    "PLACEHOLDER": "Pretraži emodžije",
+    "NOT_FOUND": "Nijedan emodži ne odgovara pretrazi",
+    "ARIA_LABEL": "Izbor emodžija"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
-    "NO_EMOJI": "No emoji match your search"
+    "SEARCH_EMOJI": "Pretraži emodžije…",
+    "FREQUENTLY_USED": "Često korišćeni",
+    "NO_EMOJI": "Nijedan emodži ne odgovara pretrazi"
   },
   "CSAT": {
     "TITLE": "Ocenite razgovor",
@@ -123,14 +169,14 @@
   },
   "INTEGRATIONS": {
     "DYTE": {
-      "CLICK_HERE_TO_JOIN": "Click here to join",
-      "LEAVE_THE_ROOM": "Leave the call"
+      "CLICK_HERE_TO_JOIN": "Kliknite ovde da se pridružite",
+      "LEAVE_THE_ROOM": "Napusti poziv"
     }
   },
   "PORTAL": {
-    "POPULAR_ARTICLES": "Popular Articles",
-    "VIEW_ALL_ARTICLES": "View all articles",
-    "IFRAME_LOAD_ERROR": "There was an error loading the article, please refresh the page and try again."
+    "POPULAR_ARTICLES": "Popularni članci",
+    "VIEW_ALL_ARTICLES": "Pogledajte sve članke",
+    "IFRAME_LOAD_ERROR": "Došlo je do greške pri učitavanju članka. Osvežite stranicu i pokušajte ponovo."
   },
   "ATTACHMENTS": {
     "image": {
@@ -150,9 +196,10 @@
     },
     "fallback": {
       "CONTENT": "je podelio link"
-    }
+    },
+    "REMOVE": "Ukloni prilog"
   },
   "FOOTER_REPLY_TO": {
-    "REPLY_TO": "Replying to:"
+    "REPLY_TO": "Odgovor na:"
   }
 }
