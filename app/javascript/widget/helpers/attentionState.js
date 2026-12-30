@@ -7,7 +7,6 @@ export const attentionState = reactive({
   hostFormActive: false,
   muted: false,
   audioReady: false,
-  offer: null,
   snoozed: false,
   previewDismissedKey: null,
 });

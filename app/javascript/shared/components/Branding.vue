@@ -13,6 +13,11 @@ export default {
       type: Boolean,
       default: false,
     },
+    // Tells visitors that an AI agent answers in this chat.
+    hasAiAgent: {
+      type: Boolean,
+      default: false,
+    },
   },
   setup() {
     const { replaceInstallationName } = useBranding();
@@ -30,6 +35,12 @@ export default {
     };
   },
   computed: {
+    poweredBy() {
+      const text = this.$t('POWERED_BY');
+      return this.replaceInstallationName(
+        this.hasAiAgent ? text.replace(/chatwoot/i, '$& AI') : text
+      );
+    },
     brandRedirectURL() {
       try {
         const referrerHost = this.$store.getters['appConfig/getReferrerHost'];
@@ -68,7 +79,7 @@ export default {
         :src="globalConfig.logoThumbnail"
       />
       <span>
-        {{ replaceInstallationName($t('POWERED_BY')) }}
+        {{ poweredBy }}
       </span>
     </a>
   </div>

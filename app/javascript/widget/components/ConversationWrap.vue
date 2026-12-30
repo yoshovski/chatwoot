@@ -1,11 +1,11 @@
 <script>
 import ChatMessage from 'widget/components/ChatMessage.vue';
 import AgentTypingBubble from 'widget/components/AgentTypingBubble.vue';
+import ConversationStarters from 'widget/components/ConversationStarters.vue';
 import DateSeparator from 'shared/components/DateSeparator.vue';
 import Spinner from 'shared/components/Spinner.vue';
-import AttentionOffer from 'widget/components/AttentionOffer.vue';
-import { attentionState } from 'widget/helpers/attentionState';
 import { useDarkMode } from 'widget/composables/useDarkMode';
+import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
 import { MESSAGE_TYPE } from 'shared/constants/messages';
 import { mapActions, mapGetters } from 'vuex';
 
@@ -17,9 +17,9 @@ const MAX_LIVE_MESSAGES = 3;
 export default {
   name: 'ConversationWrap',
   components: {
-    AttentionOffer,
     ChatMessage,
     AgentTypingBubble,
+    ConversationStarters,
     DateSeparator,
     Spinner,
   },
@@ -31,7 +31,8 @@ export default {
   },
   setup() {
     const { darkMode } = useDarkMode();
-    return { darkMode, attentionState };
+    const { formatMessage } = useMessageFormatter();
+    return { darkMode, formatMessage };
   },
   data() {
     return {
@@ -45,12 +46,34 @@ export default {
       lastMessage: 'conversation/getLastMessage',
       allMessagesLoaded: 'conversation/getAllMessagesLoaded',
       isFetchingList: 'conversation/getIsFetchingList',
+      isCreating: 'conversation/getIsCreating',
+      siteWelcome: 'appConfig/getWelcomeTagline',
       conversationSize: 'conversation/getConversationSize',
       isAgentTyping: 'conversation/getIsAgentTyping',
       conversationAttributes: 'conversationAttributes/getConversationParams',
     }),
     colorSchemeClass() {
       return `${this.darkMode === 'dark' ? 'dark-scheme' : 'light-scheme'}`;
+    },
+    isEmpty() {
+      // A clicked campaign opens the chat before its message arrives.
+      const { campaignHasExecuted } = this.$store.state.campaign;
+      return (
+        !this.conversationSize &&
+        !this.isFetchingList &&
+        !this.isCreating &&
+        !campaignHasExecuted
+      );
+    },
+    openingLine() {
+      return this.formatMessage(
+        this.siteWelcome ||
+          window.chatwootWebChannel?.welcomeTagline ||
+          this.$t('WELCOME.DESCRIPTION')
+      );
+    },
+    starters() {
+      return window.chatwootWebChannel?.conversationStarters || [];
     },
     showStatusIndicator() {
       const { status } = this.conversationAttributes;
@@ -65,9 +88,6 @@ export default {
   watch: {
     allMessagesLoaded() {
       this.previousScrollHeight = 0;
-    },
-    'attentionState.offer': function scrollToOffer(offer) {
-      if (offer) this.$nextTick(this.scrollToBottom);
     },
   },
   mounted() {
@@ -93,7 +113,7 @@ export default {
     this.$el.removeEventListener('scroll', this.handleScroll);
   },
   methods: {
-    ...mapActions('conversation', ['fetchOldConversations']),
+    ...mapActions('conversation', ['fetchOldConversations', 'sendMessage']),
     scrollToBottom() {
       const container = this.$el;
       container.scrollTop = container.scrollHeight - this.previousScrollHeight;
@@ -170,7 +190,20 @@ export default {
           :message="message"
         />
       </div>
-      <AttentionOffer v-if="attentionState.offer" />
+      <div
+        v-if="isEmpty && !showStatusIndicator"
+        class="flex flex-col gap-3 px-2"
+        data-testid="chat-opening"
+      >
+        <div
+          v-dompurify-html="openingLine"
+          class="chat-bubble agent self-start bg-n-slate-3 text-n-slate-12 dark:bg-n-solid-3"
+        />
+        <ConversationStarters
+          :starters="starters"
+          @select="starter => sendMessage({ content: starter.title })"
+        />
+      </div>
       <AgentTypingBubble v-if="showStatusIndicator" />
     </div>
   </div>

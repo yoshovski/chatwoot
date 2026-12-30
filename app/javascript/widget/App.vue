@@ -207,7 +207,7 @@ export default {
       emitter.on(ON_UNREAD_MESSAGE_CLICK, () => {
         this.router
           .replace({ name: 'messages' })
-          .then(() => this.unsetUnreadView());
+          .then(() => this.openFromPreviewCard());
       });
     },
     registerCampaignEvents() {
@@ -225,7 +225,7 @@ export default {
               selectedResponse,
             });
           }
-          this.unsetUnreadView();
+          this.openFromPreviewCard();
         }
       );
       emitter.on('execute-campaign', campaignDetails => {
@@ -286,6 +286,15 @@ export default {
     hidePreviewCard() {
       this.unsetUnreadView();
       this.router.replace({ name: 'home' });
+    },
+    openFromPreviewCard() {
+      this.unsetUnreadView();
+      if (!this.isIFrame || this.isWidgetOpen) return;
+
+      // Known here first: an unread reply must not bring the card back while the page opens the chat.
+      this.$store.dispatch('appConfig/toggleWidgetOpen', true);
+      // Pages can still run an older script, and this event opens a closed chat in all of them.
+      IFrameHelper.sendMessage({ event: 'toggleBubble' });
     },
     unsetUnreadView() {
       if (this.isIFrame) {

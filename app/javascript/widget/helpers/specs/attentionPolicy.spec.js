@@ -1,7 +1,6 @@
 import {
   attentionCandidate,
   createAttentionTimer,
-  grantedSuggestions,
   CHECK_IN_DELAY_MS,
   QUESTION_DELAY_MS,
 } from '../attentionPolicy';
@@ -31,6 +30,13 @@ const reply = (intent, extraBubbles = []) => ({
 });
 
 describe('attentionCandidate', () => {
+  it('knows when the reply carries its own follow-up', () => {
+    const messages = reply('awaiting_answer');
+    expect(attentionCandidate(messages, NOW).hasNudge).toBe(false);
+    messages[9].additional_attributes.captain_nudge_ready = true;
+    expect(attentionCandidate(messages, NOW).hasNudge).toBe(true);
+  });
+
   it('offers the check-in after a complete answer, even with optional buttons', () => {
     const buttons = bubble(
       3,
@@ -55,11 +61,6 @@ describe('attentionCandidate', () => {
       key: '7:r1',
       messageId: 9,
       delay: CHECK_IN_DELAY_MS,
-      suggestions: [
-        { title: 'Batteries' },
-        { title: 'Modules' },
-        { title: 'Both' },
-      ],
     });
   });
 
@@ -193,27 +194,5 @@ describe('createAttentionTimer', () => {
     await vi.advanceTimersByTimeAsync(35000);
 
     expect(present).not.toHaveBeenCalled();
-  });
-});
-
-describe('grantedSuggestions', () => {
-  const choice = { title: 'Plans', value: 'Compare the two plans' };
-  const suggestions = [choice, choice, { value: 'Check the warranty' }];
-  it('keeps the submitted intent visible and applies both caps', () => {
-    expect(grantedSuggestions({ suggestions, suggestion_limit: 1 })).toEqual([
-      { title: choice.value, value: choice.value },
-    ]);
-    expect(
-      grantedSuggestions({ suggestions, suggestion_limit: 5 })
-    ).toHaveLength(2);
-  });
-  it('never restores cached options on a revoked or empty grant', () => {
-    expect(grantedSuggestions({ suggestions, suggestion_limit: 0 })).toEqual(
-      []
-    );
-    expect(grantedSuggestions({ suggestions })).toEqual([]);
-    expect(
-      grantedSuggestions({ suggestions: [], suggestion_limit: 2 })
-    ).toEqual([]);
   });
 });

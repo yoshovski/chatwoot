@@ -35,7 +35,6 @@ const eligible = (rules, rootState) => {
     document.hidden ||
     !navigator.onLine ||
     attentionState.hostFormActive ||
-    attentionState.offer ||
     attentionState.snoozed ||
     attentionState.draft ||
     attentionState.composing
