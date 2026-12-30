@@ -91,13 +91,8 @@ class Captain::Leads::ContactPermission
   def offered_before?(id)
     asked, earlier = public_messages.where(id: ...id).reorder(id: :desc).limit(2).to_a
     # A follow-up that asks nothing leaves the question before it open.
-    asked = earlier if widget_follow_up?(asked) && !Captain::Reply::Question.trailing?(asked.content)
+    asked = earlier if asked&.widget_follow_up? && !Captain::Reply::Question.trailing?(asked.content)
     asked.present? && asked.outgoing? && asked.sender_type == 'Captain::Assistant' && Captain::Leads::EmailOffer.asked?(asked.content)
-  end
-
-  def widget_follow_up?(message)
-    message && message.additional_attributes.to_h[Captain::Conversation::CheckInState::ATTRIBUTE_KEY] ==
-      Captain::Conversation::CheckInState::WIDGET_FOLLOW_UP
   end
 
   def public_messages = @conversation.messages.where(private: false, message_type: [:incoming, :outgoing])

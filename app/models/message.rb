@@ -308,8 +308,13 @@ class Message < ApplicationRecord
   end
 
   # A reply the customer sees from the AI agent. This is what opens an AI conversation (ConversationUsageWindow).
+  # A follow-up belongs to the reply before it, also when the window of that reply ended in between.
   def ai_reply?
-    outgoing? && !private? && %w[AgentBot Captain::Assistant].include?(sender_type)
+    outgoing? && !private? && !widget_follow_up? && %w[AgentBot Captain::Assistant].include?(sender_type)
+  end
+
+  def widget_follow_up?
+    additional_attributes.to_h['captain_initiated'] == 'widget_follow_up'
   end
 
   private

@@ -28,7 +28,7 @@ module Enterprise::Message
 
   # A widget follow-up is for a visitor who is on the page.
   def email_notifiable_message?
-    super && additional_attributes.to_h[Captain::Conversation::CheckInState::ATTRIBUTE_KEY] != Captain::Conversation::CheckInState::WIDGET_FOLLOW_UP
+    super && !widget_follow_up?
   end
 
   def captain_response_triggering?

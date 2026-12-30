@@ -47,6 +47,21 @@ RSpec.describe ConversationUsageWindow do
       expect(account.conversation_usage_windows.count).to eq(0)
     end
 
+    it 'counts 0 for a widget follow-up sent after the window of its reply ended' do
+      plan.update!(ai_conversations_limit: 5)
+      account.reload
+      ai_reply
+
+      travel 24.hours + 10.seconds do
+        create(:message, account: account, inbox: inbox, conversation: conversation, message_type: :outgoing, sender: agent_bot,
+                         additional_attributes: { 'captain_initiated' => 'widget_follow_up' })
+        expect(account.conversation_usage_windows.count).to eq(1)
+
+        ai_reply
+        expect(account.conversation_usage_windows.count).to eq(2)
+      end
+    end
+
     it 'counts 0 for a conversation blocked at the limit' do
       ai_reply
       blocked = create(:conversation, account: account, inbox: inbox)
