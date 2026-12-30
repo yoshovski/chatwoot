@@ -7,6 +7,9 @@ class Captain::Conversation::ContactCaptureService # rubocop:disable Metrics/Cla
   HAIKUNATOR_PATTERN = /\A[a-z]+-[a-z]+-\d+\z/i
   PLACEHOLDER_PATTERN = /\A(visitor|guest|anonymous|unknown|contact|customer)(\s*#?\d+)?\z/i
   GUARD_TTL = 7.days.to_i
+  # A form the visitor ignored may come back while a colleague is awaited: after two more messages, three forms at most.
+  TURNS_BEFORE_REPEAT = 2
+  MAX_FORMS = 3
 
   FORM_ITEMS = [
     { 'name' => 'name', 'type' => 'text', 'required' => true },
@@ -130,6 +133,21 @@ class Captain::Conversation::ContactCaptureService # rubocop:disable Metrics/Cla
     post_form_message!(missing_fields, locale)
   end
 
+  # Without an email address nobody can answer a visitor who left, so the form returns when a reply needs a colleague.
+  def may_show_form_again?
+    return false if conversation&.contact.nil? || address_known? || form_unwelcome?
+
+    shown = conversation.messages.where(content_type: :form).count
+    shown.zero? || (shown < MAX_FORMS && unsubmitted_turns_count >= TURNS_BEFORE_REPEAT)
+  end
+
+  def show_form_again!(triggering_message: nil, locale: nil)
+    return unless may_show_form_again? && self.class.missing_email?(conversation.contact, triggering_message: triggering_message)
+
+    reset_form_guard!
+    post_form_if_needed!(triggering_message: triggering_message, locale: locale)
+  end
+
   def handle_form_submission!(message)
     return false unless form_active?(message)
 
@@ -204,6 +222,18 @@ class Captain::Conversation::ContactCaptureService # rubocop:disable Metrics/Cla
     return unless assistant&.config&.dig('lead_handoff_capture_enabled') == true
 
     Captain::Leads::CompleteHandoffJob.perform_later(assistant.id, message.conversation_id)
+  end
+
+  # An address of another contact is not stored on this one, but the team reads it in the chat.
+  def address_known?
+    conversation.contact.email.present? ||
+      conversation.messages.incoming.where("content LIKE '%@%'").pluck(:content).any? { |text| self.class.extract_email(text) }
+  end
+
+  # The visitor refused to be contacted, or a lead form is still open and must not be replaced.
+  def form_unwelcome?
+    Captain::Leads::ContactPermission.new(conversation).declined? ||
+      Captain::Leads::FollowupFormService.new(assistant, conversation).pending?
   end
 
   def missing_contact_fields(contact, triggering_message)

@@ -37,13 +37,18 @@ class Captain::ResponseSchema < RubyLLM::Schema
                          'something, make it easier to answer: ask for the same thing in other words with two or three options to pick from. ' \
                          'If you gave steps to try, ask how it went, with wait longer. ' \
                          'Otherwise ask about one concrete thing you can do for them. null when silence is right: they said thanks or goodbye, ' \
-                         'declined, are upset, or wait for a colleague or a form.'.freeze
+                         'declined, are upset, or this reply hands them to a colleague or shows a form.'.freeze
   IF_QUIET_TEXT_DESCRIPTION = "One short, friendly question in the customer's language that makes sense on its own, such as " \
                               '"Is it more for weekend trips or for longer hikes?". Always end with a question mark. No greeting, no "are you ' \
                               'still there?", no "let me know", no repeated sentence, no price or other fact that is not in this reply.'.freeze
   IF_QUIET_WAIT_DESCRIPTION = 'longer when they need time first, for example to measure something, look up a number or compare ' \
                               'products; otherwise usual.'.freeze
   IF_QUIET_MAX_LENGTH = 200
+
+  SHOW_CONTACT_FORM_DESCRIPTION = 'True when this reply asks for contact details, or when the team has to finish what the visitor wants, ' \
+                                  'such as a quote, delivery to their country, an appointment or a fact you could not confirm. A form for ' \
+                                  'name and email then appears right below the reply: do not list its fields or mention an earlier form. ' \
+                                  'False when you answered the question yourself.'.freeze
 
   SUGGESTION_LABEL_MAX_LENGTH = 50
   SUGGESTION_MESSAGE_MAX_LENGTH = 120
@@ -61,12 +66,13 @@ class Captain::ResponseSchema < RubyLLM::Schema
   end
   boolean :handoff_requested, description: HANDOFF_REQUESTED_DESCRIPTION
 
-  SCHEMA_OPTIONS = %i[suggested_replies product_cards lead_capture separate_parts welcome follow_up if_quiet].freeze
+  SCHEMA_OPTIONS = %i[suggested_replies product_cards lead_capture separate_parts welcome follow_up contact_form if_quiet].freeze
 
   # Options (all false by default): suggested_replies, product_cards, lead_capture,
   # separate_parts (an instruction or scenario asks to send something as a separate message),
   # welcome (the first AI reply with the AI greeting on; a required field so the model can't skip it) and
-  # follow_up (schema v2: the closing question as a field; replaces lead_qualification_question) and
+  # follow_up (schema v2: the closing question as a field; replaces lead_qualification_question),
+  # contact_form (a colleague is awaited and the visitor's email is missing) and
   # if_quiet (schema v2 on the website chat: the follow-up for a visitor who does not answer).
   def self.for(max_suggested_replies: 3, **options)
     flags = SCHEMA_OPTIONS.index_with { |key| options[key] == true }
@@ -80,7 +86,7 @@ class Captain::ResponseSchema < RubyLLM::Schema
   # The welcome is declared first so the model writes it before the answer instead of copying the answer's opener.
   def self.build_schema(limit:, suggested_replies: false, product_cards: false, lead_capture: false, **shape)
     welcome = shape.delete(:welcome)
-    if_quiet = shape.delete(:if_quiet)
+    extras = { suggestions: (limit if suggested_replies), product_cards: product_cards }.merge(shape.extract!(:contact_form, :if_quiet))
     RubyLLM::Schema.create do
       name 'CaptainResponse'
       string :welcome, description: Captain::ResponseSchema::WELCOME_DESCRIPTION, min_length: 1 if welcome
@@ -96,14 +102,15 @@ class Captain::ResponseSchema < RubyLLM::Schema
       end
       boolean :handoff_requested, description: Captain::ResponseSchema::HANDOFF_REQUESTED_DESCRIPTION
       Captain::ResponseSchema.define_reply_shape(self, lead_capture: lead_capture, **shape)
-      Captain::ResponseSchema.define_extras(self, suggestions: (limit if suggested_replies), product_cards: product_cards, if_quiet: if_quiet)
+      Captain::ResponseSchema.define_extras(self, **extras)
     end
   end
 
   # What follows the answer. if_quiet comes last: the model writes it knowing the whole reply.
-  def self.define_extras(builder, suggestions:, product_cards:, if_quiet:)
+  def self.define_extras(builder, suggestions:, product_cards:, contact_form: false, if_quiet: false)
     define_suggested_replies(builder, suggestions) if suggestions
     define_product_handles(builder) if product_cards
+    builder.boolean :show_contact_form, description: SHOW_CONTACT_FORM_DESCRIPTION if contact_form
     define_if_quiet(builder) if if_quiet
   end
 

@@ -4,6 +4,10 @@ class Captain::Conversation::OwnershipService
   WAITING_INSTRUCTION = 'A human handoff is already active, but no human has replied publicly yet. ' \
                         'Continue helping with answerable questions. Don\'t hand off again or promise a response time. ' \
                         'If asked when someone will answer, say the team has been notified and the customer may keep sending details.'.freeze
+  CONTACT_FORM_INSTRUCTION = 'There is no email address yet, so the team cannot answer once the visitor leaves. When what they want needs the ' \
+                             'team, such as a quote, delivery to their country or a fact you could not confirm, say in one short sentence that ' \
+                             'the answer can reach them by email, and set show_contact_form to true.'.freeze
+  NO_CONTACT_FORM_INSTRUCTION = 'Do not ask for contact details so the team can follow up. An order lookup may still need the checkout email.'.freeze
   RETURNED_TO_AI_INSTRUCTION = 'A previous human handoff is complete; continue naturally.'.freeze
 
   attr_reader :conversation, :assistant
@@ -27,8 +31,11 @@ class Captain::Conversation::OwnershipService
     !human_taken_over?
   end
 
-  def prompt_instruction
+  # contact_form: whether this reply can show the contact form (true or false), nil where replies have no such field.
+  def prompt_instruction(contact_form: nil)
     if waiting?
+      return [WAITING_INSTRUCTION, contact_form ? CONTACT_FORM_INSTRUCTION : NO_CONTACT_FORM_INSTRUCTION].join(' ') unless contact_form.nil?
+
       instruction = WAITING_INSTRUCTION
       if contact_details_missing? && unsubmitted_turns_count >= 2
         instruction += ' The visitor has not yet provided their email or contact details. ' \

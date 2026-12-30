@@ -23,7 +23,7 @@ module Captain::Conversation::MessageBuilder
     Captain::OpenAiMessageBuilderService.new(message: message).generate_content
   end
 
-  def create_messages(preserve_waiting_since: false)
+  def create_messages(preserve_waiting_since: false, quiet: false)
     normalize_handoff_agent_name!
     return create_v1_message(preserve_waiting_since: preserve_waiting_since) unless captain_v2_enabled?
 
@@ -31,7 +31,7 @@ module Captain::Conversation::MessageBuilder
     payloads = enforce_delivery_policy(payloads)
     # Buttons-only bubbles may have no text; every text bubble must.
     payloads.each { |payload| validate_message_content!(payload[:content]) if payload[:content_type].in?([nil, 'text']) }
-    payloads = stamp_widget_reply(payloads) if inbox.web_widget?
+    payloads = stamp_widget_reply(payloads, quiet: quiet) if inbox.web_widget?
     answer, *cards = payloads
     primary_message = create_composed_message(answer, preserve_waiting_since: preserve_waiting_since)
     cards.each { |payload| create_composed_message(payload, preserve_waiting_since: preserve_waiting_since) }
@@ -46,12 +46,14 @@ module Captain::Conversation::MessageBuilder
     [{ content: policy.fallback(reply_locale), content_type: 'text' }]
   end
 
-  def stamp_widget_reply(payloads)
+  # quiet: no follow-up, because this reply hands over or a form comes next. The replies after a handoff may have one: the
+  # assistant still answers while the visitor waits.
+  def stamp_widget_reply(payloads, quiet: false)
     responding_to = responding_to_customer_message
     early_welcome = Captain::Reply::EarlyWelcome.posted_after(@conversation, responding_to)
     payloads = Captain::Reply::Pacing.stamp(payloads, responding_to: responding_to, after: early_welcome)
     Captain::Reply::Attention.stamp(payloads, response: @response, assistant: @assistant,
-                                              suppressed: waiting_for_human? || handoff_active_or_requested?)
+                                              suppressed: quiet || (handoff_active_or_requested? && !waiting_for_human?))
   end
 
   def reply_composer

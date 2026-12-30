@@ -61,8 +61,10 @@ export const startWidgetAttention = ({ store, router }) => {
     attentionState.hostFormActive ||
     attentionState.snoozed ||
     store.getters['conversation/getIsAgentTyping'] ||
-    store.getters['conversationAttributes/getConversationParams'].status !==
-      'pending' ||
+    // An open chat can still wait for a colleague; the server knows who answers it.
+    !['pending', 'open'].includes(
+      store.getters['conversationAttributes/getConversationParams'].status
+    ) ||
     (isWidgetOpen() && !isOpen() && !isPreviewCard());
 
   const timer = createAttentionTimer({

@@ -34,7 +34,7 @@ module Captain::Assistant::LocalizedResponse
   def localized_reply_failure(run_result, locale)
     text = Captain::Conversation::CustomerLocale.available_text('captain.reply_languages.retry', locale: locale, assistant: @assistant)
     run_result.context[:state][:reply_language_unavailable] = true unless text
-    run_result.output.with_indifferent_access.except('welcome', 'follow_up', 'if_quiet', 'suggested_replies').merge(
+    run_result.output.with_indifferent_access.except('welcome', 'follow_up', 'if_quiet', 'suggested_replies', 'show_contact_form').merge(
       'response_parts' => [{ 'text' => text.to_s, 'citation_indexes' => [] }], 'response' => text.to_s
     )
   end

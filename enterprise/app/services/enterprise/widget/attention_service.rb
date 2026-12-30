@@ -72,8 +72,9 @@ module Enterprise::Widget::AttentionService
   # same visitor and inbox. Keep the claim transaction on the original instance.
   def attention_context
     ::Conversation.eager_load(account: %i[account_subscription account_signup], inbox: { captain_inbox: :captain_assistant })
-                  .pending.find_by(id: @conversation.id, contact_inbox_id: @contact_inbox.id, contact_id: @conversation.contact_id,
-                                   inbox_id: @conversation.inbox_id, account_id: @conversation.account_id)
+                  .where(status: %i[pending open])
+                  .find_by(id: @conversation.id, contact_inbox_id: @contact_inbox.id, contact_id: @conversation.contact_id,
+                           inbox_id: @conversation.inbox_id, account_id: @conversation.account_id)
   end
 
   def assistant_eligible?(kind)
@@ -124,12 +125,13 @@ module Enterprise::Widget::AttentionService
     Captain::Reply::Nudge.delay_seconds(seconds, @message.additional_attributes[Captain::Reply::Nudge::KEY])
   end
 
-  # Not while a human owns the conversation, a lead offer or form is due, or a follow-up is scheduled.
+  # Not while a human owns the conversation, a lead offer or form is due, or a follow-up is scheduled. An open conversation
+  # belongs to the assistant only until a colleague answers.
   def assistant_may_follow_up?(assistant)
     ownership = Captain::Conversation::OwnershipService.new(conversation: @conversation, assistant: assistant)
     state = Captain::Conversation::CheckInState.new(conversation: @conversation, assistant: assistant)
     # Both the locked claim and the post-generation check already require this
-    # assistant's outgoing message to be the latest public reply in a pending chat.
+    # assistant's outgoing message to be the latest public reply.
     ownership.may_reply? && !state.lead_guard? &&
       !Captain::Leads::FollowupFormService.new(assistant, @conversation).pending? &&
       !@conversation.captain_scheduled_actions.pending.exists?

@@ -2,7 +2,8 @@
 # A check in a suite is a name (`welcome_once`) or a one-key hash with its argument (`{ bubbles: { min: 1, max: 2 } }`).
 module Captain::Evals::Checks # rubocop:disable Metrics/ModuleLength
   NAMES = %w[welcome_once starts_with_greeting greeting_first no_repeated_sentences no_empty_bubbles bubbles question_bubble max_questions
-             no_click_paths links_from_knowledge contains_video mentions_all language handoff route handler max_chars if_quiet judge any_of].freeze
+             no_click_paths links_from_knowledge contains_video mentions_all language handoff route handler max_chars if_quiet contact_form
+             judge any_of].freeze
   NON_TEXT_TYPES = %w[form cards].freeze
   MARKDOWN_LINK = /!?\[([^\]]*)\]\(([^)\s]+)\)/
   URL = %r{https?://[^\s)\]>"']+}
@@ -101,6 +102,12 @@ module Captain::Evals::Checks # rubocop:disable Metrics/ModuleLength
   def if_quiet(observation, expected)
     text = observation[:response].to_h.dig('if_quiet', 'text')
     [text.present? == expected, text || 'stays quiet']
+  end
+
+  # Whether the contact form appears again below this reply (cases with waiting: true).
+  def contact_form(observation, expected)
+    shown = observation[:response].to_h['show_contact_form'] == true
+    [shown == expected, shown ? 'shows the form' : 'no form']
   end
 
   def no_click_paths(observation, _argument = nil)

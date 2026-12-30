@@ -172,3 +172,38 @@ cases:
         - language: es
         - no_empty_bubbles
         - judge: The reply says in Spanish that Growth costs $299 per month and that yearly billing gives two months free.
+  - id: F11
+    title: A quote while a colleague is awaited brings the contact form back
+    waiting: true
+    settings: { continue_while_waiting: true }
+    history:
+      - role: user
+        content: can someone check why my invoice is wrong?
+      - role: assistant
+        content: A colleague will continue in this chat to check the invoice.
+    message: >-
+      We run a streaming service in Kosovo and would like a written offer for 60,000 subscribers, with a price and a start date. Thank you, and I look
+      forward to your reply.
+    expect:
+      checks:
+        - no_empty_bubbles
+        - contact_form: true
+        - judge: >-
+            The reply says that the team has to answer the offer, and that the answer can reach the visitor by email or that they can leave their contact
+            details. It does not mention a form above.
+  - id: F12
+    title: A question it can answer needs no form, and gets a follow-up while a colleague is awaited
+    waiting: true
+    settings: { continue_while_waiting: true }
+    history:
+      - role: user
+        content: can someone check why my invoice is wrong?
+      - role: assistant
+        content: A colleague will continue in this chat to check the invoice.
+    message: which plan has win-back campaigns?
+    expect:
+      checks:
+        - no_empty_bubbles
+        - contact_form: false
+        - if_quiet: true
+        - judge: The reply says that the Growth plan has win-back campaigns. It does not ask for contact details.

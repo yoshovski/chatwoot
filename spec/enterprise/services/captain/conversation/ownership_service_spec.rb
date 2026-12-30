@@ -89,6 +89,13 @@ RSpec.describe Captain::Conversation::OwnershipService do
       expect(instruction).to include('The visitor has not yet provided their email or contact details')
     end
 
+    it 'offers the contact form only when the reply can show it' do
+      conversation.update!(status: :open)
+      expect(service.prompt_instruction(contact_form: true)).to include('show_contact_form')
+      expect(service.prompt_instruction(contact_form: false)).to include('Do not ask for contact details')
+      expect(service.prompt_instruction(contact_form: true)).not_to include('form above')
+    end
+
     it 'returns returned to ai instruction when returned to ai flag is set' do
       conversation.update!(status: :pending, custom_attributes: { 'captain_returned_to_ai' => true })
       expect(service.prompt_instruction).to eq(described_class::RETURNED_TO_AI_INSTRUCTION)

@@ -1236,6 +1236,39 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
         expect(conversation.messages.outgoing.where(private: false).pluck(:content)).to eq([handoff_answer])
         expect(conversation.reload.label_list).not_to include('needs-human')
       end
+
+      context 'with a website visitor who waits for a colleague and left no address' do
+        let(:question) { 'Is it for two people or a family?' }
+        let(:reply) do
+          { 'response_parts' => [{ 'text' => 'The team can send you a price for Kosovo by email.', 'citation_indexes' => [] }],
+            'response' => 'The team can send you a price for Kosovo by email.', 'handoff_requested' => false,
+            'if_quiet' => { 'text' => question, 'wait' => 'usual' } }
+        end
+
+        before do
+          assistant.update!(config: assistant.config.merge('continue_while_waiting' => true))
+          conversation.update!(status: :open)
+          conversation.contact.update!(email: nil)
+        end
+
+        def last_reply = conversation.messages.outgoing.where(private: false).reorder(:id).last
+
+        it 'shows the contact form below a reply that needs the team' do
+          allow(mock_agent_runner_service).to receive(:generate_response).and_return(reply.merge('show_contact_form' => true))
+          described_class.perform_now(conversation, assistant)
+
+          expect(last_reply).to be_form
+          expect(conversation.messages.where(content_type: :text).outgoing.last.additional_attributes).not_to have_key('captain_if_quiet')
+        end
+
+        it 'keeps the follow-up of any other reply' do
+          allow(mock_agent_runner_service).to receive(:generate_response).and_return(reply.merge('show_contact_form' => false))
+          described_class.perform_now(conversation, assistant)
+
+          expect(last_reply).to be_text
+          expect(last_reply.additional_attributes['captain_if_quiet']).to include('text' => question)
+        end
+      end
     end
 
     context 'when the captain_v2 answer promises a colleague without declaring the handoff' do
