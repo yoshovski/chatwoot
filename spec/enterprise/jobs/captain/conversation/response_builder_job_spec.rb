@@ -1261,6 +1261,14 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
           expect(conversation.messages.where(content_type: :text).outgoing.last.additional_attributes).not_to have_key('captain_if_quiet')
         end
 
+        it 'shows no form below the sentence that replaces a reply' do
+          replaced = reply.merge('handoff_requested' => true, 'reply_replaced' => true)
+          allow(mock_agent_runner_service).to receive(:generate_response).and_return(replaced)
+          described_class.perform_now(conversation, assistant)
+
+          expect(last_reply).to be_text
+        end
+
         it 'keeps the follow-up of any other reply' do
           allow(mock_agent_runner_service).to receive(:generate_response).and_return(reply.merge('show_contact_form' => false))
           described_class.perform_now(conversation, assistant)

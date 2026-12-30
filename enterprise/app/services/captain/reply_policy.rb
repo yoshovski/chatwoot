@@ -152,7 +152,8 @@ class Captain::ReplyPolicy
     text = fallback(state&.dig(Captain::Conversation::CustomerLocale::STATE_KEY))
     response.except!(Captain::Conversation::ScenarioProgress::KEY, 'welcome', 'follow_up', 'if_quiet', 'product_handles',
                      'reasoning', 'separate_parts', 'show_contact_form')
-    response.merge!('response' => text, 'response_parts' => [{ 'text' => text, 'citation_indexes' => [] }], 'suggested_replies' => [])
+    response.merge!('response' => text, 'response_parts' => [{ 'text' => text, 'citation_indexes' => [] }], 'suggested_replies' => [],
+                    'reply_replaced' => true)
   end
 
   private

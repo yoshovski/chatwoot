@@ -549,8 +549,10 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
     ).trigger_contact_capture_form!(triggering_message: responding_to_customer_message, locale: reply_locale)
   end
 
-  # The model asks for the form, or promises a colleague although one is awaited already.
+  # The model asks for the form, or promises a colleague although one is awaited already. "Could you try asking that another
+  # way?" stands for a reply that was not sent, and promises nothing.
   def contact_form_next?
+    return false if @response['reply_replaced']
     return false unless captain_v2_enabled? && inbox.web_widget? && waiting_for_human?
     return false unless @response['show_contact_form'] == true || v2_handoff_declared?
 
