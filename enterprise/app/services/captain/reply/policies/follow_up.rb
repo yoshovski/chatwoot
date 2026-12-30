@@ -17,7 +17,7 @@ class Captain::Reply::Policies::FollowUp < Captain::Reply::Policies::Base
     answer = workspace.segments[workspace.answer_index]
     content = workspace.text(answer)
     question = workspace.question = closing_question(answer.parts, content)
-    workspace.has_closing_question = question.present? || content.strip.end_with?('?')
+    workspace.has_closing_question = question.present? || Captain::Reply::Question.trailing?(content)
     workspace.close_with_question! if question && !context.followup_form_requested && separate?(question[:text])
   end
 

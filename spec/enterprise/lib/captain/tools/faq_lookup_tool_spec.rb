@@ -31,6 +31,14 @@ RSpec.describe Captain::Tools::FaqLookupTool, type: :model do
     end
   end
 
+  it 'tells the agent when the search is down instead of failing the whole reply' do
+    allow(account).to receive(:dify_knowledge_enabled?).and_return(true)
+    [Net::ReadTimeout, Captain::Knowledge::Search::Error].each do |error|
+      allow(Captain::Knowledge::Search).to receive(:new).and_raise(error)
+      expect(tool.perform(tool_context, query: 'opening hours')).to eq(described_class::UNAVAILABLE)
+    end
+  end
+
   describe '#perform_queries' do
     it 'searches once when removing the business name makes both queries identical' do
       assistant.update!(config: { 'product_name' => 'Acme' })

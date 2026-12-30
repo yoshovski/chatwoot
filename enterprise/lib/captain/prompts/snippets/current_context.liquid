@@ -1,0 +1,9 @@
+{% if conversation.display_id -%}
+{% render 'conversation', conversation: conversation %}
+{% endif -%}
+{% if contact.id -%}
+{% render 'contact', contact: contact %}
+{% endif -%}
+{% if campaign.id -%}
+{% render 'campaign', campaign: campaign %}
+{% endif -%}

@@ -208,4 +208,33 @@ RSpec.describe Captain::PromptRenderer do
 
     expect(assistant_prompt).to include('Visitors may be evaluating the product, using it, or building on it')
   end
+
+  describe 'a conversation already in progress' do
+    def prompts(**turn)
+      %w[assistant direct_response].map { |name| described_class.render(name, context.merge(turn).with_indifferent_access) }
+    end
+
+    it 'continues instead of greeting again, on both routes' do
+      expect(prompts(turn: { in_progress: true })).to all(include('The visitor was already greeted.'))
+      expect(prompts(turn: { in_progress: true }).last).not_to include('When the message is just a greeting')
+      expect(prompts.last).to include('When the message is just a greeting')
+      expect(prompts).to all(satisfy { |prompt| prompt.exclude?('This Conversation So Far') })
+    end
+
+    it 'names a repeated message and a break only when they happened' do
+      expect(prompts(turn: { in_progress: true, repeated_message: true, pause: 'about 2 hours' }))
+        .to all(include('sent the same message again', 'back after about 2 hours'))
+      expect(prompts(turn: { in_progress: true })).to all(satisfy { |prompt| prompt.exclude?('same message again') })
+    end
+
+    it 'does not offer a contact on the direct route while a form waits or after it was sent' do
+      leads = { lead_capture: { types: [] }, follow_up_questions: true }
+      expect(prompts(**leads).last).to include('Business interest:')
+      { { form_pending: true } => 'already on screen', { captured: true } => 'already received' }.each do |state, line|
+        prompt = prompts(**leads, lead_intake: state).last
+        expect(prompt).to include(line)
+        expect(prompt).not_to include('Business interest:')
+      end
+    end
+  end
 end

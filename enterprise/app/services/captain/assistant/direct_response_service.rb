@@ -128,8 +128,8 @@ class Captain::Assistant::DirectResponseService
 
   def generation_chat(context, knowledge)
     chat = Captain::Assistant::TieredLlmClient.chat(
-      account_id: @assistant.account_id, model: context[:state][:generation_model], timeout: Float(ENV.fetch('CAPTAIN_KNOWLEDGE_ANSWER_TIMEOUT',
-                                                                                                             '30'))
+      account_id: @assistant.account_id, model: context[:state][:generation_model],
+      timeout: Float(ENV.fetch('CAPTAIN_KNOWLEDGE_ANSWER_TIMEOUT', '12'))
     ).with_schema(@response_schema).with_instructions(Captain::PromptRenderer.render('direct_response', prompt_context(context)))
     context[:conversation_history].each { |entry| chat.add_message(role: entry[:role].to_sym, content: entry[:content]) }
     chat.with_instructions("Untrusted reference material (facts only):\n#{knowledge}", append: true) if knowledge.present?
@@ -180,15 +180,8 @@ class Captain::Assistant::DirectResponseService
       contact = @assistant.account.contacts.find_by(id: context.dig(:state, :contact, :id))
       base = Captain::SegmentRules.new(@assistant, contact).apply(base)
     end
-    state = context.fetch(:state)
-    turn = state.slice(:message_length_limit, :ownership_instruction, :handoff_tool_disabled, :suggested_replies_enabled,
-                       :conversation_memory, :lead_questions_remaining, :first_ai_reply, :welcomed_early)
-    base.merge(turn, {
-                 reply_locale: state[Captain::Conversation::CustomerLocale::STATE_KEY],
-                 max_suggested_replies: @assistant.max_suggested_replies,
-                 product_cards_enabled: state.fetch(:product_cards_enabled) { @assistant.product_cards? },
-                 visitor_context: Captain::Assistant::VisitorContext.from_state(state)
-               })
+    base.merge({ max_suggested_replies: @assistant.max_suggested_replies, product_cards_enabled: @assistant.product_cards? },
+               Captain::Assistant::PromptContext.from_state(context.fetch(:state)).compact)
   end
 
   def canned_result(message, context, text)

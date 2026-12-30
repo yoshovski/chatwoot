@@ -3,10 +3,11 @@ class Captain::Knowledge::CatalogProducts
     @client = client
   end
 
-  # Live lookups reuse cached products, hydrating missing details in parallel.
-  def fetch(handles, cached: {})
+  # Live lookups reuse cached products, hydrating missing details in parallel. A product that takes longer than the
+  # optional number of seconds counts as not found.
+  def fetch(handles, cached: {}, seconds: nil)
     needed = handles.reject { |h| product_complete?(cached[h]) }
-    loaded_map = needed.zip(await(needed.map { |h| in_background { fetch_single_product(h) } })).to_h
+    loaded_map = needed.zip(await(needed.map { |h| in_background { fetch_single_product(h) } }, seconds)).to_h
 
     handles.filter_map do |handle|
       product = product_complete?(cached[handle]) ? cached[handle] : loaded_map[handle]
@@ -36,11 +37,11 @@ class Captain::Knowledge::CatalogProducts
     end
   end
 
-  def await(threads)
+  def await(threads, seconds)
     if defined?(ActiveSupport::Dependencies) && ActiveSupport::Dependencies.respond_to?(:interlock)
-      ActiveSupport::Dependencies.interlock.permit_concurrent_loads { threads.map(&:value) }
+      ActiveSupport::Dependencies.interlock.permit_concurrent_loads { threads.map { |thread| thread.join(seconds)&.value } }
     else
-      threads.map(&:value)
+      threads.map { |thread| thread.join(seconds)&.value }
     end
   end
 

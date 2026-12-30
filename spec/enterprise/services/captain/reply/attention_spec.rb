@@ -31,9 +31,57 @@ RSpec.describe Captain::Reply::Attention do
     expect(intent([text('Did that help?')])).to eq('none')
   end
 
+  it 'does not count a question in another script as a finished answer' do
+    ['您想要哪种颜色？', 'ما هو مقاسك؟'].each { |question| expect(intent([text(question)])).to eq('none') }
+  end
+
   it 'marks only the last bubble as the end of the reply' do
     stamped = described_class.stamp([text('One.'), text('Two.')], response: {}, assistant: assistant)
 
     expect(stamped.map { |payload| payload[:additional_attributes]['captain_reply_final'] }).to eq([false, true])
+  end
+
+  describe 'the follow-up the assistant wrote with the reply' do
+    let(:nudge) { { 'text' => 'Is it for two people, a family or a group?', 'wait' => 'usual' } }
+    let(:offer) { { 'follow_up' => { 'kind' => 'next_step' } } }
+
+    def last_attributes(if_quiet, suppressed: false)
+      described_class.stamp([text('One.'), text('The warranty is 12 months.')], response: { 'if_quiet' => if_quiet }, assistant: assistant,
+                                                                                suppressed: suppressed).last[:additional_attributes]
+    end
+
+    it 'travels on the last bubble only, and the widget learns that there is one' do
+      first, last = described_class.stamp([text('One.'), text('Two.')], response: { 'if_quiet' => nudge }, assistant: assistant)
+                                   .pluck(:additional_attributes)
+
+      expect(last).to include('captain_if_quiet' => nudge, 'captain_nudge_ready' => true, 'captain_attention_intent' => 'answer_complete')
+      expect(first).not_to include('captain_if_quiet', 'captain_nudge_ready')
+      expect(Message::WIDGET_ADDITIONAL_ATTRIBUTES).to include('captain_nudge_ready')
+      expect(Message::WIDGET_ADDITIONAL_ATTRIBUTES).not_to include('captain_if_quiet')
+    end
+
+    it 'asks an offered next step again, and respects a decision to stay quiet' do
+      expect(intent([text('Done.')], response: offer.merge('if_quiet' => nudge))).to eq('awaiting_answer')
+      expect(intent([text('Done.')], response: offer.merge('if_quiet' => nil))).to eq('offered')
+      expect(intent([text('Glad to help. Bye!')], response: { 'if_quiet' => nil })).to eq('none')
+    end
+
+    it 'gives more time to a visitor who has to look something up' do
+      usual = last_attributes(nudge)['captain_attention_delays']
+      longer = last_attributes(nudge.merge('wait' => 'longer'))['captain_attention_delays']
+
+      expect(usual).to eq('question' => 20_000, 'check_in' => 35_000)
+      expect(longer).to eq('question' => 60_000, 'check_in' => 105_000)
+    end
+
+    it 'never carries one on a handoff, a form, an opt-out or an unsafe text' do
+      expect(last_attributes(nudge, suppressed: true)).not_to have_key('captain_if_quiet')
+      expect(intent([{ content: 'Your email', content_type: 'form' }], response: { 'if_quiet' => nudge })).to eq('none')
+      expect(last_attributes(nudge.merge('text' => 'I refunded your order.'))).not_to have_key('captain_if_quiet')
+
+      assistant.update!(config: { 'follow_up_questions' => false })
+      expect(last_attributes(nudge)).not_to have_key('captain_if_quiet')
+      expect(intent([text('Done.')], response: offer.merge('if_quiet' => nudge))).to eq('offered')
+    end
   end
 end

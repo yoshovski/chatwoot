@@ -33,7 +33,9 @@ class Captain::Tools::RequestLeadFollowupTool < Captain::Tools::BasePublicTool
 
     return unless Captain::Leads::CaptureState.new(@assistant, conversation).identity_available? && decision != :email
 
-    'No follow-up was saved. Continue helping here. A known address or a demo request alone does not permit email.'
+    'No follow-up was saved: we know this visitor\'s address, but they have not agreed to be emailed yet. Answer their message, then ask once, ' \
+      'in the closing question only, whether the team may email them about it, naming what they get. Do not ask when your last message did. ' \
+      'A clear yes lets you call this tool again.'
   end
 
   def prepare_followup(tool_context, conversation, lead_type, summary, fields)

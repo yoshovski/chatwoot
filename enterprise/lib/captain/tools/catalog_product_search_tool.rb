@@ -7,6 +7,10 @@ class Captain::Tools::CatalogProductSearchTool < Captain::Tools::BasePublicTool
   description 'Search active products in the Shopify catalog for product discovery, recommendations, live prices and links, or "do you sell X". ' \
               'Keep exact variants in the query; ask for at most 3 products, or 5 for a broad category or need. ' \
               'For an item subtotal with known handles, use e.g. "2 x handle:pine, 3 x handle:oak" (2 to 3 distinct items).'
+  CLOSEST_MATCHES = 'No product matches every word. These are the closest products for the need. Check each description against ' \
+                    'what the customer asked for, recommend only what fits and say what you could not confirm. ' \
+                    'If none fits, say the store does not seem to have it.'
+
   param :query, type: 'string', desc: 'The product name, SKU or a few key words, such as "a phone case" or "model X200 battery"'
   param :limit, type: 'integer', desc: 'Maximum number of products to return (default: 3, at most 10)', required: false
 
@@ -35,11 +39,13 @@ class Captain::Tools::CatalogProductSearchTool < Captain::Tools::BasePublicTool
   def single_result(tool_context, client, query, limit)
     quantity = query.strip[/\A([1-9]\d{0,2})\s*[x×]\s+/i, 1]
     query = query.strip.sub(/\A[1-9]\d{0,2}\s*[x×]\s+/i, '')
-    products = matching_products(tool_context, client, query, limit)
+    products, closest = matching_products(tool_context, client, query, limit)
     return products if products.is_a?(String)
 
     tool_context.state[:verified_catalog_handles] |= products.pluck('handle')
     result = process_found_products(tool_context, products)
+    return "#{CLOSEST_MATCHES}\n\n#{result}" if closest
+
     subtotal = Captain::Knowledge::CatalogMatch.subtotal(products, quantity)
     subtotal ? "#{result}\n#{subtotal}" : result
   end
@@ -67,9 +73,14 @@ class Captain::Tools::CatalogProductSearchTool < Captain::Tools::BasePublicTool
     products = Captain::Knowledge::CatalogProducts.new(client).fetch(handles, cached: cached)
     return no_results(tool_context, 'Live product data unavailable. Stock and price are unknown. Do not offer a purchase.') if products.empty?
 
-    selected = Captain::Knowledge::CatalogMatch.new(query).select(products, identifier: identifier).take(normalize_limit(limit))
+    match = Captain::Knowledge::CatalogMatch.new(query)
+    selected = match.select(products, identifier: identifier).take(normalize_limit(limit))
+    closest = selected.empty? && identifier.nil?
+    selected = match.closest(products).take(normalize_limit(limit)) if closest
     record_product_search_stats(tool_context, active_products_count(selected))
-    selected.presence || 'No verified matching product. Ask for the exact model or variant.'
+    return 'No verified matching product. Ask for the exact model or variant.' if selected.empty?
+
+    [selected, closest]
   end
 
   def no_results(tool_context, message)
@@ -184,27 +195,5 @@ class Captain::Tools::CatalogProductSearchTool < Captain::Tools::BasePublicTool
 
     detail = { kind: 'product', title: product['title'], excerpt: source_excerpt(product['description']), url: product['product_url'] }
     lines << "Source index: #{source_index_for(tool_context, "product:#{product['handle']}", detail)}"
-  end
-
-  def append_availability_and_variants!(lines, product)
-    lines << "Available: #{product['available']}" if !hide_stock? && product.key?('available')
-
-    variants = product['variants']
-    if variants.present?
-      variant_lines = variants.map { |v| format_variant(v) }
-      lines << "Variants:\n#{variant_lines.join("\n")}"
-    elsif product['price'].present? && product['currency'].present?
-      lines << "Price: #{product['price']} #{product['currency']}"
-    end
-  end
-
-  def format_variant(variant)
-    info = "  - #{variant['title']}"
-    if variant['price'].present? && variant['currency'].present? && !Captain::ReplyPolicy.new(@assistant).hide_prices?
-      info += ": #{variant['price']} #{variant['currency']}"
-    end
-    info += " (SKU: #{variant['sku']})" if variant['sku'].present?
-    info += " [Available: #{variant['available']}]" if !hide_stock? && variant.key?('available')
-    info
   end
 end

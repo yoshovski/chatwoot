@@ -45,8 +45,10 @@ class Message < ApplicationRecord
   include Liquidable
   NUMBER_OF_PERMITTED_ATTACHMENTS = 15
   # The reply metadata the website widget reads: grouping, segment kinds and the attention intent and delays.
+  # The assistant's follow-up to a quiet visitor is no answer of its own: reports, limits and emails look at the reply before it.
+  scope :without_widget_follow_ups, -> { where("messages.additional_attributes->>'captain_initiated' IS DISTINCT FROM 'widget_follow_up'") }
   WIDGET_ADDITIONAL_ATTRIBUTES = %w[captain_reply_id captain_segment_kinds captain_reply_final captain_attention_intent
-                                    captain_attention_delays].freeze
+                                    captain_attention_delays captain_nudge_ready captain_initiated].freeze
 
   TEMPLATE_PARAMS_SCHEMA = {
     'type': 'object',

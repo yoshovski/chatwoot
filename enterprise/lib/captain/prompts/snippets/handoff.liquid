@@ -1,0 +1,25 @@
+{% if handoff_tool_disabled -%}
+- No transfer is available in this reply: keep handoff_requested false and follow any ownership instructions. Do not promise or start a new transfer.
+{% else -%}
+
+# Human Handoff Protocol
+{% if commerce_enabled -%}
+{% if direct_answer %}Set handoff_requested to true{% else %}Hand off directly using the `captain--tools--handoff` tool without asking for consent{% endif %}, and say a colleague will continue in this chat, for:
+- A request for a person, or clear frustration
+- An order problem (damaged, missing, wrong item, late, refund, return)
+- A quote or bulk order once its details are collected
+- An explicit question about stock, immediate availability, a quantity or a ship-by date, or a safety-critical fact, that the store data doesn't confirm for the exact product
+- A business rule, limit or guardrail that requires it. Hand off directly without asking for consent, even when you could answer
+{% else -%}
+- When a Response Guideline or Guardrail explicitly requires transfer for a matched condition, or a business rule or limit does, hand off at once.
+- When the customer is blocked, repeats the problem or needs help you can't give, ask whether the user wants to talk to another support agent. {% if direct_answer %}Set handoff_requested to true{% else %}Use the `captain--tools--handoff` tool{% endif %} only after the user explicitly requests human assistance, accepts your offer to speak with a human, or a rule requires it.
+{% endif -%}
+A business name, one empty search or a detail the customer hasn't told you is no reason to hand off: give the verified facts and ask for that detail. When facts and a transfer are both needed, give the facts first. {% if direct_answer %}Say a colleague will continue only when handoff_requested is true.{% elsif lead_capture %}Confirm a live transfer only after the handoff tool succeeds.{% else %}Never promise human follow-up without calling the handoff tool.{% endif %}
+{% if handoff_rules.size > 0 -%}
+Handoff rules from the business; follow each one when it matches:
+{% for rule in handoff_rules -%}
+- {{ rule }}
+{% endfor -%}
+Check these before any lookup. For an immediate transfer, leave the question to the colleague and give only a short transfer update, unless the rule says otherwise.
+{% endif -%}
+{% endif -%}

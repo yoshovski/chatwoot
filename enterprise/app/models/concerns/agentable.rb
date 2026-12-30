@@ -51,33 +51,8 @@ module Concerns::Agentable
 
   def context_state_context(context)
     state = context.context[:state] || {}
-    config = state[:assistant_config] || {}
-    attrs = {
-      current_time: format_current_time(state[:timezone]),
-      conversation: state[:conversation] || {},
-      visitor_context: Captain::Assistant::VisitorContext.from_state(state),
-      contact: config['feature_contact_attributes'].present? ? state[:contact] : nil,
-      campaign: state[:campaign] || {},
-      message_length_limit: state[:message_length_limit],
-      ownership_instruction: state[:ownership_instruction],
-      lead_questions_remaining: state[:lead_questions_remaining],
-      lead_intake: state[:lead_intake],
-      first_ai_reply: state[:first_ai_reply],
-      conversation_memory: state[:conversation_memory],
-      suggested_replies_enabled: state[:suggested_replies_enabled],
-      max_suggested_replies: state[:max_suggested_replies],
-      product_cards_enabled: state[:product_cards_enabled]
-    }
-    attrs.merge!(conditional_context_state_attrs(state, config))
-  end
-
-  def conditional_context_state_attrs(state, config)
-    attrs = { reply_locale: state[Captain::Conversation::CustomerLocale::STATE_KEY] }
-    attrs[:commerce_enabled] = state[:commerce_enabled] if state.key?(:commerce_enabled)
-    attrs[:welcomed_early] = true if state[:welcomed_early]
-    attrs[:handoff_tool_disabled] = true if state[:handoff_tool_disabled]
+    attrs = Captain::Assistant::PromptContext.from_state(state)
     attrs[:tools] = without_handoff_tool if state[:handoff_tool_disabled] && respond_to?(:resolved_tools)
-    attrs[:feature_citation] = ActiveModel::Type::Boolean.new.cast(config['feature_citation']) == true
     attrs
   end
 
@@ -107,12 +82,6 @@ module Concerns::Agentable
       max_suggested_replies: max_suggested_replies,
       product_cards: product_cards
     )
-  end
-
-  def format_current_time(timezone)
-    tz = ActiveSupport::TimeZone[timezone] if timezone.present?
-    time = tz ? Time.current.in_time_zone(tz) : Time.current
-    time.strftime('%A, %B %d, %Y %I:%M %p %Z')
   end
 
   def prompt_context

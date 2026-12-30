@@ -45,7 +45,8 @@ CAPTAIN_INTENT_ROUTING_ACCOUNT_IDS=1
 CAPTAIN_INTENT_ROUTER_MODEL=intent-router
 CAPTAIN_INTENT_ROUTER_TIMEOUT=1.5
 CAPTAIN_KNOWLEDGE_ANSWER_MODEL=knowledge-answer
-CAPTAIN_KNOWLEDGE_ANSWER_TIMEOUT=30
+CAPTAIN_KNOWLEDGE_ANSWER_TIMEOUT=12
+CAPTAIN_ACTION_PREFETCH=off
 # Optional: otherwise the summary reuses CAPTAIN_KNOWLEDGE_ANSWER_MODEL
 CAPTAIN_MEMORY_SUMMARY_MODEL=conversation-summary
 CAPTAIN_ACTION_MEMORY_ENABLED=false
@@ -70,6 +71,10 @@ Compaction updates previous memory with only newly eligible older messages, pres
 Memory rows are removed by cascading foreign keys when their account, conversation or assistant is deleted. Bulk changes bypassing Rails callbacks are detected by fingerprint validation before memory is used again.
 
 The 1.5-second router timeout is a practical initial budget for combined classification and query generation, not a sub-300-ms guarantee. Tune only after measuring p50/p95 through your proxy; very short timeouts can cause most requests to fall back to the slower agent.
+
+`CAPTAIN_ACTION_PREFETCH=on` lets the router name the product and knowledge searches an action-agent answer needs. They run side by side before the agent's first turn and their results go into its prompt, which saves a model turn per search. Compare both settings with the eval suites before enabling it.
+
+To see where a slow reply spent its time, read these log lines for one job: `[Captain][ModelRequest]` (every model call with its token counts), `[Captain][Tool]` (every tool call), `[Captain][TieredLLM]` (routing, direct answer, prefetch and the whole response) and `[Captain][ReplyTime]` (from the visitor's message to the posted reply).
 
 Logs contain assistant IDs, intent, queue wait, total generation, classifier, answer-generation and retrieval durations, without query text, credentials or provider error bodies. Compare these with existing Captain/LiteLLM generation traces and queue timing. Local canned results and direct generation preserve agent-session sources and label their actual generation model.
 

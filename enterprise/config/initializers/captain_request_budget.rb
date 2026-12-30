@@ -8,7 +8,20 @@ module CaptainRequestBudget
       guard = Captain::Conversation::AutomationGuard.current
       return @app.call(env) unless guard
 
-      guard.request { @app.call(env) }
+      started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      guard.request { @app.call(env) }.tap { |response| log_duration(started, response) }
+    end
+
+    private
+
+    # Sizes and times only, never the text of a request or reply.
+    def log_duration(started, response)
+      elapsed = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started) * 1000).round
+      body = response.body.is_a?(Hash) ? response.body : {}
+      usage = body['usage'].to_h
+      Rails.logger.info "[Captain][ModelRequest] duration_ms=#{elapsed} model=#{body['model']} input_tokens=#{usage['prompt_tokens']} " \
+                        "cached_tokens=#{usage.dig('prompt_tokens_details', 'cached_tokens')} output_tokens=#{usage['completion_tokens']} " \
+                        "reasoning_tokens=#{usage.dig('completion_tokens_details', 'reasoning_tokens')}"
     end
   end
 

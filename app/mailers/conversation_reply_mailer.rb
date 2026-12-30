@@ -86,7 +86,7 @@ class ConversationReplyMailer < ApplicationMailer
   end
 
   def last_outgoing_message
-    @conversation.messages.chat.where.not(message_type: :incoming)&.last
+    @conversation.messages.chat.without_widget_follow_ups.where.not(message_type: :incoming)&.last
   end
 
   def sender_name(sender_email)

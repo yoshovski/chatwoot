@@ -50,6 +50,9 @@ RSpec.describe Captain::Conversation::AutomationGuard do
         expect(guard).not_to be_limited if index == 11
         create(:message, conversation: conversation, sender: assistant, account: conversation.account, inbox: conversation.inbox,
                          message_type: :outgoing, additional_attributes: { 'captain_reply_final' => true })
+        # A follow-up to a quiet visitor is no answer of its own.
+        create(:message, conversation: conversation, sender: assistant, account: conversation.account, inbox: conversation.inbox,
+                         message_type: :outgoing, additional_attributes: { 'captain_reply_final' => true, 'captain_initiated' => 'widget_follow_up' })
       end
       expect(guard).to be_limited
       travel 11.minutes do

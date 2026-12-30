@@ -151,6 +151,20 @@ RSpec.describe Captain::Conversation::ProductCardsBuilder do
       expect(builder.shown_handles).to contain_exactly('mavic-3-pro', 'no-img-item')
     end
 
+    it 'shows the one product the visitor picked from several cards again, once' do
+      picked = described_class.new(assistant: assistant, conversation: conversation, response: { 'product_handles' => ['agras-t40'] },
+                                   run_result: run_result)
+      cards = { conversation: conversation, account: account, inbox: inbox, message_type: :outgoing, sender: assistant,
+                content_type: :article, content_attributes: { items: [{ 'title' => 'DJI Agras T40' }] } }
+      create(:message, **cards, additional_attributes: { 'product_handles' => %w[agras-t40 mavic-3-pro] })
+      expect(picked.shown_handles).to eq(['agras-t40'])
+
+      create(:message, **cards, additional_attributes: { 'product_handles' => ['agras-t40'] })
+      again = described_class.new(assistant: assistant, conversation: conversation, response: { 'product_handles' => ['agras-t40'] },
+                                  run_result: run_result)
+      expect(again.shown_handles).to be_empty
+    end
+
     it 'shows a product again once its card is older than the recent messages' do
       create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :outgoing, sender: assistant,
                        content_type: :article, content_attributes: { items: [{ 'title' => 'DJI Agras T40' }] },

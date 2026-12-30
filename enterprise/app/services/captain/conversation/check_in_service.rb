@@ -75,13 +75,13 @@ class Captain::Conversation::CheckInService
   end
 
   def generate
-    history = Captain::Conversation::CheckInState.new(conversation: @conversation, assistant: @assistant).recent_history
+    history = check_in_state.recent_history
     return if history.empty?
 
     output = model_output(history)
     return unless output.is_a?(Hash)
 
-    text = output['text'].to_s.strip
+    text = Captain::Conversation::ShownContent.strip(output['text']).strip
     return unless valid_text?(text)
     return if @widget && unsuitable_widget_text?(text, history)
 
@@ -103,7 +103,7 @@ class Captain::Conversation::CheckInService
   end
 
   def unsuitable_widget_text?(text, history)
-    text.match?(/\d/) || history.any? { |turn| turn[:content].to_s.casecmp?(text) }
+    text.match?(/\d/) || history.any? { |turn| Captain::Conversation::ShownContent.strip(turn[:content]).casecmp?(text) }
   end
 
   def model_output(history)
@@ -115,8 +115,12 @@ class Captain::Conversation::CheckInService
     Captain::Assistant::TieredLlmClient.chat(
       account_id: @assistant.account_id, model: self.class.model, timeout: @widget ? WIDGET_TIMEOUT : Captain::Behaviour::CHECK_IN_TIMEOUT_SECONDS
     ).with_schema(Captain::CheckInSchema).with_params(max_tokens: 300).with_instructions(
-      [instructions, @policy.instruction, Captain::Conversation::CustomerLocale.instruction(reply_locale)].join("\n")
+      [instructions, check_in_state.voice, @policy.instruction, Captain::Conversation::CustomerLocale.instruction(reply_locale)].join("\n")
     )
+  end
+
+  def check_in_state
+    @check_in_state ||= Captain::Conversation::CheckInState.new(conversation: @conversation, assistant: @assistant)
   end
 
   def reply_locale

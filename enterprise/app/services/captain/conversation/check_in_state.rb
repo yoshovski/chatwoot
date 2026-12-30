@@ -3,6 +3,8 @@ class Captain::Conversation::CheckInState
   ATTRIBUTE_KEY = 'captain_initiated'.freeze
   CHECK_IN = 'check_in'.freeze
   LEAD_OFFER = 'lead_offer'.freeze
+  # Shown in the open widget moments after a reply. The check-ins and lead offers of the sweep, half an hour later, don't count it.
+  WIDGET_FOLLOW_UP = 'widget_follow_up'.freeze
   # Set on a check-in sent instead of a lead offer because follow-up wasn't appropriate (for example the visitor declined).
   LEAD_OFFER_SKIPPED_KEY = 'lead_offer_skipped'.freeze
 
@@ -38,10 +40,14 @@ class Captain::Conversation::CheckInState
     initiated.exists?
   end
 
-  # The latest public message is a check-in or lead offer the visitor hasn't answered.
+  # The latest public message is a check-in or lead offer the visitor hasn't answered. After a complete answer a widget
+  # follow-up is one too; after a question of the assistant that question is still open.
   def unanswered_check_in?
     message = last_public_message
-    message.present? && message.outgoing? && message.additional_attributes.to_h[ATTRIBUTE_KEY].present?
+    return false unless message&.outgoing?
+
+    initiated = message.additional_attributes.to_h[ATTRIBUTE_KEY]
+    initiated == WIDGET_FOLLOW_UP ? !awaiting_customer_answer? : initiated.present?
   end
 
   def lead_offer_sent?
@@ -62,10 +68,16 @@ class Captain::Conversation::CheckInState
 
   # The last public messages as chat roles, oldest first, for the check-in and lead offer prompts.
   def recent_history(limit = Captain::Behaviour::CHECK_IN_HISTORY_MESSAGES)
-    public_messages.reorder(id: :desc).limit(limit).to_a.reverse.filter_map do |message|
-      content = message.content_for_llm
-      { role: message.incoming? ? 'user' : 'assistant', content: content } if content.present?
-    end
+    history = Captain::Conversation::MessageHistoryBuilderService.new(conversation: @conversation).perform
+    history.reject! { |entry| entry[:content] == Captain::Conversation::MessageHistoryBuilderService::RESOLUTION_MARKER }
+    history.last(limit).map { |entry| { role: entry[:role], content: plain_text(entry[:content]) } }
+  end
+
+  # Who is writing, for the prompts that have no agent prompt around them.
+  def voice
+    lines = ["You write for #{@assistant.product_name.presence || @assistant.name}. #{@assistant.description}".squish]
+    lines << "Tone: #{@assistant.tone_instruction}" if @assistant.tone_instruction.present?
+    lines.join("\n")
   end
 
   private
@@ -74,8 +86,17 @@ class Captain::Conversation::CheckInState
     @conversation.messages.where(message_type: [:incoming, :outgoing], private: false)
   end
 
+  def plain_text(content)
+    return content if content.is_a?(String)
+
+    # A message with only an attachment carries an instruction for the reply model, which the visitor never wrote.
+    parts = content.reject { |part| part[:text] == Captain::OpenAiMessageBuilderService::ATTACHMENT_PROMPT }
+    parts.map { |part| part[:type] == 'text' ? part[:text] : '[Attachment]' }.join(' ')
+  end
+
   def initiated_messages
     @conversation.messages.outgoing.where(sender: @assistant).where('messages.additional_attributes ? :key', key: ATTRIBUTE_KEY)
+                 .where.not('messages.additional_attributes @> ?', { ATTRIBUTE_KEY => WIDGET_FOLLOW_UP }.to_json)
   end
 
   def lead_offer_closed?
@@ -110,6 +131,6 @@ class Captain::Conversation::CheckInState
     return true if msg.additional_attributes.to_h[Captain::Leads::QuestionBudget::ATTRIBUTE_KEY].present?
     return true if Array(msg.additional_attributes.to_h[Captain::Reply::Plan::SEGMENT_KINDS_KEY]).include?('question')
 
-    msg.content_type.in?([nil, 'text']) && msg.content.to_s.strip.end_with?('?')
+    msg.content_type.in?([nil, 'text']) && Captain::Reply::Question.trailing?(msg.content)
   end
 end

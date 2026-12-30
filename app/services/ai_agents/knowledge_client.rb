@@ -3,6 +3,10 @@ class AiAgents::KnowledgeClient
   # Covers the knowledge API being briefly unreachable during a deploy.
   CONNECT_ERRORS = [Errno::ECONNREFUSED, Errno::EHOSTUNREACH, SocketError, Net::OpenTimeout].freeze
   RETRY_DELAYS = [0.25, 0.5].freeze
+  TIMEOUT = 30
+  # A search normally takes about a second, and a visitor is waiting for it.
+  SEARCH_PATH = '/v1/knowledge/search'.freeze
+  SEARCH_TIMEOUT = 8
 
   def initialize(account:, actor:)
     @account = account
@@ -36,7 +40,7 @@ class AiAgents::KnowledgeClient
     HTTParty.public_send(
       method, "#{ENV.fetch('CWAI_SERVICE_URL').chomp('/')}#{path}",
       headers: { 'Authorization' => "Bearer #{token}", 'Content-Type' => 'application/json' },
-      body: payload&.to_json, timeout: 30, open_timeout: 3, follow_redirects: false
+      body: payload&.to_json, timeout: path == SEARCH_PATH ? SEARCH_TIMEOUT : TIMEOUT, open_timeout: 3, follow_redirects: false
     )
   end
 end

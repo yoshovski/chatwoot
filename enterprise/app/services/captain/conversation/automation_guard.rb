@@ -111,7 +111,8 @@ class Captain::Conversation::AutomationGuard
     limit = ENV.fetch('CAPTAIN_MAX_ANSWERS_10M', '0').to_i
     return false unless limit.positive?
 
-    messages = @conversation.messages.outgoing.where(sender_type: 'Captain::Assistant', private: false, created_at: WINDOW.ago..)
+    messages = @conversation.messages.outgoing.without_widget_follow_ups
+                            .where(sender_type: 'Captain::Assistant', private: false, created_at: WINDOW.ago..)
     messages.where("COALESCE(additional_attributes->>'captain_reply_final', 'true') = 'true'").limit(limit).count >= limit
   end
 

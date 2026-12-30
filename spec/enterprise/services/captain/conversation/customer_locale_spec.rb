@@ -78,4 +78,11 @@ RSpec.describe Captain::Conversation::CustomerLocale, type: :service do
     expect(described_class.translate('customer_locale_test', locale: 'it', name: 'Ada')).to eq('Thanks, Ada.')
     expect(described_class.translate('customer_locale_test', locale: 'es', name: 'Ada')).to eq('Thanks, Ada.')
   end
+
+  it 'does not mistake short English questions for another language' do
+    ['do you offer a trial?', 'How do I clear my cache on Chrome?', 'do you ship to Spain?', 'is it in stock?'].each do |question|
+      expect(described_class.detect(question)).to be_nil.or(eq('en')), question
+    end
+    expect(described_class.detect('¿esto cuánto cuesta y tiene alguna rebaja si pago todo el año?')).to eq('es')
+  end
 end

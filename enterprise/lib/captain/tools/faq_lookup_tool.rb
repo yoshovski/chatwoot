@@ -7,6 +7,7 @@ class Captain::Tools::FaqLookupTool < Captain::Tools::BasePublicTool # rubocop:d
   DIRECT_CONTENT_CHARS = 12_000
   MIN_PASSAGE_CHARS = 512
   NO_DIRECT_RESULTS = 'No relevant knowledge found.'.freeze
+  UNAVAILABLE = 'Knowledge search is unavailable right now. Do not guess: say you cannot check it at the moment.'.freeze
 
   description 'Search FAQs, documents and connected knowledge for specifications, box contents, compatibility, model differences, setup, ' \
               'warranty, shipping rules, payments and store policies. Search the customer\'s latest question in a few key words.'
@@ -16,6 +17,9 @@ class Captain::Tools::FaqLookupTool < Captain::Tools::BasePublicTool # rubocop:d
   def perform(tool_context, query:)
     result = lookup(tool_context, query)
     Captain::ReplyPolicy.new(@assistant).redact(result)
+  rescue Captain::Knowledge::Search::Error, Timeout::Error => e
+    Rails.logger.warn "[Captain][Knowledge] search failed error=#{e.class.name}"
+    UNAVAILABLE
   end
 
   def lookup(tool_context, query)
@@ -42,11 +46,20 @@ class Captain::Tools::FaqLookupTool < Captain::Tools::BasePublicTool # rubocop:d
     normalized_queries = normalized_queries.reject(&:blank?).take(Captain::Assistant::IntentRouter::MAX_QUERIES)
     return NO_DIRECT_RESULTS if normalized_queries.empty?
 
-    results = retrieve_queries(normalized_queries)
+    present(tool_context, retrieve_queries(normalized_queries), normalized_queries)
+  end
+
+  # Starts a search that needs no shared state; `present` turns its results into text with source numbers.
+  def search_ahead(query)
+    @assistant.ensure_dify_datasets! if @assistant.account.dify_knowledge_enabled?
+    parallel_queries([without_business_name(query)]).first
+  end
+
+  def present(tool_context, results, queries)
     return NO_DIRECT_RESULTS if results.empty?
 
     if @assistant.account.dify_knowledge_enabled?
-      format_direct_passages(tool_context, results, normalized_queries.join(' '))
+      format_direct_passages(tool_context, results, queries.join(' '))
     else
       results = results.uniq(&:id).first(DIRECT_PASSAGES)
       results = direct_budget(results) { |response| response.answer.to_s }

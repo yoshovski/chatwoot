@@ -23,11 +23,27 @@ class Captain::ResponseSchema < RubyLLM::Schema
 
   # Schema v2 (CAPTAIN_REPLY_SCHEMA_V2): the closing question travels in its own field instead of being found in the prose.
   FOLLOW_UP_KINDS = %w[clarification next_step qualification].freeze
-  FOLLOW_UP_DESCRIPTION = 'The one short question this reply ends with, kept out of response_parts. null when the reply ends ' \
-                          'without a question.'.freeze
+  FOLLOW_UP_DESCRIPTION = 'The one short question this reply ends with, about one thing, kept out of response_parts. null when the ' \
+                          'reply ends without a question, also when you could only ask whether they want to know more.'.freeze
   FOLLOW_UP_KIND_DESCRIPTION = 'clarification: a detail that changes the answer. next_step: the next stage or option. ' \
                                'qualification: an optional business qualification question (use case, scale, company or ' \
                                'country); not an offer of email follow-up or collecting name and email.'.freeze
+
+  # The model decides in the same call whether silence after this reply deserves a follow-up, so no timer or rule has to
+  # guess it later. The code keeps the limits: how often, who owns the chat and what must never be said.
+  IF_QUIET_WAITS = %w[usual longer].freeze
+  IF_QUIET_DESCRIPTION = 'What you would write next, by yourself, if the visitor stays on the page but does not answer this reply. ' \
+                         'Write it whenever your reply ends with a question, or when one next step would clearly help them. If you asked ' \
+                         'something, make it easier to answer: ask for the same thing in other words with two or three options to pick from. ' \
+                         'If you gave steps to try, ask how it went, with wait longer. ' \
+                         'Otherwise ask about one concrete thing you can do for them. null when silence is right: they said thanks or goodbye, ' \
+                         'declined, are upset, or wait for a colleague or a form.'.freeze
+  IF_QUIET_TEXT_DESCRIPTION = "One short, friendly question in the customer's language that makes sense on its own, such as " \
+                              '"Is it more for weekend trips or for longer hikes?". Always end with a question mark. No greeting, no "are you ' \
+                              'still there?", no "let me know", no repeated sentence, no price or other fact that is not in this reply.'.freeze
+  IF_QUIET_WAIT_DESCRIPTION = 'longer when they need time first, for example to measure something, look up a number or compare ' \
+                              'products; otherwise usual.'.freeze
+  IF_QUIET_MAX_LENGTH = 200
 
   SUGGESTION_LABEL_MAX_LENGTH = 50
   SUGGESTION_MESSAGE_MAX_LENGTH = 120
@@ -45,12 +61,13 @@ class Captain::ResponseSchema < RubyLLM::Schema
   end
   boolean :handoff_requested, description: HANDOFF_REQUESTED_DESCRIPTION
 
-  SCHEMA_OPTIONS = %i[suggested_replies product_cards lead_capture separate_parts welcome follow_up].freeze
+  SCHEMA_OPTIONS = %i[suggested_replies product_cards lead_capture separate_parts welcome follow_up if_quiet].freeze
 
   # Options (all false by default): suggested_replies, product_cards, lead_capture,
   # separate_parts (an instruction or scenario asks to send something as a separate message),
   # welcome (the first AI reply with the AI greeting on; a required field so the model can't skip it) and
-  # follow_up (schema v2: the closing question as a field; replaces lead_qualification_question).
+  # follow_up (schema v2: the closing question as a field; replaces lead_qualification_question) and
+  # if_quiet (schema v2 on the website chat: the follow-up for a visitor who does not answer).
   def self.for(max_suggested_replies: 3, **options)
     flags = SCHEMA_OPTIONS.index_with { |key| options[key] == true }
     return self if flags.values.none?
@@ -63,6 +80,7 @@ class Captain::ResponseSchema < RubyLLM::Schema
   # The welcome is declared first so the model writes it before the answer instead of copying the answer's opener.
   def self.build_schema(limit:, suggested_replies: false, product_cards: false, lead_capture: false, **shape)
     welcome = shape.delete(:welcome)
+    if_quiet = shape.delete(:if_quiet)
     RubyLLM::Schema.create do
       name 'CaptainResponse'
       string :welcome, description: Captain::ResponseSchema::WELCOME_DESCRIPTION, min_length: 1 if welcome
@@ -78,9 +96,15 @@ class Captain::ResponseSchema < RubyLLM::Schema
       end
       boolean :handoff_requested, description: Captain::ResponseSchema::HANDOFF_REQUESTED_DESCRIPTION
       Captain::ResponseSchema.define_reply_shape(self, lead_capture: lead_capture, **shape)
-      Captain::ResponseSchema.define_suggested_replies(self, limit) if suggested_replies
-      Captain::ResponseSchema.define_product_handles(self) if product_cards
+      Captain::ResponseSchema.define_extras(self, suggestions: (limit if suggested_replies), product_cards: product_cards, if_quiet: if_quiet)
     end
+  end
+
+  # What follows the answer. if_quiet comes last: the model writes it knowing the whole reply.
+  def self.define_extras(builder, suggestions:, product_cards:, if_quiet:)
+    define_suggested_replies(builder, suggestions) if suggestions
+    define_product_handles(builder) if product_cards
+    define_if_quiet(builder) if if_quiet
   end
 
   def self.response_parts_description(welcome: false)
@@ -113,6 +137,15 @@ class Captain::ResponseSchema < RubyLLM::Schema
       object do
         string :text, description: 'The question, in the customer\'s language.', min_length: 1
         string :kind, enum: Captain::ResponseSchema::FOLLOW_UP_KINDS, description: Captain::ResponseSchema::FOLLOW_UP_KIND_DESCRIPTION
+      end
+    end
+  end
+
+  def self.define_if_quiet(builder)
+    builder.optional :if_quiet, description: IF_QUIET_DESCRIPTION do
+      object do
+        string :text, description: Captain::ResponseSchema::IF_QUIET_TEXT_DESCRIPTION, min_length: 1
+        string :wait, enum: Captain::ResponseSchema::IF_QUIET_WAITS, description: Captain::ResponseSchema::IF_QUIET_WAIT_DESCRIPTION
       end
     end
   end

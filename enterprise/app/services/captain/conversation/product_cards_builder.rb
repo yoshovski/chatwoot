@@ -179,18 +179,23 @@ class Captain::Conversation::ProductCardsBuilder
     allowed_handles = allowed_run_handles
     return [] if raw_handles.blank? || allowed_handles.blank?
 
-    recent_handles = recently_shown_handles
-    filter_matching_handles(raw_handles, allowed_handles).reject do |handle|
-      recent_handles.any? { |recent| recent.casecmp?(handle) }
-    end
+    without_recently_shown(filter_matching_handles(raw_handles, allowed_handles))
   end
 
+  # "Show me the second one" picks one of several cards, so that one is shown again.
+  def without_recently_shown(handles)
+    recent = recently_shown_handles
+    recent = recent.reject(&:many?) if handles.one?
+    handles.reject { |handle| recent.flatten.any? { |shown| shown.casecmp?(handle) } }
+  end
+
+  # The handles of each recent message with cards.
   def recently_shown_handles
     return [] unless @conversation
 
     recent_ids = @conversation.messages.reorder(id: :desc).limit(RECENT_MESSAGES).select(:id)
     @conversation.messages.where(id: recent_ids).pluck(:additional_attributes)
-                 .flat_map { |attributes| Array(attributes&.dig('product_handles')) }
+                 .map { |attributes| Array(attributes&.dig('product_handles')) }
   end
 
   def raw_response_handles
@@ -212,16 +217,25 @@ class Captain::Conversation::ProductCardsBuilder
   end
 
   def build_items_for_handles(handles)
-    client = shopify_sat_client
-    cached_products = load_cached_products
-
-    handles.each do |handle|
-      process_single_handle(handle, client, cached_products)
-    end
+    products = load_products(handles)
+    handles.each { |handle| process_single_handle(handle, products[handle.downcase]) }
   end
 
-  def process_single_handle(handle, client, cached_products)
-    product = cached_products[handle.downcase] || fetch_live_product(client, handle)
+  # Products the reply did not look up itself are fetched together, not one after the other.
+  def load_products(handles)
+    products = load_cached_products
+    client = shopify_sat_client
+    missing = handles.reject { |handle| products[handle.downcase] }
+    return products if missing.empty? || client.nil?
+
+    Captain::Knowledge::CatalogProducts.new(client).fetch(missing).each do |product|
+      products[product['handle'].to_s.downcase] = product
+      cache_fetched_product(product['handle'], product)
+    end
+    products
+  end
+
+  def process_single_handle(handle, product)
     return unless product.is_a?(Hash)
 
     return if product['handle'].present? && !product['handle'].casecmp?(handle)
@@ -272,15 +286,6 @@ class Captain::Conversation::ProductCardsBuilder
     state = @run_result&.context&.dig(:state) || {}
     cache = state[Captain::Assistant::PRODUCT_CACHE_STATE_KEY] || state[:cached_products] || {}
     cache.transform_keys { |key| key.to_s.downcase }
-  end
-
-  def fetch_live_product(client, handle)
-    product = client&.get_product(handle: handle)
-    cache_fetched_product(handle, product)
-    product
-  rescue StandardError => e
-    Rails.logger.warn("[Captain] Failed to fetch product #{handle}: #{e.message}") if defined?(Rails) && Rails.respond_to?(:logger)
-    nil
   end
 
   def cache_fetched_product(handle, product)

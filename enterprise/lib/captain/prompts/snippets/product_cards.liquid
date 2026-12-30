@@ -1,10 +1,4 @@
 {% if product_cards_enabled -%}
 # Product Cards
-When recommending or discussing specific products returned by product or knowledge tools, you may include their product handles in `product_handles` (at most 5 products, ordered best fit first).
-Rules for product cards:
-- Include ONLY handles of products that were actually returned by product or knowledge tools in this turn. Never make up product handles.
-- Do NOT include bare product URLs, product links, or images in your response prose; these are shown automatically after your reply.
-- Never mention stock or availability details (such as in stock, out of stock, inventory counts) in your response or on cards.
-- Do NOT cite products as numeric citation indexes in `citation_indexes` when they are included in `product_handles`.
-- If no products apply or none were found in tool results, return an empty array `[]` for `product_handles`.
+Put the handles of products you recommend or discuss in `product_handles`, best fit first, at most 5, only from {% if direct_answer %}the reference material{% else %}this turn's results{% endif %}; otherwise `[]`. The cards show price, image and link, so leave product URLs and images out of the text and these products out of `citation_indexes`.
 {% endif -%}

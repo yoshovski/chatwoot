@@ -1,6 +1,7 @@
-# The one entry point for widget attention: sounds, question cues and the "anything else?" check-in.
+# The one entry point for widget attention: sounds, question cues and follow-ups for a visitor who went quiet.
 # The contact-inbox lock serializes all tabs and conversations of a visitor; each claim is recorded once
-# per reply, so a cue is never replayed after a reload, a second tab or a reconnect. Nothing here posts a Message.
+# per reply, so a cue is never replayed after a reload, a second tab or a reconnect. Captain posts its follow-ups as messages
+# in the enterprise extension.
 class Widget::AttentionService
   SOUND_COOLDOWN = 30.seconds
   CUE_COOLDOWN = 3.minutes

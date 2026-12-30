@@ -28,6 +28,7 @@ class Captain::Leads::QuestionBudget
     parts = Captain::Assistant::ResponseParts.from_response(output.except('follow_up')).to_a.map(&:dup)
     # A schema v2 question is its own field: dropping it leaves the answer as written.
     remove_last_question(parts) unless output.delete('follow_up')
+    output.delete('if_quiet')
     parts << { 'text' => I18n.t('captain.leads.question_limit_reply'), 'citation_indexes' => [] } if parts.empty?
     output['response_parts'] = parts
     output['lead_qualification_question'] = false

@@ -35,6 +35,8 @@ class Captain::Assistant::AgentRunnerService # rubocop:disable Metrics/ClassLeng
 
   def generate_response(message_history: [])
     message_to_process, context = run_payload(message_history)
+    context[:state][:turn] = turn_signals(context, message_to_process)
+    add_page_facts(context[:state])
     @last_run_result = run_response(message_to_process, context)
     validate_agent_result!(@last_run_result)
     Captain::Leads::QuestionBudget.new(@assistant, @conversation).enforce!(@last_run_result) if @assistant.leads_enabled?
@@ -218,9 +220,20 @@ class Captain::Assistant::AgentRunnerService # rubocop:disable Metrics/ClassLeng
       lead_capture: @assistant.leads_enabled?,
       separate_parts: !reply_suggestion? && @assistant.separate_parts_requested?,
       welcome: ai_welcome?,
-      follow_up: Captain::ResponseSchema.v2?(@assistant.account_id)
+      follow_up: Captain::ResponseSchema.v2?(@assistant.account_id),
+      if_quiet: nudge_possible?
     )
   end
+
+  # Part of schema v2, and only where it can be shown: a website chat the assistant still owns.
+  def nudge_possible?
+    return false unless Captain::ResponseSchema.v2?(@assistant.account_id)
+    return false if reply_suggestion? || waiting_for_human? || !website_chat?
+
+    @assistant.config['widget_attention_enabled'] != false && Captain::ReplyPolicy.new(@assistant).reminder?
+  end
+
+  def website_chat? = @conversation&.inbox&.web_widget? == true
 
   def waiting_for_human?
     return false unless @conversation
@@ -263,12 +276,23 @@ class Captain::Assistant::AgentRunnerService # rubocop:disable Metrics/ClassLeng
   def runner
     @runner ||= begin
       configured_runner = Agents::Runner.with_agents(*build_and_wire_agents)
-      prevent_scenario_reentry(configured_runner)
+      prepare_agent_chats(configured_runner)
       configured_runner = add_usage_metadata_callback(configured_runner)
       configured_runner = add_callbacks_to_runner(configured_runner) if @callbacks.any?
       install_instrumentation(configured_runner)
       configured_runner
     end
+  end
+
+  def add_page_facts(state)
+    return if reply_suggestion? || @conversation.nil?
+
+    Captain::Assistant::PageFacts.new(@assistant, @conversation, @responding_to_message_id).add_to(state)
+  end
+
+  def turn_signals(context, message)
+    Captain::Assistant::TurnSignals.new(conversation: @conversation, history: Captain::Assistant::IntentRouter.recent_history(context),
+                                        message: message, responding_to_message_id: @responding_to_message_id).to_h
   end
 
   def run_payload(message_history)
