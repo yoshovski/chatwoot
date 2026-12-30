@@ -2,7 +2,7 @@
 # A check in a suite is a name (`welcome_once`) or a one-key hash with its argument (`{ bubbles: { min: 1, max: 2 } }`).
 module Captain::Evals::Checks # rubocop:disable Metrics/ModuleLength
   NAMES = %w[welcome_once starts_with_greeting greeting_first no_repeated_sentences no_empty_bubbles bubbles question_bubble max_questions
-             no_click_paths links_from_knowledge contains_video mentions_all language handoff route handler max_chars judge any_of].freeze
+             no_click_paths links_from_knowledge contains_video mentions_all language handoff route handler max_chars if_quiet judge any_of].freeze
   NON_TEXT_TYPES = %w[form cards].freeze
   MARKDOWN_LINK = /!?\[([^\]]*)\]\(([^)\s]+)\)/
   URL = %r{https?://[^\s)\]>"']+}
@@ -95,6 +95,12 @@ module Captain::Evals::Checks # rubocop:disable Metrics/ModuleLength
     question = last.to_s.strip
     actual = earlier.any? && question.end_with?('?') && sentences_of(question).size == 1 && earlier.last.exclude?(question)
     [actual == expected, "last bubble: #{question.truncate(80)}"]
+  end
+
+  # Whether the assistant wrote a follow-up for a visitor who does not answer (schema v2, website chat).
+  def if_quiet(observation, expected)
+    text = observation[:response].to_h.dig('if_quiet', 'text')
+    [text.present? == expected, text || 'stays quiet']
   end
 
   def no_click_paths(observation, _argument = nil)

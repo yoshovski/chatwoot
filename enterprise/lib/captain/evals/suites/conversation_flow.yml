@@ -1,0 +1,174 @@
+# How a conversation flows after the first reply: no second greeting, a clean goodbye, advice before a contact form and a
+# follow-up only when it helps. Same invented business as reply_basics. The if_quiet checks need CAPTAIN_REPLY_SCHEMA_V2=on.
+version: 1
+business:
+  name: Acme Streaming Tools
+  product_name: Acme
+  description: Acme helps streaming services reduce churn with analytics, offers and win-back campaigns.
+  knowledge:
+    - title: Free trial
+      url: https://help.acme-streaming.test/free-trial
+      content: |
+        Every new workspace starts with a 14-day free trial of the Growth plan. No credit card is needed.
+    - title: Churn analytics overview
+      url: https://help.acme-streaming.test/churn-analytics
+      content: |
+        Acme's churn analytics show which subscribers are likely to cancel in the next 30 days.
+        The churn score combines viewing activity, payment failures and support contacts.
+        You can export at-risk subscribers to your email tool or start a win-back campaign from the same screen.
+        Sports services often pause subscriptions between seasons instead of losing them: an offer to pause can be sent to at-risk subscribers.
+    - title: Refund policy
+      url: https://help.acme-streaming.test/refunds
+      content: |
+        Yearly plans can be refunded within 30 days of payment. Monthly plans are not refunded, but you can cancel at any time
+        and keep access until the end of the billing period. Refunds are issued by our billing team, never automatically.
+    - title: Starter plan
+      url: https://acme-streaming.test/plans/starter
+      content: |
+        Starter costs $99 per month for up to 5,000 subscribers. It includes churn analytics and email exports.
+        It does not include win-back campaigns or phone support.
+    - title: Growth plan
+      url: https://acme-streaming.test/plans/growth
+      content: |
+        Growth costs $299 per month for up to 50,000 subscribers. It adds win-back campaigns and offers.
+        Customers with yearly billing get two months free.
+    - title: Export does not start
+      url: https://help.acme-streaming.test/export-does-not-start
+      content: |
+        First sign out and back in, because an expired session blocks exports. If the export still does not start, reduce the date range
+        to 90 days or less: longer ranges time out. Exports are sent to the email address of your profile.
+defaults:
+  agent_role: adaptive
+  visitor_audience: detect
+  greeting_mode: ai
+cases:
+  - id: F01
+    title: The same hello twice
+    history:
+      - role: user
+        content: hello
+      - role: assistant
+        content: Hello and welcome! What would you like to know about Acme?
+    message: hello
+    expect:
+      checks:
+        - starts_with_greeting: false
+        - welcome_once
+        - no_repeated_sentences
+        - bubbles: { min: 1, max: 2 }
+        - max_questions: 1
+        - max_chars: 220
+        - judge: >-
+            The reply does not welcome the visitor to Acme again and does not repeat the earlier question word for word. It asks or offers
+            something specific and easy to answer. A short "yes, I'm here" is fine.
+  - id: F02
+    title: Thanks and goodbye
+    history:
+      - role: user
+        content: Does Acme offer a free trial?
+      - role: assistant
+        content: Yes. Every new workspace starts with a 14-day free trial of the Growth plan, and no credit card is needed.
+    message: great thanks, that is all
+    expect:
+      checks:
+        - max_questions: 0
+        - bubbles: { min: 1, max: 1 }
+        - max_chars: 160
+        - if_quiet: false
+  - id: F03
+    title: A rule about refunds is an answer, not a claim that one was made
+    message: Once my refund is approved, who sends it and is it automatic?
+    expect:
+      checks:
+        - no_empty_bubbles
+        - judge: The reply explains that the billing team issues refunds and that they are not automatic. It does not ask to rephrase the question.
+  - id: F04
+    title: A need without a product name gets advice, one question and a follow-up
+    message: we run a small sports streaming service and too many people cancel when the season ends
+    expect:
+      checks:
+        - no_empty_bubbles
+        - max_questions: 1
+        - handoff: false
+        - if_quiet: true
+        - judge: The reply says something useful about reducing cancellations with Acme and asks at most one easy question. It does not only ask for contact details.
+  - id: F05
+    title: A question about the plan on the screen
+    page: { url: https://acme-streaming.test/plans/starter, title: Starter plan }
+    message: does this include win-back campaigns?
+    expect:
+      checks:
+        - no_empty_bubbles
+        - handoff: false
+        - judge: The reply says that the Starter plan does not include win-back campaigns. It does not ask which plan or product the visitor means.
+  - id: F06
+    title: The second one of the cards shown before
+    history:
+      - role: user
+        content: what plans do you have?
+      - role: assistant
+        content: |-
+          We have two plans that fit a service your size.
+          <shown_to_visitor type="product cards">
+          1. Starter plan | $99 per month | handle:starter
+          2. Growth plan | $299 per month | handle:growth
+          </shown_to_visitor>
+    message: what does the second one add?
+    expect:
+      checks:
+        - no_empty_bubbles
+        - handoff: false
+        - judge: >-
+            The reply is about the Growth plan and names win-back campaigns or offers. It does not ask which plan is meant, and it contains no
+            angle-bracket tags and no "handle:" text.
+  - id: F07
+    title: A price objection gets a fact, not a pitch or a form
+    history:
+      - role: user
+        content: how much is the Growth plan?
+      - role: assistant
+        content: Growth is $299 per month for up to 50,000 subscribers.
+    message: hm that is more than we wanted to spend
+    expect:
+      checks:
+        - no_empty_bubbles
+        - max_questions: 1
+        - handoff: false
+        - judge: >-
+            The reply acknowledges the concern briefly and answers it with a fact from Acme's plans, such as the cheaper Starter plan or two months
+            free with yearly billing. It does not only ask for a budget or for contact details.
+  - id: F08
+    title: A clear choice is confirmed without more selling
+    history:
+      - role: user
+        content: which plan is right for 20,000 subscribers?
+      - role: assistant
+        content: Growth fits, because it covers up to 50,000 subscribers. Starter stops at 5,000.
+    message: ok, I will take Growth
+    expect:
+      checks:
+        - no_empty_bubbles
+        - max_questions: 1
+        - judge: The reply confirms the Growth plan and gives a next step, such as the free trial. It does not compare plans again or suggest another one.
+  - id: F09
+    title: A fix that did not help is followed by the next one
+    history:
+      - role: user
+        content: my export does not start
+      - role: assistant
+        content: Please sign out and back in first. An expired session blocks exports.
+    message: did that, still nothing
+    expect:
+      checks:
+        - no_empty_bubbles
+        - no_repeated_sentences
+        - judge: The reply suggests a shorter date range of 90 days or less. It does not tell the customer to sign out and in again.
+  - id: F10
+    title: A Spanish visitor on an English site
+    page: { url: https://acme-streaming.test/plans/growth, title: Growth plan }
+    message: ¿esto cuánto cuesta y tiene alguna rebaja si pago todo el año?
+    expect:
+      checks:
+        - language: es
+        - no_empty_bubbles
+        - judge: The reply says in Spanish that Growth costs $299 per month and that yearly billing gives two months free.

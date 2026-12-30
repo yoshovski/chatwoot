@@ -20,6 +20,13 @@ RSpec.describe Captain::Evals::Suite do
   end
 
   # R06 was blocked: in a YAML flow mapping the comma in "10,000" cut its lead type rule short.
+  it 'loads conversation_flow, with a page or history for every case that needs one' do
+    cases = described_class.load('conversation_flow').cases
+
+    expect(cases.pluck('id')).to eq((1..10).map { |number| format('F%02d', number) })
+    expect(cases.select { |test_case| test_case['page'] }.pluck('id')).to eq(%w[F05 F10])
+  end
+
   it 'gives every reply_basics case settings that make a valid assistant' do
     suite = described_class.load('reply_basics')
     account = create(:account)

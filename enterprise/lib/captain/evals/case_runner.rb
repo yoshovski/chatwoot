@@ -62,8 +62,11 @@ class Captain::Evals::CaseRunner
       assistant: assistant, conversation: conversation,
       run_options: Captain::Assistant::AgentRunnerService::RunOptions.new(source: 'eval')
     )
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     response = runner.generate_response(message_history: message_history)
-    observation_for(assistant, conversation, response, runner.last_run_result).merge(schema_v2: Captain::ResponseSchema.v2?(assistant.account_id))
+    elapsed = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started) * 1000).round
+    observation_for(assistant, conversation, response, runner.last_run_result)
+      .merge(schema_v2: Captain::ResponseSchema.v2?(assistant.account_id), elapsed_ms: elapsed)
   ensure
     Thread.current[CALLS_THREAD_KEY] = nil
   end
@@ -164,8 +167,15 @@ class Captain::Evals::CaseRunner
   def build_conversation(account, inbox)
     contact = Contact.create!(account: account, name: @case.fetch('contact_name', 'Alex Morgan'), email: 'alex@example.test')
     contact_inbox = ContactInbox.create!(contact: contact, inbox: inbox, source_id: SecureRandom.uuid)
+    record_page(contact_inbox) if @case['page']
     campaign = (Campaign.create!(account: account, inbox: inbox, title: 'Eval opener', message: @case['campaign']) if @case['campaign'])
     Conversation.create!(account: account, inbox: inbox, contact: contact, contact_inbox: contact_inbox, status: :pending, campaign: campaign)
+  end
+
+  # The page the visitor has open while writing.
+  def record_page(contact_inbox)
+    Widget::WebsiteActivity.new(contact_inbox).record!(url: @case.dig('page', 'url'), title: @case.dig('page', 'title'), browser: {},
+                                                       browser_language: @case.fetch('locale', 'en'))
   end
 
   # Earlier turns need no message records: the runner reads the first reply and the context from this history.
