@@ -30,6 +30,15 @@ class Captain::Leads::ContactPermission
     /(?:contattami (?:via|per) email|mandami (?:un'email|una mail))/i
   )
 
+  # "No thanks" and nothing but a goodbye. Whatever else follows it keeps it a refusal.
+  NOTHING_ELSE = /\Ano,?\ (?:thanks|thank\ you)
+                  (?:[,.!\s]+(?:that(?:['’]s|\ is)\ (?:all|it|everything)|i(?:['’]m|\ am)\ (?:good|fine|all\ set)|all\ good|(?:good)?bye|
+                              have\ a\ (?:nice|good|great)\ (?:day|evening|weekend)))*[.!\s]*\z/ix
+  # Only a check-in that plainly asks for more counts. With one of these words it may offer to get in touch.
+  ANYTHING_ELSE = /\b(?:any|some)thing else\b/i
+  CONTACT = /\b(?:e-?mail|mail|inbox|call|phone|number|whats|sms|text|messag|contact|reach|touch|back|follow|detail|colleague|team|someone|
+               send|shar|notif|remind|updat|newsletter)/ix
+
   attr_reader :latest_visitor_text
 
   def initialize(conversation)
@@ -74,9 +83,24 @@ class Captain::Leads::ContactPermission
 
   def verdict(id, text, offer)
     answer = answer_to_offer(id, text, offer)
-    return :declined if answer == :no || text.match?(REFUSAL)
+    return :declined if answer == :no || refusal?(id, text, offer)
 
     :email if answer == :yes || text.match?(/\A#{REQUEST}[.!]?\z/o)
+  end
+
+  # "No thanks" to our "anything else?" ends the help, not the contact: the visitor may still leave their details.
+  # A clicked button always answers the offer it stands under.
+  def refusal?(id, text, clicked_offer)
+    text.match?(REFUSAL) && !(clicked_offer.nil? && text.match?(NOTHING_ELSE) && checked_in_before?(id))
+  end
+
+  # The message before is the check-in after a complete answer or an empty contact form, not a question in other words.
+  def checked_in_before?(id)
+    check_in, reply = public_messages.where(id: ...id).reorder(id: :desc).limit(2).to_a
+    return false unless reply && check_in.widget_follow_up?
+    return false unless check_in.content.match?(ANYTHING_ELSE) && !check_in.content.match?(CONTACT)
+
+    reply.additional_attributes.to_h[Captain::Reply::Attention::INTENT_KEY] == 'answer_complete'
   end
 
   # A yes or no counts only as the answer to our own question whether the team may send an email.
@@ -133,7 +157,15 @@ class Captain::Leads::ContactPermission
     buttons = public_messages.outgoing.where(content_type: :input_select, sender_type: 'Captain::Assistant').reorder(id: :desc).limit(20)
     buttons.filter_map do |message|
       answer = message.selected_option_text
-      [message.id, answer, message.updated_at, {}, message] if answer.present? && Captain::Leads::EmailOffer.asked?(message.content)
+      [message.id, answer, message.updated_at, {}, message] if answer.present? && offers_email?(message)
     end
+  end
+
+  # A follow-up in other words takes the buttons of its question along.
+  def offers_email?(message)
+    return true if Captain::Leads::EmailOffer.asked?(message.content)
+
+    message.widget_follow_up? &&
+      Captain::Leads::EmailOffer.asked?(public_messages.where(id: ...message.id).reorder(id: :desc).pick(:content))
   end
 end

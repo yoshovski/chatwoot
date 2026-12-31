@@ -89,6 +89,74 @@ RSpec.describe Captain::Leads::ContactPermission do
       expect(permission.send(:offered_before?, conversation.messages.maximum(:id))).to be(false)
     end
 
+    def follow_up_with(text, **)
+      ask(text).tap { |message| message.update!(additional_attributes: { 'captain_initiated' => 'widget_follow_up' }, **) }
+    end
+
+    def answered(text, intent = 'answer_complete')
+      ask(text).tap { |message| message.update!(additional_attributes: { 'captain_attention_intent' => intent }) }
+    end
+
+    # The visitor allowed email before, so a refusal that is not heard would let one go out.
+    def decision_after(answer, check_in: 'Is there anything else I can help you with?', reply: 'The tent weighs 2 kg.', intent: 'answer_complete')
+      say('Please email me')
+      answered(reply, intent)
+      follow_up_with(check_in)
+      say(answer)
+      described_class.new(conversation).decision
+    end
+
+    it 'takes "no thanks" to our "anything else?" as the end of the help, not of the contact' do
+      ['No thanks', 'no thank you!', "No thanks, that's all", 'No thanks, I’m good. Bye!', 'No thank you, have a nice day'].each do |answer|
+        expect(decision_after(answer)).to eq(:email), answer
+      end
+      expect(decision_after('No thanks', reply: 'Please share your contact details so our team can follow up.')).to eq(:email)
+    end
+
+    it 'hears every refusal that starts with the same words' do
+      ['please stop', 'stop.', "I don't want to be contacted", "don't text me", 'no phone calls', "I don't want any calls", 'no WhatsApp',
+       'no messages', 'no need to contact me', 'leave me alone', 'I do not want to leave my details', 'just the chat please',
+       'and no emails please', 'chat only'].each do |rest|
+        expect(decision_after("No thanks, #{rest}")).to eq(:declined), rest
+      end
+    end
+
+    it 'takes "no thanks" as a refusal when we may have offered to get in touch' do
+      ['Is a call or WhatsApp easier for you?', 'Shall a colleague look into it?', 'Is email all right for the quote?',
+       'Would you like to leave your phone number?', 'Would you like a callback about the quote?', '¿Quieres que te llamemos?',
+       'Would you like our sales department to get back to you with a quote?', 'Would you like a reminder when it is back?',
+       'Anything else, or shall we call you?', 'Can our team send you anything else?'].each do |check_in|
+        expect(decision_after('No thanks', check_in: check_in)).to eq(:declined), check_in
+      end
+      expect(decision_after('No thanks', check_in: 'Is it for two people or a family?', intent: 'awaiting_answer')).to eq(:declined)
+
+      say('Please email me')
+      ask('The tent weighs 2 kg.')
+      say('No thanks')
+      expect(described_class.new(conversation)).to be_declined
+    end
+
+    it 'hears a clicked "no thanks" below an offer, also when a check-in stood before the offer' do
+      answered('The tent weighs 2 kg.')
+      follow_up_with('Is there anything else I can help you with?')
+      no = { title: "No thanks, that's all", value: "No thanks, that's all" }
+      ask('Shall our team email you an offer?').update!(content_type: :input_select, content_attributes: { items: [no], submitted_values: [no] })
+
+      expect(described_class.new(conversation)).to be_declined
+    end
+
+    it 'reads a button that moved to a follow-up as the answer to the offer it came from' do
+      yes = { title: 'Yes, email me the offer', value: 'Yes, email me the offer' }
+      buttons = { content_type: :input_select, content_attributes: { items: [yes], submitted_values: [yes] } }
+      ask('Do you camp in summer?')
+      follow_up_with('Is it more for summer, or for winter?', **buttons)
+      expect(described_class.new(conversation).decision).to eq(:unknown)
+
+      ask('Shall our team email you an offer?')
+      follow_up_with('Would the offer by email help, or do you prefer it here?', **buttons)
+      expect(described_class.new(conversation)).to be_email_permitted
+    end
+
     it 'reads a clicked button as the answer to the offer it stands under' do
       click = lambda do |question, title|
         message = ask(question)
