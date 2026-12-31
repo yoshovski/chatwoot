@@ -144,8 +144,7 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
   end
 
   def confirm_requested_handoff
-    policy = Captain::Conversation::CustomerLocale
-    policy.record(@conversation, @responding_to_message_id, visitor_locale) if policy.configured?(@assistant)
+    Captain::Conversation::CustomerLocale.record(@conversation, @responding_to_message_id, visitor_locale)
     create_handoff_message(preserve_waiting_since: true)
     # On the website nobody can answer a visitor who leaves without an address. An open lead form asks for it already.
     return if !inbox.web_widget? || Captain::Leads::FollowupFormService.new(@assistant, @conversation).pending?

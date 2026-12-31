@@ -1,4 +1,7 @@
 module Captain::Assistant::LocalizedResponse
+  # An answer is recognised reliably once it has a sentence or two.
+  ANSWER_LETTERS = 40
+
   private
 
   def enforce_reply_locale(run_result)
@@ -11,6 +14,23 @@ module Captain::Assistant::LocalizedResponse
     output = translate_reply(run_result, parts, locale) if policy.mismatch?(parts.plain_text, locale)
     remove_wrong_language_extras(output, locale)
     run_result.output = output
+  end
+
+  # No reply language is set, so the assistant chose one. The button, the form and the follow-up next to its answer take the
+  # same. When the answer is too short to tell, the visitor's words, the chat so far and the browser decide.
+  def adopt_answer_locale(run_result, customer_message)
+    policy = Captain::Conversation::CustomerLocale
+    state = run_result.context&.dig(:state)
+    return if reply_suggestion? || state.nil? || state[policy::STATE_KEY]
+
+    # With an attachment the message is an object that holds the words.
+    text = clear_answer(run_result) || Captain::OpenAiMessageBuilderService.visitor_words(customer_message.try(:text) || customer_message)
+    state[policy::STATE_KEY] = policy.resolve(conversation: @conversation, assistant: @assistant, customer_message: text)
+  end
+
+  def clear_answer(run_result)
+    text = Captain::Assistant::ResponseParts.from_response(run_result.output).plain_text
+    text if Captain::Conversation::CustomerLocale.detect(text, letters: ANSWER_LETTERS)
   end
 
   def remove_wrong_language_extras(output, locale)

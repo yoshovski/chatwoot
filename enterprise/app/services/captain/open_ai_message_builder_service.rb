@@ -3,8 +3,15 @@ class Captain::OpenAiMessageBuilderService
                       'Do not repeat an answer to an earlier text message and do not transfer to a human agent. ' \
                       'Acknowledge what is in the attachment and ask the customer what they need assistance with ' \
                       'or how you can help with it.'.freeze
+  SHARED_ATTACHMENT = 'User has shared an attachment'.freeze
+  NO_CONTENT = 'Message without content'.freeze
 
   pattr_initialize [:message!]
+
+  # What the visitor said themselves, without the words this class adds for the model. Nil after a photo without a text.
+  def self.visitor_words(text)
+    [ATTACHMENT_PROMPT, SHARED_ATTACHMENT, NO_CONTENT].inject(text.to_s) { |words, own| words.sub(own, '') }.strip.presence
+  end
 
   # Extracts text and image URLs from multimodal content array (reverse of generate_content)
   def self.extract_text_and_attachments(content)
@@ -23,7 +30,7 @@ class Captain::OpenAiMessageBuilderService
       parts.concat(attachment_parts(@message.attachments))
     end
 
-    return 'Message without content' if parts.blank?
+    return NO_CONTENT if parts.blank?
     return parts.first[:text] if parts.one? && parts.first[:type] == 'text'
 
     parts
@@ -46,7 +53,7 @@ class Captain::OpenAiMessageBuilderService
     transcription = extract_audio_transcriptions(attachments)
     transcription_part = text_part(transcription) if transcription.present?
 
-    attachment_part = text_part('User has shared an attachment') if attachments.where.not(file_type: %i[image audio]).exists?
+    attachment_part = text_part(SHARED_ATTACHMENT) if attachments.where.not(file_type: %i[image audio]).exists?
 
     [image_content, transcription_part, attachment_part].flatten.compact
   end

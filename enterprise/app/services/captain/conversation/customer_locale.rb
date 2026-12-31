@@ -75,7 +75,9 @@ class Captain::Conversation::CustomerLocale
       saved = attributes['captain_reply_locale']
       next if saved && saved['message_id'] >= message_id
 
-      conversation.update!(additional_attributes: attributes.merge('captain_reply_locale' => { 'locale' => locale, 'message_id' => message_id }))
+      # Written for every answer, so without the events that automation rules and webhooks listen to.
+      attributes = attributes.merge('captain_reply_locale' => { 'locale' => locale, 'message_id' => message_id })
+      conversation.update_columns(additional_attributes: attributes) # rubocop:disable Rails/SkipsModelValidations
     end
   end
 
@@ -92,12 +94,15 @@ class Captain::Conversation::CustomerLocale
     I18n.interpolate(text, options)
   end
 
-  def self.detect(text)
+  def self.detect(text, letters: MINIMUM_LETTERS)
     prose = text.to_s.gsub(%r{https?://\S+|\S+@\S+|`[^`]*`}, '')
-    return if prose.scan(/\p{L}/).size < MINIMUM_LETTERS
+    return if prose.scan(/\p{L}/).size < letters
 
     result = CLD3::NNetLanguageIdentifier.new(0, 1000).find_language(prose)
-    result.language.to_s if result.reliable? && result.probability >= MINIMUM_CONFIDENCE
+    return unless result.reliable? && result.probability >= MINIMUM_CONFIDENCE
+
+    # The detector still uses the old code for Hebrew.
+    result.language.to_s == 'iw' ? 'he' : result.language.to_s
   end
 
   def initialize(conversation, assistant, customer_message, history)

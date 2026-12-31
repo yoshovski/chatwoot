@@ -100,7 +100,6 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
       end
 
       it 'follows a visitor who asks in another language than before' do
-        assistant.update!(config: assistant.config.merge('default_reply_locale' => 'en'))
         Captain::Conversation::CustomerLocale.record(conversation.reload, responding_to_message.id - 1, 'en')
         responding_to_message.update!(content: 'Buongiorno, vorrei un operatore, ho una domanda sulla garanzia della mia tenda.')
         described_class.perform_now(conversation, assistant, responding_to_message.id)
@@ -1299,6 +1298,18 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
 
         expect(conversation.reload.status).to eq('pending')
         expect(conversation.messages.outgoing.where(private: false).last.content).to eq('Leave your email.')
+      end
+
+      it 'shows the form in the language of the answer and remembers it for what comes later' do
+        conversation.contact.update!(email: nil)
+        run_result = Agents::RunResult.new(output: {}, usage: nil, context: { state: { customer_reply_locale: 'it' } })
+        allow(mock_agent_runner_service).to receive(:last_run_result).and_return(run_result)
+        described_class.perform_now(conversation, assistant, responding_to_message.id)
+
+        form = conversation.messages.find_by(content_type: :form)
+        expect(form.content_attributes).to include('contact_form_locale' => 'it', 'button_label' => 'Invia')
+        later = Captain::Conversation::CustomerLocale.resolve(conversation: conversation.reload, assistant: assistant)
+        expect(later).to eq('it')
       end
 
       it 'lets the contact form of a handoff be followed, but not when the assistant could not answer at all' do

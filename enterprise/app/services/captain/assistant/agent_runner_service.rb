@@ -41,7 +41,7 @@ class Captain::Assistant::AgentRunnerService # rubocop:disable Metrics/ClassLeng
     validate_agent_result!(@last_run_result)
     Captain::Leads::QuestionBudget.new(@assistant, @conversation).enforce!(@last_run_result) if @assistant.leads_enabled?
 
-    finalize_response(@last_run_result)
+    finalize_response(@last_run_result, message_to_process)
   rescue StandardError => e
     # In rake/local runs, conversation may not be present, so account is optional here.
     ChatwootExceptionTracker.new(e, account: @conversation&.account).capture_exception

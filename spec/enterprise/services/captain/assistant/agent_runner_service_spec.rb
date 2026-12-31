@@ -212,6 +212,66 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
       expect(service.generate_response(message_history: message_history)['response']).to eq('Il pacco è pronto. Puoi ritirarlo alla reception.')
     end
 
+    describe 'the language of what stands next to the answer' do
+      let(:answer) { 'Sì, è disponibile anche con un piano di protezione che copre i danni accidentali.' }
+
+      def locale_after(answer, question: 'quanto costa?')
+        allow(mock_runner).to receive(:run) do |_input, context:, **|
+          Agents::RunResult.new(output: { 'response' => answer }, context: context, messages: [], usage: Agents::RunContext::Usage.new)
+        end
+        runner = described_class.new(assistant: assistant, conversation: conversation)
+        runner.generate_response(message_history: [{ role: 'user', content: question }])
+        runner.last_run_result.context.dig(:state, :customer_reply_locale)
+      end
+
+      before { conversation.update!(additional_attributes: { 'browser_language' => 'es' }) }
+
+      it 'is the language the assistant chose, and nothing told it which one to take' do
+        expect(mock_runner).to receive(:run) do |_input, context:, **|
+          expect(context[:state]).not_to have_key(:customer_reply_locale)
+          Agents::RunResult.new(output: { 'response' => answer }, context: context, messages: [], usage: Agents::RunContext::Usage.new)
+        end
+        service.generate_response(message_history: message_history)
+        expect(service.last_run_result.context.dig(:state, :customer_reply_locale)).to eq('it')
+
+        expect(locale_after('Yes, it is also available with a protection plan that covers damage.')).to eq('en')
+      end
+
+      it 'follows the visitor, then the chat so far, then the browser when the answer is too short to tell' do
+        expect(locale_after('Sì, certo.')).to eq('es')
+        expect(locale_after('Ja, klar.', question: 'Gibt es auch eine Versicherung für die Drohne?')).to eq('de')
+
+        Captain::Conversation::CustomerLocale.record(conversation.reload, 1, 'it')
+        expect(locale_after('Sì, certo.')).to eq('it')
+      end
+
+      it 'does not trust a guess about a handful of words, also with a long link behind them' do
+        link = 'https://www.example.com/collections/drones-for-inspection/products/mavic-3-thermal-combo'
+        ["Gerne: [Rückgabe](#{link})", 'Mavic 3 Thermal, 7309 USD'].each { |short| expect(locale_after(short)).to eq('es'), short }
+      end
+
+      it 'keeps the language of the chat after a photo without a text, whose words are ours' do
+        Captain::Conversation::CustomerLocale.record(conversation.reload, 1, 'it')
+        prompt = Captain::OpenAiMessageBuilderService::ATTACHMENT_PROMPT
+
+        expect(locale_after('Che bella foto!', question: prompt)).to eq('it')
+        photo = [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: 'https://example.com/photo.jpg' } }]
+        expect(locale_after('Che bella foto!', question: photo)).to eq('it')
+      end
+
+      it 'stays the one the settings allow' do
+        assistant.update!(config: assistant.config.merge('default_reply_locale' => 'en', 'allowed_reply_locales' => ['en']))
+        rewriter = instance_double(Captain::Assistant::ResponseRewriter)
+        allow(Captain::Assistant::ResponseRewriter).to receive(:new).and_return(rewriter)
+        allow(rewriter).to receive(:rewrite) do |result, **|
+          result.output = { 'response_parts' => [{ 'text' => 'Yes, it also comes with a protection plan.', 'citation_indexes' => [] }] }
+          result
+        end
+
+        expect(locale_after(answer)).to eq('en')
+      end
+    end
+
     it 'drops a follow-up in the wrong language, but not the decision to stay silent' do
       assistant.update!(config: assistant.config.merge('default_reply_locale' => 'it', 'allowed_reply_locales' => ['it']))
       follow_up = { 'stay_silent' => true, 'text' => 'Would you like to see which batteries fit your drone?', 'wait' => 'usual' }
