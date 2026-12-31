@@ -51,7 +51,8 @@ class Widget::AttentionService
   def claimable_message(message_id)
     message = @conversation.messages.outgoing.where(private: false).find_by(id: message_id)
     return if message.nil? || message.created_at < REPLY_LIFETIME.ago
-    return if message.content_attributes['deleted'] || message.additional_attributes['captain_initiated'].present?
+    return if message.content_attributes['deleted'] || message.content_attributes['submitted_values'].present?
+    return if message.additional_attributes['captain_initiated'].present?
 
     message
   end

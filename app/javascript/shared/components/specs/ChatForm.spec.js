@@ -48,8 +48,10 @@ describe('ChatForm', () => {
       await form.trigger('submit');
       expect(wrapper.get('.has-submitted .error-message').text()).toBe(error);
       expect(wrapper.emitted('submit')).toBeUndefined();
+      expect(wrapper.emitted('started')).toHaveLength(1);
 
       await field.setValue('ada@example.com');
+      expect(wrapper.emitted('started')).toHaveLength(2);
       await form.trigger('submit');
       expect(wrapper.emitted('submit')).toEqual([
         [{ email: 'ada@example.com' }],

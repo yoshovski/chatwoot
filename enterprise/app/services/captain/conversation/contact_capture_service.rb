@@ -116,7 +116,8 @@ class Captain::Conversation::ContactCaptureService # rubocop:disable Metrics/Cla
     contact.update(email: email)
   end
 
-  def post_form_if_needed!(triggering_message: nil, locale: nil)
+  # follow_up: the assistant is still there, so a visitor who leaves the form empty gets one light message.
+  def post_form_if_needed!(triggering_message: nil, locale: nil, follow_up: false)
     return nil if conversation.blank?
 
     contact = conversation.contact
@@ -130,7 +131,7 @@ class Captain::Conversation::ContactCaptureService # rubocop:disable Metrics/Cla
     return nil unless guard_form_posting!(missing_fields)
 
     locale ||= Captain::Conversation::CustomerLocale.resolve(conversation: conversation, assistant: assistant, customer_message: triggering_message)
-    post_form_message!(missing_fields, locale)
+    post_form_message!(missing_fields, locale, follow_up: follow_up)
   end
 
   # Without an email address nobody can answer a visitor who left, so the form returns when a reply needs a colleague.
@@ -141,11 +142,11 @@ class Captain::Conversation::ContactCaptureService # rubocop:disable Metrics/Cla
     shown.zero? || (shown < MAX_FORMS && unsubmitted_turns_count >= TURNS_BEFORE_REPEAT)
   end
 
-  def show_form_again!(triggering_message: nil, locale: nil)
+  def show_form_again!(triggering_message: nil, locale: nil, follow_up: false)
     return unless may_show_form_again? && self.class.missing_email?(conversation.contact, triggering_message: triggering_message)
 
     reset_form_guard!
-    post_form_if_needed!(triggering_message: triggering_message, locale: locale)
+    post_form_if_needed!(triggering_message: triggering_message, locale: locale, follow_up: follow_up)
   end
 
   def handle_form_submission!(message)
@@ -259,9 +260,10 @@ class Captain::Conversation::ContactCaptureService # rubocop:disable Metrics/Cla
     true
   end
 
-  def post_form_message!(missing_fields, locale)
+  def post_form_message!(missing_fields, locale, follow_up:)
     sender = assistant || conversation.inbox&.captain_assistant
     additional_attrs = sender ? { 'agent_name' => sender.agent_name } : {}
+    additional_attrs.merge!(Captain::Reply::Attention.after_contact_form(sender)) if follow_up && sender && conversation.inbox.web_widget?
 
     conversation.messages.create!(
       self.class.form_payload(missing_fields, assistant: assistant, locale: locale).merge(

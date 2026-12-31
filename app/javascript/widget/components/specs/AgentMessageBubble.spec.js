@@ -1,6 +1,7 @@
 import { reactive } from 'vue';
 import { mount } from '@vue/test-utils';
 import AgentMessageBubble from '../AgentMessageBubble.vue';
+import { attentionState } from 'widget/helpers/attentionState';
 
 const mountBubble = message =>
   mount(AgentMessageBubble, {
@@ -107,6 +108,8 @@ describe('AgentMessageBubble with a contact form', () => {
       return wrapper.findComponent({ name: 'ChatForm' }).exists();
     };
     expect(await formAfterNewer(false)).toBe(false);
+    expect(attentionState.startedFormId).toBeNull();
     expect(await formAfterNewer(true)).toBe(true);
+    expect(attentionState.startedFormId).toBe(5);
   });
 });

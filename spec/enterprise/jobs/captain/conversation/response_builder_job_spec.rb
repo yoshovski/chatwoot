@@ -1227,6 +1227,23 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
         expect(conversation.messages.outgoing.where(private: false).last.content).to eq('Leave your email.')
       end
 
+      it 'lets the contact form of a handoff be followed, but not when the assistant could not answer at all' do
+        conversation.contact.update!(email: nil)
+        described_class.perform_now(conversation, assistant)
+        form = conversation.messages.find_by(content_type: :form)
+        expect(form.additional_attributes).to include('captain_attention_intent' => 'answer_complete', 'captain_reply_final' => true)
+
+        outcomes = [-> { { 'response' => 'conversation_handoff' } }, -> { { 'response' => '', 'response_parts' => [] } }, -> { raise 'timeout' }]
+        outcomes.each do |outcome|
+          failed = create(:conversation, account: account, inbox: inbox, status: :pending)
+          failed.contact.update!(email: nil)
+          create(:message, conversation: failed, account: account, inbox: inbox, message_type: :incoming, content: 'Hello?')
+          allow(mock_agent_runner_service).to receive(:generate_response) { outcome.call }
+          described_class.perform_now(failed, assistant)
+          expect(failed.messages.find_by(content_type: :form).additional_attributes).not_to have_key('captain_attention_intent')
+        end
+      end
+
       it 'only answers when a handoff is already waiting for a human' do
         assistant.update!(config: assistant.config.merge('continue_while_waiting' => true))
         conversation.update!(status: :open)
@@ -1258,7 +1275,17 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
           described_class.perform_now(conversation, assistant)
 
           expect(last_reply).to be_form
+          expect(last_reply.additional_attributes).to include('captain_attention_intent' => 'answer_complete')
           expect(conversation.messages.where(content_type: :text).outgoing.last.additional_attributes).not_to have_key('captain_if_quiet')
+        end
+
+        it 'lets the form be followed, but not after a goodbye' do
+          goodbye = reply.merge('show_contact_form' => true, 'if_quiet' => { 'stay_silent' => true, 'text' => question, 'wait' => 'usual' })
+          allow(mock_agent_runner_service).to receive(:generate_response).and_return(goodbye)
+          described_class.perform_now(conversation, assistant)
+
+          expect(last_reply).to be_form
+          expect(last_reply.additional_attributes).not_to have_key('captain_attention_intent')
         end
 
         it 'shows no form below the sentence that replaces a reply' do

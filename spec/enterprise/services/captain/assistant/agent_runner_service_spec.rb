@@ -212,6 +212,17 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
       expect(service.generate_response(message_history: message_history)['response']).to eq('Il pacco è pronto. Puoi ritirarlo alla reception.')
     end
 
+    it 'drops a follow-up in the wrong language, but not the decision to stay silent' do
+      assistant.update!(config: assistant.config.merge('default_reply_locale' => 'it', 'allowed_reply_locales' => ['it']))
+      follow_up = { 'stay_silent' => true, 'text' => 'Would you like to see which batteries fit your drone?', 'wait' => 'usual' }
+      allow(mock_runner).to receive(:run) do |_input, context:, **|
+        Agents::RunResult.new(output: { 'response' => 'Grazie a te, ti auguro una buona giornata e a presto!', 'if_quiet' => follow_up },
+                              context: context, messages: [], usage: Agents::RunContext::Usage.new)
+      end
+
+      expect(service.generate_response(message_history: message_history)['if_quiet']).to eq('stay_silent' => true, 'wait' => 'usual')
+    end
+
     it 'builds agents and wires them together' do
       expect(assistant).to receive(:agent).and_return(mock_agent)
       scenarios_relation = instance_double(Captain::Scenario)
@@ -621,6 +632,12 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
           max_turns: 1
         )
         expect(mock_runner).not_to have_received(:run).with(include('help.example.com'), any_args)
+      end
+
+      it 'leaves the old follow-up behind, but not the decision to stay silent' do
+        mock_result.output['if_quiet'] = { 'stay_silent' => true, 'text' => 'Anything else?', 'wait' => 'usual' }
+
+        expect(service.generate_response(message_history: message_history)['if_quiet']).to eq('stay_silent' => true)
       end
 
       it 'rejects a rewrite that changes the response part citation order' do

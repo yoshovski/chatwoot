@@ -16,7 +16,8 @@ module Captain::Assistant::LocalizedResponse
   def remove_wrong_language_extras(output, locale)
     policy = Captain::Conversation::CustomerLocale
     output.delete('welcome') if policy.mismatch?(output['welcome'], locale)
-    output.except!(*%w[follow_up if_quiet].select { |key| policy.mismatch?(output[key].to_h['text'], locale) })
+    output.delete('follow_up') if policy.mismatch?(output['follow_up'].to_h['text'], locale)
+    output['if_quiet'] = output['if_quiet'].except('text') if policy.mismatch?(output['if_quiet'].to_h['text'], locale)
     suggestions = Array(output['suggested_replies']).flat_map { |item| item.is_a?(Hash) ? item.values : item }
     output['suggested_replies'] = [] if policy.mismatch?(suggestions.join(' '), locale)
   end

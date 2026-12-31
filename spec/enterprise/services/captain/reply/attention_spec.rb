@@ -25,6 +25,15 @@ RSpec.describe Captain::Reply::Attention do
     expect(intent([text('Done.')], response: { 'follow_up' => { 'kind' => 'next_step' } })).to eq('offered')
   end
 
+  it 'lets a contact form left empty be followed like a complete answer, unless the merchant wants no follow-ups' do
+    expect(described_class.after_contact_form(assistant)).to eq(
+      'captain_attention_intent' => 'answer_complete', 'captain_reply_final' => true,
+      'captain_attention_delays' => { 'question' => 20_000, 'check_in' => 35_000 }
+    )
+    assistant.update!(config: { 'follow_up_questions' => false })
+    expect(described_class.after_contact_form(assistant)).to include('captain_attention_intent' => 'none')
+  end
+
   it 'stays quiet for forms, handoffs and unclassified questions' do
     expect(intent([{ content: 'Your email', content_type: 'form' }])).to eq('none')
     expect(intent([text('The warranty is 12 months.')], suppressed: true)).to eq('none')
@@ -43,6 +52,7 @@ RSpec.describe Captain::Reply::Attention do
 
   describe 'the follow-up the assistant wrote with the reply' do
     let(:nudge) { { 'text' => 'Is it for two people, a family or a group?', 'wait' => 'usual' } }
+    let(:goodbye) { nudge.merge('stay_silent' => true) }
     let(:offer) { { 'follow_up' => { 'kind' => 'next_step' } } }
 
     def last_attributes(if_quiet, suppressed: false)
@@ -60,10 +70,24 @@ RSpec.describe Captain::Reply::Attention do
       expect(Message::WIDGET_ADDITIONAL_ATTRIBUTES).not_to include('captain_if_quiet')
     end
 
-    it 'asks an offered next step again, and respects a decision to stay quiet' do
+    it 'asks an offered next step again, and respects a decision to stay silent' do
       expect(intent([text('Done.')], response: offer.merge('if_quiet' => nudge))).to eq('awaiting_answer')
-      expect(intent([text('Done.')], response: offer.merge('if_quiet' => nil))).to eq('offered')
-      expect(intent([text('Glad to help. Bye!')], response: { 'if_quiet' => nil })).to eq('none')
+      expect(intent([text('Done.')], response: offer.merge('if_quiet' => goodbye))).to eq('offered')
+      expect(intent([text('Glad to help. Bye!')], response: { 'if_quiet' => goodbye })).to eq('none')
+      expect(last_attributes(goodbye)).not_to have_key('captain_if_quiet')
+    end
+
+    it 'keeps an unanswered question open, also when silence is right' do
+      question = text('Which order is it?', ['question'])
+
+      expect(intent([question], response: { 'if_quiet' => goodbye })).to eq('awaiting_answer')
+    end
+
+    it 'still follows a complete answer when it wrote nothing usable' do
+      [nil, {}, nudge.merge('text' => ' '), nudge.merge('text' => 'See https://shop.example/tents?')].each do |unusable|
+        expect(last_attributes(unusable)).to include('captain_attention_intent' => 'answer_complete')
+        expect(last_attributes(unusable)).not_to have_key('captain_if_quiet')
+      end
     end
 
     it 'gives more time to a visitor who has to look something up' do

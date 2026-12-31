@@ -1,7 +1,7 @@
 # Stamps a widget reply with what it asks of the visitor, so the widget knows whether to point at a waiting
 # question or, once the answer is complete, offer "anything else?". Buttons alone never mean an answer is required;
-# a reply that already offers a next step needs no extra offer; anything unclear stays quiet. When the assistant decided
-# itself what happens after a silence (Captain::Reply::Nudge), its decision wins over these defaults.
+# a reply that already offers a next step needs no extra offer; anything unclear stays quiet. The assistant can write the
+# follow-up itself, or say that silence is right (Captain::Reply::Nudge).
 module Captain::Reply::Attention
   INTENT_KEY = 'captain_attention_intent'.freeze
   FOLLOW_UP_INTENTS = { 'next_step' => 'offered', 'clarification' => 'awaiting_answer', 'qualification' => 'awaiting_answer' }.freeze
@@ -10,7 +10,7 @@ module Captain::Reply::Attention
     policy = Captain::ReplyPolicy.new(assistant)
     nudge = Captain::Reply::Nudge.from_response(response, assistant)
     intent = permitted_intent(suppressed ? 'none' : intent_for(payloads, response), policy)
-    intent = decided_intent(intent, nudge, policy) if nudge
+    intent = decided_intent(intent, nudge, response, policy)
     nudge = shown(nudge, intent)
     attributes = { INTENT_KEY => intent, 'captain_attention_delays' => delays(assistant, nudge) }
     written = nudge ? { Captain::Reply::Nudge::KEY => nudge, Captain::Reply::Nudge::READY_KEY => true } : {}
@@ -21,8 +21,14 @@ module Captain::Reply::Attention
     end
   end
 
+  # For the contact form below a handoff. The visitor may leave it empty, so it can be followed like a complete answer.
+  def self.after_contact_form(assistant)
+    { INTENT_KEY => permitted_intent('answer_complete', Captain::ReplyPolicy.new(assistant)),
+      'captain_attention_delays' => delays(assistant, nil), 'captain_reply_final' => true }
+  end
+
   def self.shown(nudge, intent)
-    nudge if nudge.to_h['text'].present? && intent.in?(%w[awaiting_answer answer_complete])
+    nudge if intent.in?(%w[awaiting_answer answer_complete])
   end
 
   def self.permitted_intent(intent, policy)
@@ -32,12 +38,12 @@ module Captain::Reply::Attention
     intent
   end
 
-  # A written follow-up makes an offered next step a question worth asking again; a deliberate null keeps a complete
-  # answer quiet. Forms, handoffs and confirmations never get one.
-  def self.decided_intent(intent, nudge, policy)
-    return 'none' if intent == 'answer_complete' && nudge['text'].blank?
+  # A written follow-up makes an offered next step a question worth asking again. Nothing follows a goodbye, but a question
+  # stays open even then.
+  def self.decided_intent(intent, nudge, response, policy)
+    return 'none' if intent == 'answer_complete' && Captain::Reply::Nudge.silent?(response)
 
-    intent == 'offered' && nudge['text'].present? && policy.optional? ? 'awaiting_answer' : intent
+    intent == 'offered' && nudge && policy.optional? ? 'awaiting_answer' : intent
   end
 
   def self.delays(assistant, nudge)

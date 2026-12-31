@@ -7,17 +7,20 @@ module Captain::Reply::Nudge
   LONGER_FACTOR = 3
   MAX_SECONDS = 240
 
-  # nil when the model had no say (an older reply, another schema); { 'text' => nil } when it chose to stay quiet.
+  # nil without a usable text: a complete answer then gets a check-in written when it is due.
   def self.from_response(response, assistant)
-    return unless response.is_a?(Hash) && response.key?('if_quiet')
+    value = response['if_quiet'] if response.is_a?(Hash)
+    return unless value.is_a?(Hash) && !silent?(response)
 
-    value = response['if_quiet']
-    text = Captain::Conversation::ShownContent.strip(value['text']).squish if value.is_a?(Hash)
-    return { 'text' => nil } unless showable?(text, assistant)
+    text = Captain::Conversation::ShownContent.strip(value['text']).squish
+    return unless showable?(text, assistant)
 
     text = Captain::Conversation::ReplySanitizer.new(assistant: assistant).sanitize_prose(text)
-    { 'text' => text.presence, 'wait' => value['wait'] }
+    { 'text' => text, 'wait' => value['wait'] } if text.present?
   end
+
+  # The visitor said goodbye, turned down more help or is upset, so nothing may follow the reply.
+  def self.silent?(response) = response.is_a?(Hash) && response['if_quiet'].is_a?(Hash) && response['if_quiet']['stay_silent'] == true
 
   # The follow-up is shown as plain text, so a link in it could not be clicked.
   def self.showable?(text, assistant)

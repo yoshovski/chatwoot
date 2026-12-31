@@ -176,6 +176,17 @@ RSpec.describe Captain::Conversation::ContactCaptureService, type: :service do
       end
     end
 
+    it 'tells the website widget that a form left empty may get a follow-up, only when asked to and on no other channel' do
+      expect(service.post_form_if_needed!.additional_attributes).to eq('agent_name' => assistant.agent_name)
+      expect(service.post_form_if_needed!(follow_up: true).additional_attributes).to include(
+        'agent_name' => assistant.agent_name, 'captain_reply_final' => true, 'captain_attention_intent' => 'answer_complete'
+      )
+
+      other = create(:conversation, account: account, contact: contact, inbox: create(:channel_api, account: account).inbox)
+      form = described_class.new(conversation: other, assistant: assistant).post_form_if_needed!(follow_up: true)
+      expect(form.additional_attributes).to eq('agent_name' => assistant.agent_name)
+    end
+
     context 'when only name is missing' do
       before { contact.update!(email: 'existing@example.com') }
 

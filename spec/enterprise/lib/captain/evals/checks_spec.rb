@@ -33,6 +33,18 @@ RSpec.describe Captain::Evals::Checks do
     expect(check({ 'mentions_all' => ['18'] })[:pass]).to be(true)
   end
 
+  it 'tells a written follow-up, a decision to stay silent and a missing text apart' do
+    results = lambda do |if_quiet|
+      observation[:response] = { 'if_quiet' => if_quiet }
+      [true, false].map { |expected| check({ 'if_quiet' => expected })[:pass] }
+    end
+
+    expect(results.call({ 'stay_silent' => false, 'text' => 'Is it for sports or series?' })).to eq([true, false])
+    expect(results.call({ 'stay_silent' => true, 'text' => 'Is it for sports or series?' })).to eq([false, true])
+    expect(results.call({ 'stay_silent' => false })).to eq([false, false])
+    expect(results.call(nil)).to eq([false, false])
+  end
+
   describe 'welcome_once' do
     it 'passes a welcome followed by the answer' do
       messages.unshift('Hello and welcome to Acme! I can help with that.')
