@@ -38,6 +38,80 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
                    body: { choices: [{ message: { role: 'assistant', content: 'Summary' } }] }.to_json)
     end
 
+    context 'when a visitor asks for a person' do
+      before do
+        account.enable_features!('captain_integration_v2')
+        conversation.contact.update!(email: nil)
+        responding_to_message.update!(sender: conversation.contact, content: 'Let me talk to a human, please.')
+      end
+
+      def public_replies(from = conversation) = from.messages.outgoing.where(private: false).order(:id)
+
+      it 'hands over right away and asks for the address the team can answer to' do
+        expect(Captain::Assistant::AgentRunnerService).not_to receive(:new)
+        described_class.perform_now(conversation, assistant, responding_to_message.id)
+
+        handoff, form = public_replies.to_a
+        expect(conversation.reload).to be_open
+        expect(handoff.content).to eq(I18n.t('conversations.captain.handoff'))
+        expect(form).to be_form
+        expect(form.content_attributes['items'].pluck('name')).to include('email')
+        expect(form.additional_attributes).to include('captain_attention_intent' => 'answer_complete')
+      end
+
+      it 'asks for nothing the team already has' do
+        conversation.contact.update!(name: 'Ann Miller', email: 'ann@example.com')
+        described_class.perform_now(conversation, assistant, responding_to_message.id)
+
+        expect(conversation.reload).to be_open
+        expect(public_replies.pluck(:content_type)).to eq(['text'])
+      end
+
+      it 'leaves an open lead form as the only one, because it saves more than an address' do
+        lead_form = Captain::Leads::FollowupFormService.new(assistant, conversation).payload
+        create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :outgoing, sender: assistant, **lead_form)
+        request = create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :incoming,
+                                   sender: conversation.contact, content: 'Let me talk to a human, please.')
+        described_class.perform_now(conversation, assistant, request.id)
+
+        expect(conversation.reload).to be_open
+        expect(public_replies.pluck(:content_type)).to eq(%w[form text])
+      end
+
+      it 'tells the shop closed in the same new language' do
+        assistant.update!(config: assistant.config.merge('default_reply_locale' => 'en'))
+        allow(MessageTemplates::Template::OutOfOffice).to receive(:perform_if_applicable)
+        responding_to_message.update!(content: 'Buongiorno, vorrei un operatore, ho una domanda sulla garanzia della mia tenda.')
+        described_class.perform_now(conversation, assistant, responding_to_message.id)
+
+        expect(MessageTemplates::Template::OutOfOffice).to have_received(:perform_if_applicable).with(anything, locale: 'it')
+      end
+
+      it 'shows no form on a channel where the team can always answer' do
+        elsewhere = create(:conversation, account: account, inbox: create(:channel_api, account: account).inbox, status: :pending)
+        create(:captain_inbox, inbox: elsewhere.inbox, captain_assistant: assistant)
+        elsewhere.contact.update!(email: nil)
+        request = create(:message, conversation: elsewhere, account: account, inbox: elsewhere.inbox, message_type: :incoming,
+                                   sender: elsewhere.contact, content: 'Let me talk to a human, please.')
+        described_class.perform_now(elsewhere, assistant, request.id)
+
+        expect(elsewhere.reload).to be_open
+        expect(public_replies(elsewhere).pluck(:content_type)).to eq(['text'])
+      end
+
+      it 'follows a visitor who asks in another language than before' do
+        assistant.update!(config: assistant.config.merge('default_reply_locale' => 'en'))
+        Captain::Conversation::CustomerLocale.record(conversation.reload, responding_to_message.id - 1, 'en')
+        responding_to_message.update!(content: 'Buongiorno, vorrei un operatore, ho una domanda sulla garanzia della mia tenda.')
+        described_class.perform_now(conversation, assistant, responding_to_message.id)
+
+        handoff, form = public_replies.to_a
+        expect(handoff.content).to eq(I18n.t('conversations.captain.handoff', locale: :it))
+        expect(form.content_attributes['contact_form_locale']).to eq('it')
+        expect(conversation.reload.additional_attributes['captain_reply_locale']).to include('locale' => 'it')
+      end
+    end
+
     context 'with an explicit customer request during a paid pause' do
       before do
         account.enable_features!('captain_integration_v2')
@@ -45,12 +119,12 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
         responding_to_message.update!(sender: conversation.contact, content: 'Quiero hablar con un agente.')
       end
 
-      it 'hands off once without paid work or an intake form' do
+      it 'hands off once without paid work, and then offers the contact form' do
         expect(Captain::Assistant::AgentRunnerService).not_to receive(:new)
         expect(Captain::Assistant::TieredLlmClient).not_to receive(:generate)
         2.times { described_class.perform_now(conversation, assistant, responding_to_message.id) }
         expect(conversation.reload).to be_open
-        expect(conversation.messages.outgoing.where(private: false).pluck(:content_type)).to eq(['text'])
+        expect(conversation.messages.outgoing.where(private: false).order(:id).pluck(:content_type)).to eq(%w[text form])
       end
 
       it 'respects disabled transfer even during a pause' do

@@ -214,6 +214,14 @@ RSpec.describe Captain::Conversation::ContactCaptureService, type: :service do
         expect(items.map { |i| i['name'] }).to eq(['email'])
       end
 
+      it 'still asks for the address after a click below a text with the address of the shop' do
+        clicked = create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :outgoing, sender: assistant,
+                                   content: 'Write to support@example.com, or shall I connect you?')
+        form = service.post_form_if_needed!(triggering_message: clicked)
+
+        expect(form.content_attributes['items'].pluck('name')).to include('email')
+      end
+
       it 'does not post the form if the triggering message contains an email' do
         msg = build(:message, content: 'Handoff please, my email is stefan@example.com')
         expect(service.post_form_if_needed!(triggering_message: msg)).to be_nil

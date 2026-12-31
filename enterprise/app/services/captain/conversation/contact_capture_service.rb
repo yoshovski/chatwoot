@@ -77,7 +77,8 @@ class Captain::Conversation::ContactCaptureService # rubocop:disable Metrics/Cla
   end
 
   def self.missing_email?(contact, triggering_message: nil)
-    return false if triggering_message.present? && extract_email(triggering_message.content).present?
+    # After a clicked button the message is our own, and an address in it is the shop's.
+    return false if triggering_message&.incoming? && extract_email(triggering_message.content).present?
 
     contact&.email.blank?
   end

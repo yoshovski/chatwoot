@@ -126,6 +126,7 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
     return create_outgoing_message(handoff_policy.keep_message) if handoff_policy.keep?
 
     state = { conversation: { id: @conversation.id }, priority_handoff: true, responding_to_message_id: @responding_to_message_id }
+    state[Captain::Conversation::CustomerLocale::STATE_KEY] = visitor_locale
     context = Agents::ToolContext.new(run_context: Agents::RunContext.new({ state: state }))
     Captain::Tools::HandoffTool.new(@assistant).perform(context, reason_category: reason, reason: reason.humanize)
     acknowledge_priority_handoff(context.state[:captain_v2_handoff_tool_completed])
@@ -136,10 +137,20 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
     return if !@guard.active? || newer_customer_message_arrived? || delegate_ownership_service.human_taken_over?
 
     if completed && @conversation.open?
-      create_handoff_message(preserve_waiting_since: true)
+      confirm_requested_handoff
     elsif conversation_pending?
       create_outgoing_message(handoff_policy.keep_message)
     end
+  end
+
+  def confirm_requested_handoff
+    policy = Captain::Conversation::CustomerLocale
+    policy.record(@conversation, @responding_to_message_id, visitor_locale) if policy.configured?(@assistant)
+    create_handoff_message(preserve_waiting_since: true)
+    # On the website nobody can answer a visitor who leaves without an address. An open lead form asks for it already.
+    return if !inbox.web_widget? || Captain::Leads::FollowupFormService.new(@assistant, @conversation).pending?
+
+    trigger_handoff_contact_form(follow_up: true)
   end
 
   def generate_response_with_v2
@@ -174,6 +185,12 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
 
   def reply_locale
     @run_result&.context&.dig(:state, Captain::Conversation::CustomerLocale::STATE_KEY)
+  end
+
+  # Without a run, for example when the visitor asks for a person, the message they just wrote decides.
+  def visitor_locale
+    reply_locale || Captain::Conversation::CustomerLocale.resolve(conversation: @conversation, assistant: @assistant,
+                                                                  customer_message: responding_to_customer_message)
   end
 
   def v2_runner_service
@@ -228,7 +245,7 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
   end
 
   def handoff_policy
-    @handoff_policy ||= Captain::Conversation::HandoffPolicy.new(assistant: @assistant, conversation: @conversation, locale: reply_locale)
+    @handoff_policy ||= Captain::Conversation::HandoffPolicy.new(assistant: @assistant, conversation: @conversation, locale: visitor_locale)
   end
 
   def process_v1_handoff_while_waiting
