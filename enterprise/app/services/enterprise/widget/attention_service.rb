@@ -1,9 +1,9 @@
 module Enterprise::Widget::AttentionService
   INTENTS = { 'question' => 'awaiting_answer', 'check_in' => 'answer_complete' }.freeze
 
-  # The follow-up the assistant wrote with its reply is posted as it is. A complete answer without one gets a check-in
-  # written now, after the claim and outside the locks. Both reach the widget as messages, so there is nothing to grant. A
-  # waiting question without a written follow-up only highlights the launcher.
+  # The follow-up the assistant wrote with its reply is posted as it is. A complete answer without one, or a contact form
+  # left empty, gets a check-in written now, after the claim and outside the locks. Both reach the widget as messages, so there
+  # is nothing to grant. A waiting question without a written follow-up only highlights the launcher.
   def perform(kind:, message_id: nil, event_id: nil)
     grant = super
     return grant if grant.nil? || grant[:kind] == 'sound'
@@ -22,7 +22,7 @@ module Enterprise::Widget::AttentionService
     return if content.blank?
 
     post_follow_up('check_in', content[:text]) do |assistant|
-      choices(assistant, content).take(Captain::ReplyPolicy.new(assistant).button_limit).map(&:stringify_keys)
+      choices(assistant, content).take(Captain::ReplyPolicy.new(assistant).button_limit).map(&:stringify_keys).presence
     end
   end
 
@@ -59,13 +59,15 @@ module Enterprise::Widget::AttentionService
     Array(@message.content_attributes['items']).flat_map { |item| item.values_at('title', 'value') }.compact.map(&:downcase)
   end
 
+  # When the writer fails, the fixed line goes out instead. Only a reached spending limit keeps the assistant quiet.
   def check_in_content
-    Captain::Conversation::CheckInService.new(conversation: @conversation, assistant: @attention_assistant, widget: true).generated
+    writer = Captain::Conversation::CheckInService.new(conversation: @conversation, assistant: @attention_assistant, widget: true)
+    writer.payload
   rescue Captain::Conversation::AutomationGuard::LimitReached
     nil
   rescue StandardError => e
-    Rails.logger.warn "[Widget][Attention] no check-in conversation=#{@conversation.id} error=#{e.class.name}"
-    nil
+    Rails.logger.warn "[Widget][Attention] fixed check-in conversation=#{@conversation.id} error=#{e.class.name}"
+    writer.default_payload
   end
 
   # Take a fresh snapshot on each side of the writer. Scope the reload to the

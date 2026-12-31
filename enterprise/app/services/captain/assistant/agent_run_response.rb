@@ -12,19 +12,20 @@ module Captain::Assistant::AgentRunResponse
     Rails.logger.info '[Captain V2] Recovered duplicate structured reply'
   end
 
-  def finalize_response(run_result)
+  def finalize_response(run_result, customer_message)
     enforce_reply_locale(run_result)
     record_turn_start(run_result)
     run_result = rewrite_oversized_response(run_result) if response_too_long?(run_result)
     raise "Captain response exceeds the channel limit of #{message_length_limit} characters" if response_too_long?(run_result)
 
-    process_agent_result(run_result)
+    process_agent_result(run_result, customer_message)
   end
 
-  def process_agent_result(run_result)
+  def process_agent_result(run_result, customer_message)
     log_agent_result(run_result)
     structured_response = run_result.output.with_indifferent_access
     scenario_progress.apply!(structured_response, run_result.context) unless reply_suggestion?
+    adopt_answer_locale(run_result, customer_message)
     state = run_result.context&.dig(:state)
     policy = Captain::ReplyPolicy.new(@assistant)
     policy.enforce!(structured_response, state)
@@ -56,7 +57,8 @@ module Captain::Assistant::AgentRunResponse
     return unless message
 
     response.merge!('response_parts' => [{ 'text' => message, 'citation_indexes' => [] }], 'response' => message,
-                    'suggested_replies' => [], 'lead_qualification_question' => false, 'follow_up' => nil, 'if_quiet' => nil)
+                    'suggested_replies' => [], 'lead_qualification_question' => false, 'follow_up' => nil,
+                    'if_quiet' => { 'stay_silent' => true })
   end
 
   # The reply text and tool results are customer data: keep them out of production (info) logs.

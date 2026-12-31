@@ -15,11 +15,14 @@ const showChat = ({
   route = 'messages',
   open = true,
   status = 'pending',
+  reply = {},
+  others = {},
 }) => {
   const seconds = Date.now() / 1000;
   const messages = reactive({
+    ...others,
     1: { id: 1, message_type: 0, content: 'a tent', created_at: seconds - 2 },
-    2: {
+    [reply.id || 2]: {
       id: 2,
       conversation_id: 7,
       message_type: 1,
@@ -31,6 +34,7 @@ const showChat = ({
         captain_attention_intent: 'awaiting_answer',
         captain_nudge_ready: nudgeReady,
       },
+      ...reply,
     },
   });
   startWidgetAttention({
@@ -47,8 +51,8 @@ const showChat = ({
   });
 };
 
-const claims = () =>
-  requestAttention.mock.calls.filter(([kind]) => kind === 'question');
+const claims = (wanted = 'question') =>
+  requestAttention.mock.calls.filter(([kind]) => kind === wanted);
 
 describe('startWidgetAttention', () => {
   beforeEach(() => {
@@ -64,6 +68,7 @@ describe('startWidgetAttention', () => {
     Object.assign(attentionState, {
       draft: false,
       snoozed: false,
+      startedFormId: null,
       hostVisible: true,
     });
   });
@@ -89,6 +94,58 @@ describe('startWidgetAttention', () => {
     showChat({ nudgeReady: true, status: 'resolved' });
     await vi.advanceTimersByTimeAsync(21000);
     expect(claims()).toHaveLength(0);
+  });
+
+  it('follows up below a contact form left empty, but never while the visitor fills it in', async () => {
+    const form = {
+      content: 'Please share your contact details.',
+      content_type: 'form',
+      additional_attributes: {
+        captain_reply_final: true,
+        captain_attention_intent: 'answer_complete',
+      },
+    };
+    showChat({ status: 'open', reply: form });
+    await vi.advanceTimersByTimeAsync(34000);
+    expect(claims('check_in')).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(claims('check_in')).toEqual([['check_in', { messageId: 2 }]]);
+
+    requestAttention.mockClear();
+    showChat({ status: 'open', reply: form });
+    await vi.advanceTimersByTimeAsync(10000);
+    attentionState.startedFormId = 2;
+    await vi.advanceTimersByTimeAsync(120000);
+    expect(claims('check_in')).toHaveLength(0);
+  });
+
+  it('waits for a form further up in the chat, until it is sent or left', async () => {
+    const claimsFor = async (id, { submitted = false, startedFormId }) => {
+      attentionState.startedFormId = startedFormId;
+      const form = {
+        id: 3,
+        message_type: 1,
+        content_type: 'form',
+        created_at: Date.now() / 1000 - 1,
+        content_attributes: submitted ? { submitted_values: [{}] } : {},
+      };
+      const reply = {
+        id,
+        content: 'The battery is covered for a year.',
+        additional_attributes: {
+          captain_reply_final: true,
+          captain_attention_intent: 'answer_complete',
+        },
+      };
+      showChat({ reply, others: { 3: form } });
+      await vi.advanceTimersByTimeAsync(36000);
+      return claims('check_in').filter(([, { messageId }]) => messageId === id);
+    };
+    expect(await claimsFor(5, { startedFormId: 3 })).toHaveLength(0);
+    expect(
+      await claimsFor(6, { startedFormId: 3, submitted: true })
+    ).toHaveLength(1);
+    expect(await claimsFor(7, { startedFormId: null })).toHaveLength(1);
   });
 
   it('leaves a waiting question alone when nothing was written for it', async () => {

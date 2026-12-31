@@ -7,7 +7,8 @@ RSpec.describe Widget::AttentionService do
   let(:conversation) { create(:conversation, account: account, inbox: inbox, status: :pending) }
   let(:contact_inbox) { conversation.contact_inbox }
 
-  let(:check_in_writer) { instance_double(Captain::Conversation::CheckInService, generated: { text: 'Anything else about tents?' }) }
+  let(:leads) { { 'leads_enabled' => true, 'lead_types' => [{ 'name' => 'Demo', 'rule' => 'Wants to see the product' }] } }
+  let(:check_in_writer) { instance_double(Captain::Conversation::CheckInService, payload: { text: 'Anything else about tents?' }) }
 
   before do
     account.enable_features!('captain_integration_v2')
@@ -41,7 +42,7 @@ RSpec.describe Widget::AttentionService do
   it 'adds the check-in the assistant wrote for this conversation' do
     assistant.update!(config: { 'suggested_replies' => true })
     reply = exchange('answer_complete')
-    allow(check_in_writer).to receive(:generated).and_return(
+    allow(check_in_writer).to receive(:payload).and_return(
       text: 'Want help choosing a battery?',
       suggested_replies: [{ 'label' => 'Battery options', 'message' => 'Which batteries fit?' }, { 'label' => ' ' }]
     )
@@ -54,9 +55,26 @@ RSpec.describe Widget::AttentionService do
     expect(Captain::Conversation::CheckInService).to have_received(:new).with(conversation: conversation, assistant: assistant, widget: true)
   end
 
-  it 'says nothing when the assistant could not write a check-in' do
-    allow(check_in_writer).to receive(:generated).and_raise(RubyLLM::ConfigurationError)
-    expect(follow_up('check_in', exchange('answer_complete'))).to be_nil
+  it 'sends the fixed line when the writer breaks, and nothing once the spending limit is reached' do
+    reply = exchange('answer_complete')
+    allow(check_in_writer).to receive(:default_payload).and_return(text: 'Is there anything else I can help you with?', suggested_replies: [])
+    allow(check_in_writer).to receive(:payload).and_raise(RubyLLM::ConfigurationError)
+    expect(follow_up('check_in', reply)).to have_attributes(content: 'Is there anything else I can help you with?', content_type: 'text')
+
+    other = create(:conversation, account: account, inbox: inbox, status: :pending)
+    allow(check_in_writer).to receive(:payload).and_raise(Captain::Conversation::AutomationGuard::LimitReached)
+    late = described_class.new(contact_inbox: other.contact_inbox, conversation: other)
+    other_reply = exchange('answer_complete', in_conversation: other)
+    expect { late.perform(kind: 'check_in', message_id: other_reply.id) }.not_to(change { other.messages.count })
+    expect(check_in_writer).to have_received(:payload).twice
+  end
+
+  it 'takes the open suggestion buttons of the answer along when the check-in brings none of its own' do
+    reply = exchange('answer_complete')
+    buttons = { items: [{ title: 'Batteries', value: 'Which batteries fit?' }], submit_value: true }
+    reply.update!(content_type: :input_select, content_attributes: buttons)
+
+    expect(follow_up('check_in', reply)).to have_attributes(content_type: 'input_select', content_attributes: buttons.deep_stringify_keys)
   end
 
   it 'keeps the follow-up out of emails, the waiting time and the sweep that sends lead offers' do
@@ -102,13 +120,13 @@ RSpec.describe Widget::AttentionService do
   it 'respects opt-out before generation but keeps a required reminder' do
     assistant.update!(config: { 'follow_up_questions' => false })
     expect(service.perform(kind: 'check_in', message_id: exchange('answer_complete').id)).to be_nil
-    expect(check_in_writer).not_to have_received(:generated)
+    expect(check_in_writer).not_to have_received(:payload)
     expect(service.perform(kind: 'question', message_id: exchange('awaiting_answer').id)).to be_present
   end
 
   it 'discards a late grant when the merchant opts out during generation' do
     reply = exchange('answer_complete')
-    allow(check_in_writer).to receive(:generated) do
+    allow(check_in_writer).to receive(:payload) do
       assistant.update!(config: { 'follow_up_questions' => false })
       { text: 'Need help?' }
     end
@@ -117,7 +135,7 @@ RSpec.describe Widget::AttentionService do
 
   it 'does not show a late grant for an edited reply with the same id' do
     reply = exchange('answer_complete')
-    allow(check_in_writer).to receive(:generated) do
+    allow(check_in_writer).to receive(:payload) do
       reply.update!(content: 'Revised reply', updated_at: 1.second.from_now)
       { text: 'Need help?' }
     end
@@ -126,7 +144,7 @@ RSpec.describe Widget::AttentionService do
 
   it 'discards the grant when staff takes over while the writer runs' do
     reply = exchange('answer_complete')
-    allow(check_in_writer).to receive(:generated) do
+    allow(check_in_writer).to receive(:payload) do
       conversation.update!(status: :open)
       { text: 'Need help?' }
     end
@@ -135,7 +153,7 @@ RSpec.describe Widget::AttentionService do
 
   it 'rechecks the inbox assignment even in a cached request' do
     reply = exchange('answer_complete')
-    allow(check_in_writer).to receive(:generated) do
+    allow(check_in_writer).to receive(:payload) do
       inbox.captain_inbox.destroy!
       { text: 'Need help?' }
     end
@@ -144,7 +162,7 @@ RSpec.describe Widget::AttentionService do
 
   it 'does not prompt a visitor who revoked follow-up permission during generation' do
     reply = exchange('answer_complete')
-    allow(check_in_writer).to receive(:generated) do
+    allow(check_in_writer).to receive(:payload) do
       conversation.messages.incoming.first.update!(content: 'Chat only')
       { text: 'Need help?' }
     end
@@ -158,7 +176,7 @@ RSpec.describe Widget::AttentionService do
       assistant.update!(config: { 'suggested_replies' => cap.positive?, 'max_suggested_replies' => [cap, 1].max })
       reply = exchange('answer_complete')
       replies = proposed.map { |name| { 'label' => name, 'message' => "Tell me about #{name}" } }
-      allow(check_in_writer).to receive(:generated).and_return(text: 'What else would help?', suggested_replies: replies)
+      allow(check_in_writer).to receive(:payload).and_return(text: 'What else would help?', suggested_replies: replies)
       items = Array(follow_up('check_in', reply).content_attributes['items'])
       expect(items.pluck('title')).to eq(allowed.take(cap))
     end
@@ -258,6 +276,65 @@ RSpec.describe Widget::AttentionService do
     end
   end
 
+  describe 'a contact form the visitor leaves empty' do
+    def form_follow_up(form) = travel_to(form.created_at + 40.seconds) { follow_up('check_in', form) }
+
+    def visitor_asks
+      create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :incoming, sender: conversation.contact,
+                       content: 'Can you ship to Kosovo?')
+    end
+
+    context 'when a colleague is awaited' do
+      let(:form) do
+        visitor_asks
+        Captain::Conversation::ContactCaptureService.new(conversation: conversation, assistant: assistant).post_form_if_needed!(follow_up: true)
+      end
+
+      before do
+        assistant.update!(config: { 'continue_while_waiting' => true })
+        conversation.contact.update!(email: nil)
+        conversation.update!(status: :open, status_changed_at: 1.minute.ago)
+      end
+
+      it 'is followed by one light message' do
+        expect(form_follow_up(form)).to have_attributes(content: 'Anything else about tents?', content_type: 'text', sender: assistant)
+      end
+
+      it 'is left alone before the quiet time is over, once it was sent and once a colleague wrote' do
+        expect(follow_up('check_in', form)).to be_nil
+
+        form.update!(content_attributes: form.content_attributes.merge('submitted_values' => [{ 'name' => 'email', 'value' => 'ann@example.com' }]))
+        expect(form_follow_up(form)).to be_nil
+
+        form.update!(content_attributes: form.content_attributes.except('submitted_values'))
+        create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :outgoing, sender: create(:user, account: account))
+        expect(form_follow_up(form)).to be_nil
+      end
+
+      it 'shares the one check-in of the conversation with complete answers' do
+        expect(claim_later('check_in', exchange('answer_complete', at: 10.minutes.ago))).to be_present
+
+        expect(form_follow_up(form)).to be_nil
+      end
+    end
+  end
+
+  it 'leaves a prospect alone while a lead form is open, also after a later answer' do
+    assistant.update!(config: leads)
+    form = Captain::Leads::FollowupFormService.new(assistant, conversation).payload
+    create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :outgoing, sender: assistant, **form)
+
+    expect(follow_up('check_in', exchange('answer_complete'))).to be_nil
+  end
+
+  it 'leaves a prospect to the email offer that is due' do
+    assistant.update!(config: leads)
+    reply = exchange('answer_complete')
+    reply.update!(additional_attributes: reply.additional_attributes.merge(Captain::Leads::QuestionBudget::ATTRIBUTE_KEY => true))
+
+    expect(follow_up('check_in', reply)).to be_nil
+  end
+
   it 'grants nothing while a human owns the conversation' do
     reply = exchange('answer_complete')
     conversation.update!(status: :open)
@@ -294,7 +371,7 @@ RSpec.describe Widget::AttentionService do
       travel 4.minutes do
         expect(follow_up('check_in', nudged('answer_complete'))).to have_attributes(content: 'Is it for two people or a family?')
       end
-      expect(check_in_writer).not_to have_received(:generated)
+      expect(check_in_writer).not_to have_received(:payload)
     end
 
     it 'takes the open answer buttons and the scenario agent of its question along' do

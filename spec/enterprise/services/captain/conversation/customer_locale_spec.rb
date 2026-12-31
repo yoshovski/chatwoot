@@ -26,6 +26,21 @@ RSpec.describe Captain::Conversation::CustomerLocale, type: :service do
     expect(described_class.resolve(conversation: conversation, customer_message: replying_to)).to eq('it')
   end
 
+  it 'recognizes Hebrew, for which the detector uses an old code' do
+    hebrew = 'שלום, האם יש לכם סוללה נוספת למצלמה הזאת במלאי?'
+
+    expect(described_class.resolve(conversation: conversation, customer_message: hebrew)).to eq('he')
+    expect(described_class.mismatch?(hebrew, 'he')).to be(false)
+  end
+
+  it 'remembers the language without telling automation rules and webhooks about it' do
+    conversation.update!(status: :open, additional_attributes: conversation.additional_attributes.merge('captain_summary' => 'Asked for a price'))
+    expect(Rails.configuration.dispatcher).not_to receive(:dispatch)
+    described_class.record(conversation.reload, 1, 'it')
+
+    expect(described_class.resolve(conversation: conversation.reload)).to eq('it')
+  end
+
   it 'uses the account locale when no customer or browser language is available' do
     assistant = build(:captain_assistant, account: build(:account, locale: 'es'))
 

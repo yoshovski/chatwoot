@@ -82,8 +82,9 @@ class Captain::Evals::Report
 
   def reply(item)
     response = item[:response].to_h
+    follow_up = Captain::Reply::Nudge.silent?(response) ? '(stays silent)' : response.dig('if_quiet', 'text')
     { repeat: item[:repeat], messages: item[:messages].to_a.pluck('content').compact, buttons: buttons(item[:messages].to_a),
-      question_kind: response.dig('follow_up', 'kind'), if_quiet: response.dig('if_quiet', 'text'), handoff: item[:handoff] == true }
+      question_kind: response.dig('follow_up', 'kind'), if_quiet: follow_up, handoff: item[:handoff] == true }
   end
 
   def buttons(messages) = messages.flat_map { |message| Array(message.dig('content_attributes', 'items')).pluck('title') }.compact

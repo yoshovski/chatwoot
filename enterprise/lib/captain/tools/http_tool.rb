@@ -70,7 +70,7 @@ class Captain::Tools::HttpTool < Captain::Tools::BasePublicTool
 
   def show_confirmation(state, params, outputs, start_at)
     conversation = find_conversation(state)
-    locale = state[Captain::Conversation::CustomerLocale::STATE_KEY] || @assistant.account.locale
+    locale = state[Captain::Conversation::CustomerLocale::STATE_KEY] || visitor_locale(state, conversation)
     values = { params: params, outputs: outputs }
     nonce = if conversation
               Captain::Tools::ActionConfirmation.store!(conversation, tool: @custom_tool, values: values, start_at: start_at, locale: locale)
@@ -81,6 +81,12 @@ class Captain::Tools::HttpTool < Captain::Tools::BasePublicTool
                                                                                          locale: locale, assistant: @assistant)
     state[Captain::Tools::ActionConfirmation::STATE_KEY] = { 'nonce' => nonce, 'content' => content }
     CONFIRMATION_SHOWN
+  end
+
+  # The answer that will stand next to the question does not exist yet.
+  def visitor_locale(state, conversation)
+    asked = conversation.messages.find_by(id: state[:responding_to_message_id]) if conversation
+    Captain::Conversation::CustomerLocale.resolve(conversation: conversation, assistant: @assistant, customer_message: asked)
   end
 
   def safe_to_run_after_new_customer_message?

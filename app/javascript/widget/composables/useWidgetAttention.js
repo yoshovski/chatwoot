@@ -53,11 +53,17 @@ export const startWidgetAttention = ({ store, router }) => {
   // The closed-chat preview counts as closed: the chat itself is not on screen.
   const isPreviewCard = () => route() === 'unread-messages';
   const isVisible = () => !document.hidden && attentionState.hostVisible;
+  // However long they look for a detail, and also when the form is further up in the chat.
+  const isFillingInForm = () => {
+    const form = messages()[attentionState.startedFormId];
+    return !!form && !form.content_attributes?.submitted_values?.length;
+  };
   const isBlocked = () =>
     !isVisible() ||
     !navigator.onLine ||
     attentionState.draft ||
     attentionState.composing ||
+    isFillingInForm() ||
     attentionState.hostFormActive ||
     attentionState.snoozed ||
     store.getters['conversation/getIsAgentTyping'] ||
@@ -174,6 +180,7 @@ export const startWidgetAttention = ({ store, router }) => {
       route(),
       attentionState.draft,
       attentionState.composing,
+      isFillingInForm(),
       attentionState.hostVisible,
       attentionState.hostFormActive,
       attentionState.snoozed,

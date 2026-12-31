@@ -114,7 +114,7 @@ export default {
     <form
       :novalidate="!!language"
       @submit.prevent="onSubmit"
-      @input.once="$emit('started')"
+      @input="$emit('started')"
     >
       <div
         v-for="item in items"

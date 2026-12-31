@@ -98,10 +98,14 @@ module Captain::Evals::Checks # rubocop:disable Metrics/ModuleLength
     [actual == expected, "last bubble: #{question.truncate(80)}"]
   end
 
-  # Whether the assistant wrote a follow-up for a visitor who does not answer (schema v2, website chat).
+  # Whether the assistant wrote a follow-up for a visitor who does not answer, or decided that silence is right (schema v2,
+  # website chat). No text and no decision is neither: the visitor then gets a check-in that is written later.
   def if_quiet(observation, expected)
-    text = observation[:response].to_h.dig('if_quiet', 'text')
-    [text.present? == expected, text || 'stays quiet']
+    response = observation[:response].to_h
+    return [!expected, 'stays silent'] if Captain::Reply::Nudge.silent?(response)
+
+    text = response.dig('if_quiet', 'text').presence
+    [expected && text.present?, text || 'wrote nothing, a check-in would follow']
   end
 
   # Whether the contact form appears again below this reply (cases with waiting: true).

@@ -79,6 +79,10 @@ export default {
     hasInput(value) {
       attentionState.draft = value;
     },
+    // Whoever writes in the chat has left the form.
+    userInput(value) {
+      if (value) attentionState.startedFormId = null;
+    },
     isWidgetOpen(isWidgetOpen) {
       if (isWidgetOpen && !this.isPreview) {
         this.focusInput();
@@ -106,6 +110,7 @@ export default {
     },
     handleButtonClick() {
       if (this.isComposerLocked) return;
+      attentionState.startedFormId = null;
       if (this.attachedFile) {
         this.onSendAttachment({
           attachment: this.attachedFile,

@@ -43,10 +43,10 @@ class Captain::Conversation::HandoffService
     end
   end
 
-  def trigger_contact_capture_form!(triggering_message: nil, locale: nil)
+  def trigger_contact_capture_form!(triggering_message: nil, locale: nil, follow_up: false)
     return nil if conversation.blank?
 
-    contact_capture_service.post_form_if_needed!(triggering_message: triggering_message, **{ locale: locale }.compact)
+    contact_capture_service.post_form_if_needed!(triggering_message: triggering_message, follow_up: follow_up, **{ locale: locale }.compact)
   end
 
   def contact_capture_service

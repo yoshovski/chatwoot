@@ -30,14 +30,17 @@ class Captain::ResponseSchema < RubyLLM::Schema
                                'country); not an offer of email follow-up or collecting name and email.'.freeze
 
   # The model decides in the same call whether silence after this reply deserves a follow-up, so no timer or rule has to
-  # guess it later. The code keeps the limits: how often, who owns the chat and what must never be said.
+  # guess it later. It always writes one and says apart from that when it must not be sent: a missing text could mean both
+  # "they said goodbye" and "I had nothing to add". The code keeps the limits: how often, who owns the chat and what must
+  # never be said.
   IF_QUIET_WAITS = %w[usual longer].freeze
   IF_QUIET_DESCRIPTION = 'What you would write next, by yourself, if the visitor stays on the page but does not answer this reply. ' \
-                         'Write it whenever your reply ends with a question, or when one next step would clearly help them. If you asked ' \
-                         'something, make it easier to answer: ask for the same thing in other words with two or three options to pick from. ' \
-                         'If you gave steps to try, ask how it went, with wait longer. ' \
-                         'Otherwise ask about one concrete thing you can do for them. null when silence is right: they said thanks or goodbye, ' \
-                         'declined, are upset, or this reply hands them to a colleague or shows a form.'.freeze
+                         'Always write it. If you asked something, make it easier to answer: ask for the same thing in other words with ' \
+                         'two or three options to pick from. If you gave steps to try, ask how it went, with wait longer. ' \
+                         'Otherwise ask about one concrete thing you can do for them next.'.freeze
+  IF_QUIET_SILENT_DESCRIPTION = 'True only when their last message does nothing but say thanks or goodbye, turns down more help or shows that ' \
+                                'they are upset: the text is then not sent. False after every other message, also when you answered it in ' \
+                                'full, and when the thanks came with a question or a detail you asked for.'.freeze
   IF_QUIET_TEXT_DESCRIPTION = "One short, friendly question in the customer's language that makes sense on its own, such as " \
                               '"Is it more for weekend trips or for longer hikes?". Always end with a question mark. No greeting, no "are you ' \
                               'still there?", no "let me know", no repeated sentence, no price or other fact that is not in this reply.'.freeze
@@ -149,11 +152,10 @@ class Captain::ResponseSchema < RubyLLM::Schema
   end
 
   def self.define_if_quiet(builder)
-    builder.optional :if_quiet, description: IF_QUIET_DESCRIPTION do
-      object do
-        string :text, description: Captain::ResponseSchema::IF_QUIET_TEXT_DESCRIPTION, min_length: 1
-        string :wait, enum: Captain::ResponseSchema::IF_QUIET_WAITS, description: Captain::ResponseSchema::IF_QUIET_WAIT_DESCRIPTION
-      end
+    builder.object :if_quiet, description: IF_QUIET_DESCRIPTION do
+      boolean :stay_silent, description: Captain::ResponseSchema::IF_QUIET_SILENT_DESCRIPTION
+      string :text, description: Captain::ResponseSchema::IF_QUIET_TEXT_DESCRIPTION, min_length: 1
+      string :wait, enum: Captain::ResponseSchema::IF_QUIET_WAITS, description: Captain::ResponseSchema::IF_QUIET_WAIT_DESCRIPTION
     end
   end
 

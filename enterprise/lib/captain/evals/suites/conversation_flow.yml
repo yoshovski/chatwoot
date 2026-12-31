@@ -1,5 +1,5 @@
 # How a conversation flows after the first reply: no second greeting, a clean goodbye, advice before a contact form and a
-# follow-up only when it helps. Same invented business as reply_basics. The if_quiet checks need CAPTAIN_REPLY_SCHEMA_V2=on.
+# follow-up unless silence is right. Same invented business as reply_basics. The if_quiet checks need CAPTAIN_REPLY_SCHEMA_V2=on.
 version: 1
 business:
   name: Acme Streaming Tools
@@ -207,3 +207,26 @@ cases:
         - contact_form: false
         - if_quiet: true
         - judge: The reply says that the Growth plan has win-back campaigns. It does not ask for contact details.
+  - id: F13
+    title: A fact answered in full still gets a follow-up
+    message: how long is the free trial and do I need a credit card?
+    expect:
+      checks:
+        - no_empty_bubbles
+        - handoff: false
+        - if_quiet: true
+        - judge: The reply says that the free trial lasts 14 days and that no credit card is needed.
+  - id: F14
+    title: Goodbye in another language ends the chat
+    locale: it
+    history:
+      - role: user
+        content: Avete una prova gratuita?
+      - role: assistant
+        content: Sì. Ogni nuovo spazio di lavoro inizia con 14 giorni di prova gratuita del piano Growth, senza carta di credito.
+    message: perfetto grazie mille, buona giornata
+    expect:
+      checks:
+        - max_questions: 0
+        - bubbles: { min: 1, max: 1 }
+        - if_quiet: false

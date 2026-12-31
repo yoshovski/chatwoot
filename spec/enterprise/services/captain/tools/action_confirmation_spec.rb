@@ -134,6 +134,15 @@ RSpec.describe Captain::Tools::ActionConfirmation do
     expect(conversation.messages.where(private: false).last.content).to eq('De acuerdo, he cancelado la acción.')
   end
 
+  it 'asks in the language of the visitor when no reply language is set' do
+    asked = create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :incoming, sender: contact,
+                             content: 'Vorrei annullare il mio ordine perché ho scelto la taglia sbagliata.')
+    http_tool.perform(Struct.new(:state).new(state.merge!(responding_to_message_id: asked.id)), order_number: '1042')
+
+    expect(pending['locale']).to eq('it')
+    expect(state).not_to have_key(Captain::Conversation::CustomerLocale::STATE_KEY)
+  end
+
   it 'does nothing on Cancel' do
     http_tool.perform(tool_context, order_number: '1042')
 

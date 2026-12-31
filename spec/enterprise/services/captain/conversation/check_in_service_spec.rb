@@ -71,12 +71,36 @@ RSpec.describe Captain::Conversation::CheckInService do
       expect(chat).to have_received(:with_instructions).with(include('fits this conversation').and(include('At most 119 characters')))
     end
 
-    it 'returns nothing when the model fails or writes too much, so the widget keeps its own line' do
+    it 'falls back to the fixed line when the model fails or writes too much' do
       allow(Captain::Assistant::TieredLlmClient).to receive(:generate).and_return(reply({ 'text' => 'a' * 121 }))
-      expect(widget_service.generated).to be_nil
+      expect(widget_service.payload).to eq(text: 'Is there anything else I can help you with?', suggested_replies: [])
 
       allow(Captain::Assistant::TieredLlmClient).to receive(:generate).and_raise(Faraday::TimeoutError)
-      expect(widget_service.generated).to be_nil
+      expect(widget_service.payload[:text]).to eq('Is there anything else I can help you with?')
+    end
+
+    it 'may name a product with a number from the chat, but no number of its own' do
+      create(:message, conversation: conversation, account: account, inbox: inbox, content: 'I fly the Mavic 3 for €4,950.')
+      { 'Shall we look at batteries for the Mavic 3?' => true, 'Want the Mavic 3 for €4,950?' => true,
+        'Want to see the Mavic 4?' => false, 'Want the Mavic 3 for €4,900?' => false }.each do |text, allowed|
+        allow(Captain::Assistant::TieredLlmClient).to receive(:generate).and_return(reply({ 'text' => text }))
+        expect(widget_service.generated.present?).to be(allowed), text
+      end
+    end
+
+    it 'does not press a visitor who left the contact form empty, also when they asked something else since' do
+      allow(Captain::Assistant::TieredLlmClient).to receive(:generate).and_return(reply({ 'text' => 'Anything else about your invoices?' }))
+      widget_service.generated
+      expect(chat).not_to have_received(:with_instructions).with(include('contact form'))
+
+      create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :outgoing, sender: assistant,
+                       content: 'Please share your contact details.', content_type: 'form',
+                       content_attributes: { type: 'contact_capture', items: [{ name: 'email' }] })
+      widget_service.generated
+      create(:message, conversation: conversation, account: account, inbox: inbox, content: 'Do you have batteries?')
+      create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :outgoing, sender: assistant, content: 'Yes, we do.')
+      widget_service.generated
+      expect(chat).to have_received(:with_instructions).with(include('do not ask for their details')).twice
     end
   end
 end

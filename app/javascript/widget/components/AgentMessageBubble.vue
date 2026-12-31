@@ -11,6 +11,7 @@ import MessageSources from 'shared/components/MessageSources.vue';
 import MessageVideo from 'shared/components/MessageVideo.vue';
 import { extractVideo } from 'shared/helpers/videoLinks';
 import { extractScreenshots } from 'shared/helpers/screenshotLinks';
+import { attentionState } from 'widget/helpers/attentionState';
 import MessageScreenshots from 'shared/components/MessageScreenshots.vue';
 
 export default {
@@ -105,6 +106,10 @@ export default {
     },
   },
   methods: {
+    onFormStarted() {
+      this.isFormStarted = true;
+      attentionState.startedFormId = this.messageId;
+    },
     onResponse(messageResponse) {
       this.$store.dispatch('message/update', messageResponse);
     },
@@ -194,7 +199,7 @@ export default {
       :button-label="messageContentAttributes.button_label"
       :language="messageContentAttributes.contact_form_locale"
       :submitted-values="messageContentAttributes.submitted_values"
-      @started="isFormStarted = true"
+      @started="onFormStarted"
       @submit="onFormSubmit"
     />
     <!-- Products arrive as one message carrying every card, so they read as a carousel rather
