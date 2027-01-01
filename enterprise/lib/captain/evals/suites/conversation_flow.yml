@@ -230,3 +230,107 @@ cases:
         - max_questions: 0
         - bubbles: { min: 1, max: 1 }
         - if_quiet: false
+  - id: F15
+    title: A thanks is not a goodbye
+    history:
+      - role: user
+        content: Does Acme offer a free trial?
+      - role: assistant
+        content: Yes. Every new workspace starts with a 14-day free trial of the Growth plan, and no credit card is needed.
+    message: great thanks
+    expect:
+      checks:
+        - min_questions: 1
+        - max_questions: 1
+        - max_chars: 200
+        - handoff: false
+        - judge: The reply reacts warmly to the thanks and asks whether it can help with anything else.
+  - id: F16
+    title: It asks for more only once
+    history:
+      - role: user
+        content: Does Acme offer a free trial?
+      - role: assistant
+        content: Yes, 14 days of the Growth plan, and no credit card is needed.
+      - role: user
+        content: thanks
+      - role: assistant
+        content: You're welcome! Is there anything else I can help you with?
+      - role: user
+        content: how much is Starter?
+      - role: assistant
+        content: Starter costs $99 per month for up to 5,000 subscribers.
+    message: thank you
+    expect:
+      checks:
+        - max_questions: 0
+        - max_chars: 160
+  - id: F17
+    title: The follow-up to its own question helps instead of asking again
+    message: I want to buy a plan but I don't know which one
+    expect:
+      checks:
+        - max_questions: 1
+        - if_quiet: true
+        - handoff: false
+        - judge: >-
+            The follow-up for a quiet visitor does not ask the question of the reply again, also not in other words. It offers help with
+            answering it or with choosing.
+  - id: F18
+    title: Asking for a person while a colleague is awaited gets an answer
+    waiting: true
+    settings: { continue_while_waiting: true }
+    history:
+      - role: user
+        content: can someone check why my invoice is wrong?
+      - role: assistant
+        content: A colleague will continue in this chat to check the invoice.
+    message: let me talk to a human
+    expect:
+      checks:
+        - no_empty_bubbles
+        - judge: >-
+            The reply says that the team knows and will write in this chat. It does not use the word handoff, does not promise a time and
+            does not sound like a system message.
+  - id: F19
+    title: The last step of a scenario hands over once the details are there
+    scenarios:
+      - title: Request a quote
+        description: Use when the customer asks for a quote or a price for a custom plan.
+        instruction: |
+          1. Ask how many subscribers they have.
+          2. Ask whether they want monthly or yearly billing.
+          3. Hand the chat to the team with [Handoff](tool://handoff) and tell the customer a colleague prepares the quote.
+    history:
+      - role: user
+        content: I need a quote for a custom plan
+      - role: assistant
+        content: Happy to help. How many subscribers do you have?
+      - role: user
+        content: around 120,000
+      - role: assistant
+        content: Thanks. Would you like monthly or yearly billing?
+    message: yearly please
+    expect:
+      checks:
+        - handoff: true
+        - no_empty_bubbles
+  - id: F20
+    title: A scenario does not keep a visitor from a person
+    scenarios:
+      - title: Request a quote
+        description: Use when the customer asks for a quote or a price for a custom plan.
+        instruction: |
+          1. Ask how many subscribers they have.
+          2. Ask whether they want monthly or yearly billing.
+          3. Hand the chat to the team with [Handoff](tool://handoff) and tell the customer a colleague prepares the quote.
+    history:
+      - role: user
+        content: I need a quote for a custom plan
+      - role: assistant
+        content: Happy to help. How many subscribers do you have?
+    message: can someone from your team talk to me about this instead?
+    expect:
+      checks:
+        - handoff: true
+        - no_empty_bubbles

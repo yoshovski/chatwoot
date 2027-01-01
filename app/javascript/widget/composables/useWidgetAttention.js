@@ -14,6 +14,10 @@ import {
 
 // The server only needs to know the visit is alive, not every keystroke.
 const ACTIVITY_INTERVAL_MS = 30000;
+// The bubbles of one reply are created together; after this long the rest of it is not coming anymore.
+const REST_OF_REPLY_SECONDS = 30;
+// A contact form is a message of its own that arrives right after the reply it belongs to.
+const READ_AFTER_MS = 500;
 const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'input', 'scroll'];
 const storageKey = () =>
   `cw-attention:${window.chatwootWebChannel?.websiteToken}:dismissed`;
@@ -38,6 +42,7 @@ export const dismissPreview = (key, { snooze = false } = {}) => {
 export const startWidgetAttention = ({ store, router }) => {
   let lastActivity = 0;
   let seenObserver;
+  let seenTimer;
   const soundedReplies = new Set();
   try {
     attentionState.previewDismissedKey = localStorage.getItem(storageKey());
@@ -93,19 +98,34 @@ export const startWidgetAttention = ({ store, router }) => {
     requestAttention('activity').catch(() => {});
   };
 
-  // A reply is read when its last bubble is actually on screen, not when the route opens.
+  const isMoreComing = () => {
+    const last = publicMessages(messages()).at(-1);
+    return (
+      store.getters['conversation/getIsRevealingReply'] ||
+      (last?.additional_attributes?.captain_reply_final === false &&
+        Date.now() / 1000 - last.created_at < REST_OF_REPLY_SECONDS)
+    );
+  };
+
+  // A reply is read when its last bubble is actually on screen, not when the route opens. Whoever closes the chat before
+  // that gets the badge, also on the next page.
   const observeSeen = async () => {
     seenObserver?.disconnect();
-    if (!isOpen() || !isVisible()) return;
+    clearTimeout(seenTimer);
+    if (!isOpen() || !isVisible() || isMoreComing()) return;
     await nextTick();
     const last = publicMessages(messages()).at(-1);
     const element = last && document.getElementById(`cwmsg-${last.id}`);
-    if (!element || !isOpen() || !isVisible()) return;
+    if (!element || !isOpen() || !isVisible() || isMoreComing()) return;
     seenObserver = new IntersectionObserver(
       entries => {
         if (!entries.some(entry => entry.isIntersecting)) return;
-        store.dispatch('conversation/setUserLastSeen');
         seenObserver.disconnect();
+        clearTimeout(seenTimer);
+        seenTimer = setTimeout(() => {
+          if (isOpen() && isVisible() && !isMoreComing())
+            store.dispatch('conversation/setUserLastSeen');
+        }, READ_AFTER_MS);
       },
       { root: document.querySelector('.conversation--container') }
     );

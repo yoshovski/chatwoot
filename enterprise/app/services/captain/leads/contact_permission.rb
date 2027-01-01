@@ -34,7 +34,7 @@ class Captain::Leads::ContactPermission
   NOTHING_ELSE = /\Ano,?\ (?:thanks|thank\ you)
                   (?:[,.!\s]+(?:that(?:['’]s|\ is)\ (?:all|it|everything)|i(?:['’]m|\ am)\ (?:good|fine|all\ set)|all\ good|(?:good)?bye|
                               have\ a\ (?:nice|good|great)\ (?:day|evening|weekend)))*[.!\s]*\z/ix
-  # Only a check-in that plainly asks for more counts. With one of these words it may offer to get in touch.
+  # Only a question that plainly asks for more counts. With one of these words it may offer to get in touch.
   ANYTHING_ELSE = /\b(?:any|some)thing else\b/i
   CONTACT = /\b(?:e-?mail|mail|inbox|call|phone|number|whats|sms|text|messag|contact|reach|touch|back|follow|detail|colleague|team|someone|
                send|shar|notif|remind|updat|newsletter)/ix
@@ -91,33 +91,52 @@ class Captain::Leads::ContactPermission
   # "No thanks" to our "anything else?" ends the help, not the contact: the visitor may still leave their details.
   # A clicked button always answers the offer it stands under.
   def refusal?(id, text, clicked_offer)
-    text.match?(REFUSAL) && !(clicked_offer.nil? && text.match?(NOTHING_ELSE) && checked_in_before?(id))
+    text.match?(REFUSAL) && !(clicked_offer.nil? && text.match?(NOTHING_ELSE) && asked_for_more_before?(id))
   end
 
-  # The message before is the check-in after a complete answer or an empty contact form, not a question in other words.
-  def checked_in_before?(id)
-    check_in, reply = public_messages.where(id: ...id).reorder(id: :desc).limit(2).to_a
-    return false unless reply && check_in.widget_follow_up?
-    return false unless check_in.content.match?(ANYTHING_ELSE) && !check_in.content.match?(CONTACT)
+  # The message before is the check-in after a complete answer or an empty contact form, not a question in other words, or
+  # the reply to a thanks that ends with this question.
+  def asked_for_more_before?(id)
+    asked, reply = public_messages.where(id: ...id).reorder(id: :desc).limit(2).to_a
+    return false unless own_text?(asked)
+    return closes_with_anything_else?(asked) unless asked.additional_attributes.to_h.key?(Captain::Conversation::CheckInState::ATTRIBUTE_KEY)
+    return false unless asked.widget_follow_up? && asked.content.match?(ANYTHING_ELSE) && !asked.content.match?(CONTACT)
 
-    reply.additional_attributes.to_h[Captain::Reply::Attention::INTENT_KEY] == 'answer_complete'
+    reply&.additional_attributes.to_h[Captain::Reply::Attention::INTENT_KEY] == 'answer_complete'
+  end
+
+  def own_text?(message) = message.present? && message.outgoing? && message.sender_type == 'Captain::Assistant' && message.content.present?
+
+  # An offer to get in touch may stand in an earlier bubble of the same reply.
+  def closes_with_anything_else?(message)
+    return false unless Captain::Reply::Question.last(message.content).match?(ANYTHING_ELSE)
+
+    reply_id = message.additional_attributes.to_h[Captain::Reply::Pacing::REPLY_ID_KEY]
+    texts = reply_id ? public_messages.where("additional_attributes->>'captain_reply_id' = ?", reply_id).pluck(:content) : []
+    [message.content, *texts].none? { |text| text.to_s.match?(CONTACT) }
   end
 
   # A yes or no counts only as the answer to our own question whether the team may send an email.
   def answer_to_offer(id, text, clicked_offer)
     accepted = Captain::Leads::EmailOffer.accepted?(text, button: clicked_offer.present?)
     return unless accepted || Captain::Leads::EmailOffer.refused?(text)
-    return unless clicked_offer || offered_before?(id)
+    return unless clicked_offer || offered_before?(id, accepted: accepted)
 
     accepted ? :yes : :no
   end
 
-  def offered_before?(id)
+  def offered_before?(id, accepted: true)
     asked, earlier = public_messages.where(id: ...id).reorder(id: :desc).limit(2).to_a
-    # A follow-up that asks nothing leaves the question before it open.
-    asked = earlier if asked&.widget_follow_up? && !Captain::Reply::Question.trailing?(asked.content)
-    asked.present? && asked.outgoing? && asked.sender_type == 'Captain::Assistant' && Captain::Leads::EmailOffer.asked?(asked.content)
+    return email_offer?(asked) unless asked&.widget_follow_up?
+    # A no turns down an offer in the follow-up and one before it.
+    return email_offer?(asked) || email_offer?(earlier) unless accepted
+
+    # A yes may be for the follow-up itself, such as "Still there?", so it accepts the offer before it only when the
+    # follow-up asks nothing.
+    email_offer?(asked.content.to_s.match?(/[?？؟]/) ? asked : earlier)
   end
+
+  def email_offer?(message) = own_text?(message) && Captain::Leads::EmailOffer.asked?(message.content)
 
   def public_messages = @conversation.messages.where(private: false, message_type: [:incoming, :outgoing])
 

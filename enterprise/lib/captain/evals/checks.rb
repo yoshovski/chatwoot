@@ -1,9 +1,9 @@
 # Deterministic rules for one observed reply. Each check returns { name:, pass:, detail: }.
 # A check in a suite is a name (`welcome_once`) or a one-key hash with its argument (`{ bubbles: { min: 1, max: 2 } }`).
 module Captain::Evals::Checks # rubocop:disable Metrics/ModuleLength
-  NAMES = %w[welcome_once starts_with_greeting greeting_first no_repeated_sentences no_empty_bubbles bubbles question_bubble max_questions
-             no_click_paths links_from_knowledge contains_video mentions_all language handoff route handler max_chars if_quiet contact_form
-             judge any_of].freeze
+  NAMES = %w[welcome_once starts_with_greeting greeting_first no_repeated_sentences no_empty_bubbles bubbles question_bubble min_questions
+             max_questions no_click_paths links_from_knowledge contains_video mentions_all language handoff route handler max_chars if_quiet
+             contact_form judge any_of].freeze
   NON_TEXT_TYPES = %w[form cards].freeze
   MARKDOWN_LINK = /!?\[([^\]]*)\]\(([^)\s]+)\)/
   URL = %r{https?://[^\s)\]>"']+}
@@ -68,9 +68,16 @@ module Captain::Evals::Checks # rubocop:disable Metrics/ModuleLength
 
   # Question sentences in the whole reply, e.g. at most one.
   def max_questions(observation, limit)
-    questions = text_messages(observation).flat_map { |text| sentences_of(text) }.grep(QUESTION)
+    questions = questions(observation)
     [questions.size <= limit, questions.join(' | ').presence || 'no question']
   end
+
+  def min_questions(observation, limit)
+    questions = questions(observation)
+    [questions.size >= limit, questions.join(' | ').presence || 'no question']
+  end
+
+  def questions(observation) = text_messages(observation).flat_map { |text| sentences_of(text) }.grep(QUESTION)
 
   def no_repeated_sentences(observation, _argument = nil)
     repeated = repeated(sentences_of(full_text(observation)).map { |sentence| normalize(sentence) }.select { |sentence| sentence.split.size >= 4 })
@@ -104,9 +111,11 @@ module Captain::Evals::Checks # rubocop:disable Metrics/ModuleLength
     response = observation[:response].to_h
     return [!expected, 'stays silent'] if Captain::Reply::Nudge.silent?(response)
 
-    text = response.dig('if_quiet', 'text').presence
+    text = if_quiet_text(observation)
     [expected && text.present?, text || 'wrote nothing, a check-in would follow']
   end
+
+  def if_quiet_text(observation) = observation[:response].to_h.dig('if_quiet', 'text').presence
 
   # Whether the contact form appears again below this reply (cases with waiting: true).
   def contact_form(observation, expected)

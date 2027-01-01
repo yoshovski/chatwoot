@@ -12,7 +12,7 @@ class Captain::Conversation::WidgetFollowUp
     options = buttons[:items].present? ? { content_type: 'input_select', content_attributes: buttons } : { content_type: 'text' }
     @reply.conversation.messages.create!(
       content: text, message_type: :outgoing, sender: @assistant, account_id: @reply.account_id, inbox_id: @reply.inbox_id,
-      preserve_waiting_since: true, additional_attributes: attributes, **options
+      preserve_waiting_since: true, additional_attributes: attributes(text), **options
     )
   end
 
@@ -25,11 +25,16 @@ class Captain::Conversation::WidgetFollowUp
     @reply.content_attributes.to_h.symbolize_keys.slice(:items, :submit_value)
   end
 
-  def attributes
+  def attributes(text)
     # Same agent and scenario step as the reply it belongs to, and no follow-up of its own.
     @reply.additional_attributes.slice('agent_name', Captain::Conversation::ScenarioProgress::KEY).merge(
       Captain::Conversation::CheckInState::ATTRIBUTE_KEY => Captain::Conversation::CheckInState::WIDGET_FOLLOW_UP,
-      'captain_reply_id' => SecureRandom.uuid, 'captain_reply_final' => true, Captain::Reply::Attention::INTENT_KEY => 'none'
+      Captain::Reply::Pacing::REPLY_ID_KEY => SecureRandom.uuid, Captain::Reply::Pacing::OFFSET_KEY => typing_ms(text),
+      'captain_reply_final' => true, Captain::Reply::Attention::INTENT_KEY => 'none'
     )
   end
+
+  # The visitor sees it being typed. Not when it takes over buttons: until it shows, they could still click the old ones
+  # and would then be asked again.
+  def typing_ms(text) = open_choices.empty? ? Captain::Behaviour.bubble_pause_ms(text) : 0
 end

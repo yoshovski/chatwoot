@@ -43,7 +43,7 @@ module Captain::Conversation::MessageBuilder
     captured = @run_result&.context&.dig(:state, :lead_summary_saved_this_run) == true
     return payloads unless payloads.any? { |item| policy.unsafe?(item.slice(:content, :content_attributes).to_json, captured: captured) }
 
-    [{ content: policy.fallback(reply_locale), content_type: 'text' }]
+    [{ content: @person_requested ? handoff_policy.handoff_message : policy.fallback(reply_locale), content_type: 'text' }]
   end
 
   # quiet: no follow-up, because this reply hands over or a form comes next. The replies after a handoff may have one: the

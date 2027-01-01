@@ -17,6 +17,7 @@ const showChat = ({
   status = 'pending',
   reply = {},
   others = {},
+  revealing = false,
 }) => {
   const seconds = Date.now() / 1000;
   const messages = reactive({
@@ -37,18 +38,21 @@ const showChat = ({
       ...reply,
     },
   });
-  startWidgetAttention({
-    store: {
-      dispatch: vi.fn(),
-      getters: {
-        'conversation/getConversation': messages,
-        'conversation/getIsAgentTyping': false,
-        'conversationAttributes/getConversationParams': { status },
-        'appConfig/getIsWidgetOpen': open,
-      },
+  const store = {
+    dispatch: vi.fn(),
+    getters: {
+      'conversation/getConversation': messages,
+      'conversation/getIsAgentTyping': false,
+      'conversation/getIsRevealingReply': revealing,
+      'conversationAttributes/getConversationParams': { status },
+      'appConfig/getIsWidgetOpen': open,
     },
+  };
+  startWidgetAttention({
+    store,
     router: { currentRoute: { value: { name: route } }, replace: vi.fn() },
   });
+  return store;
 };
 
 const claims = (wanted = 'question') =>
@@ -74,6 +78,57 @@ describe('startWidgetAttention', () => {
   });
 
   afterEach(() => vi.useRealTimers());
+
+  describe('what counts as read', () => {
+    const seen = async (options, { later = 0, meanwhile = () => {} } = {}) => {
+      const onScreen = [];
+      global.IntersectionObserver = vi.fn(function Observer(callback) {
+        onScreen.push(() => callback([{ isIntersecting: true }]));
+        return { observe: vi.fn(), disconnect: vi.fn() };
+      });
+      document.body.innerHTML = '<div id="cwmsg-2"></div>';
+      const store = showChat(options);
+      await vi.advanceTimersByTimeAsync(later);
+      document.dispatchEvent(new Event('visibilitychange'));
+      await flushPromises();
+      onScreen.forEach(report => report());
+      await vi.advanceTimersByTimeAsync(300);
+      meanwhile(store.getters);
+      await vi.advanceTimersByTimeAsync(300);
+      return store.dispatch.mock.calls.length > 0;
+    };
+    const part = final => ({
+      additional_attributes: {
+        captain_reply_id: 'r1',
+        captain_reply_final: final,
+      },
+    });
+
+    it('is a reply whose last bubble is on screen', async () => {
+      expect(await seen({ reply: part(true) })).toBe(true);
+    });
+
+    it('is not a reply that is still being written', async () => {
+      expect(await seen({ reply: part(false) })).toBe(false);
+      expect(await seen({ reply: part(true), revealing: true })).toBe(false);
+    });
+
+    it('is not a reply whose contact form is still on its way when the visitor closes the chat', async () => {
+      const formArrives = getters => {
+        getters['conversation/getIsRevealingReply'] = true;
+      };
+      const chatCloses = getters => {
+        getters['appConfig/getIsWidgetOpen'] = false;
+      };
+      const reply = part(true);
+      expect(await seen({ reply }, { meanwhile: formArrives })).toBe(false);
+      expect(await seen({ reply }, { meanwhile: chatCloses })).toBe(false);
+    });
+
+    it('is a reply whose rest never came', async () => {
+      expect(await seen({ reply: part(false) }, { later: 31000 })).toBe(true);
+    });
+  });
 
   it('asks for the written follow-up of an unanswered question in the open chat', async () => {
     showChat({ nudgeReady: true });

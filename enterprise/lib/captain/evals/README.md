@@ -112,10 +112,10 @@ Cases live in `suites/*.yml`. Use invented businesses only (no client names, URL
 ```
 
 Checks (`checks.rb`): `welcome_once`, `starts_with_greeting`, `greeting_first` (the greeting is the first message and
-appears once), `no_repeated_sentences`, `no_empty_bubbles`, `bubbles`, `question_bubble`, `max_questions` (question
+appears once), `no_repeated_sentences`, `no_empty_bubbles`, `bubbles`, `question_bubble`, `min_questions` and `max_questions` (question
 sentences in the whole reply), `no_click_paths`, `links_from_knowledge`, `contains_video`, `mentions_all` (a list of terms the reply
 names), `language`, `handoff`, `route`, `max_chars`, `if_quiet` (true: the model wrote a follow-up for a quiet
 visitor; false: it decided to stay silent; means something only with `CAPTAIN_REPLY_SCHEMA_V2=on`), `contact_form` (whether the form for name and email returns below
-the reply, in cases with `waiting: true`), `judge` (a rubric, graded only with `JUDGE=1`) and `any_of` (a list
+the reply, in cases with `waiting: true`), `judge` (a rubric, graded only with `JUDGE=1`; the judge also reads the follow-up) and `any_of` (a list
 of checks, one of which must pass). The suite's SHA-256 in the report names exactly which
 cases ran.

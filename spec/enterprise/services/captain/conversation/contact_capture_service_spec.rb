@@ -176,6 +176,15 @@ RSpec.describe Captain::Conversation::ContactCaptureService, type: :service do
       end
     end
 
+    it 'shows the form a moment after the reply it belongs to, never after a message of the visitor' do
+      create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :outgoing, sender: assistant,
+                       additional_attributes: { 'captain_reply_id' => 'reply', 'captain_reveal_offset_ms' => 1000 })
+      expect(service.post_form_if_needed!.additional_attributes).to include('captain_reply_id' => 'reply', 'captain_reveal_offset_ms' => 2000)
+
+      create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :incoming, sender: contact)
+      expect(service.post_form_if_needed!.additional_attributes).not_to have_key('captain_reveal_offset_ms')
+    end
+
     it 'tells the website widget that a form left empty may get a follow-up, only when asked to and on no other channel' do
       expect(service.post_form_if_needed!.additional_attributes).to eq('agent_name' => assistant.agent_name)
       expect(service.post_form_if_needed!(follow_up: true).additional_attributes).to include(
