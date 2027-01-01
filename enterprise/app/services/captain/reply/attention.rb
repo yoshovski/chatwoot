@@ -4,6 +4,7 @@
 # follow-up itself, or say that silence is right (Captain::Reply::Nudge).
 module Captain::Reply::Attention
   INTENT_KEY = 'captain_attention_intent'.freeze
+  DELAYS_KEY = 'captain_attention_delays'.freeze
   FOLLOW_UP_INTENTS = { 'next_step' => 'offered', 'clarification' => 'awaiting_answer', 'qualification' => 'awaiting_answer' }.freeze
 
   def self.stamp(payloads, response:, assistant:, suppressed: false)
@@ -12,7 +13,7 @@ module Captain::Reply::Attention
     intent = permitted_intent(suppressed ? 'none' : intent_for(payloads, response), policy)
     intent = decided_intent(intent, nudge, response, policy)
     nudge = shown(nudge, intent)
-    attributes = { INTENT_KEY => intent, 'captain_attention_delays' => delays(assistant, nudge) }
+    attributes = { INTENT_KEY => intent, DELAYS_KEY => delays(assistant, Captain::Reply::Nudge.wait_of(response)) }
     written = nudge ? { Captain::Reply::Nudge::KEY => nudge, Captain::Reply::Nudge::READY_KEY => true } : {}
     payloads.each_with_index.map do |payload, index|
       final = index == payloads.size - 1
@@ -22,9 +23,16 @@ module Captain::Reply::Attention
   end
 
   # For the contact form below a handoff. The visitor may leave it empty, so it can be followed like a complete answer.
-  def self.after_contact_form(assistant)
+  def self.after_contact_form(assistant, wait = nil)
     { INTENT_KEY => permitted_intent('answer_complete', Captain::ReplyPolicy.new(assistant)),
-      'captain_attention_delays' => delays(assistant, nil), 'captain_reply_final' => true }
+      DELAYS_KEY => delays(assistant, wait), 'captain_reply_final' => true }
+  end
+
+  # The wait was decided together with the reply. A message without one gets the usual wait.
+  def self.seconds_before(kind, message, assistant)
+    attributes = message.additional_attributes.to_h
+    wait = attributes.dig(Captain::Reply::Nudge::KEY, 'wait')
+    (attributes.dig(DELAYS_KEY, kind) || delays(assistant, wait).fetch(kind)) / 1000
   end
 
   def self.shown(nudge, intent)
@@ -32,8 +40,7 @@ module Captain::Reply::Attention
   end
 
   def self.permitted_intent(intent, policy)
-    return 'none' if intent == 'answer_complete' && !policy.optional?
-    return 'none' if intent == 'awaiting_answer' && !policy.reminder?
+    return 'none' if intent.in?(%w[answer_complete awaiting_answer]) && !policy.optional?
 
     intent
   end
@@ -46,10 +53,10 @@ module Captain::Reply::Attention
     intent == 'offered' && nudge && policy.optional? ? 'awaiting_answer' : intent
   end
 
-  def self.delays(assistant, nudge)
+  def self.delays(assistant, wait)
     { 'question' => Captain::Behaviour.widget_check_in_awaiting_seconds(assistant),
       'check_in' => Captain::Behaviour.widget_check_in_completed_seconds(assistant) }
-      .transform_values { |seconds| Captain::Reply::Nudge.delay_seconds(seconds, nudge) * 1000 }
+      .transform_values { |seconds| Captain::Reply::Nudge.delay_seconds(seconds, wait) * 1000 }
   end
 
   def self.intent_for(payloads, response)

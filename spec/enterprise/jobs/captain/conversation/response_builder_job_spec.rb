@@ -1300,6 +1300,20 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
         conversation.contact.update!(name: 'Jane Doe')
       end
 
+      it 'remembers the scenario that handed off, whose steps may say when to write again' do
+        allow(mock_agent_runner_service).to receive(:generate_response) do
+          conversation.update!(status: :open)
+          { 'response_parts' => [{ 'text' => 'A colleague will continue here.', 'citation_indexes' => [] }],
+            'response' => 'A colleague will continue here.', 'handoff_tool_called' => true, 'agent_name' => 'scenario_7_quote_agent' }
+        end
+
+        described_class.perform_now(conversation, assistant)
+
+        attributes = conversation.messages.outgoing.where(private: false).first.additional_attributes
+        expect(attributes).to include('captain_scenario_agent' => 'scenario_7_quote_agent')
+        expect(attributes['agent_name']).to be_blank
+      end
+
       it 'posts the delivered answer without the generic handoff line' do
         handoff_answer = 'A colleague will confirm availability in this chat.'
         allow(mock_agent_runner_service).to receive(:generate_response) do

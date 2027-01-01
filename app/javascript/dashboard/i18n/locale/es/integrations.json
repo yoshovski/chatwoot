@@ -1272,10 +1272,6 @@
           },
           "CARDS": {
             "TITLE": "Formato de respuesta",
-            "FOLLOW_UP": {
-              "TITLE": "Hacer preguntas de seguimiento",
-              "NOTE": "Termina con una pregunta concreta cuando la respuesta depende, por ejemplo, de la plataforma o del plan del cliente."
-            },
             "QUICK_REPLIES": {
               "TITLE": "Respuestas rápidas",
               "BUTTON_1": "Comparar productos",
@@ -3185,7 +3181,6 @@
         "BUTTONS_LABEL": "Botones de respuesta sugeridos",
         "LINKS_LABEL": "Enlaces útiles",
         "SOURCES_LABEL": "Tarjeta de fuentes",
-        "FOLLOW_UP_LABEL": "Pregunta de seguimiento",
         "PRODUCTS_LABEL": "Tarjetas de productos",
         "FOLLOW_UP_EXAMPLE": "¿Lo estás cambiando en el sitio web o en la aplicación?",
         "PREVIEW_TITLE": "Cómo se ve para un cliente",
@@ -3196,7 +3191,7 @@
       },
       "RULES": {
         "ALWAYS_TITLE": "Pautas de respuesta",
-        "ALWAYS_DESC": "Cómo debe responder {name} a los clientes.",
+        "ALWAYS_DESC": "Cómo debe responder {name} a los clientes. {name} también vuelve a escribir cuando un visitante deja de responder: añade una regla para cambiarlo.",
         "NEVER_TITLE": "Temas excluidos",
         "NEVER_DESC": "Los temas {name} declinan educadamente.",
         "CANT_TITLE": "Límites y alternativas",

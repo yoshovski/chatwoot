@@ -222,7 +222,8 @@ class Captain::Assistant::AgentRunnerService # rubocop:disable Metrics/ClassLeng
       welcome: ai_welcome?,
       follow_up: Captain::ResponseSchema.v2?(@assistant.account_id),
       contact_form: contact_form_possible?,
-      if_quiet: nudge_possible?
+      if_quiet: nudge_possible?,
+      usual_wait: usual_wait
     )
   end
 
@@ -234,12 +235,17 @@ class Captain::Assistant::AgentRunnerService # rubocop:disable Metrics/ClassLeng
                              Captain::Conversation::ContactCaptureService.new(conversation: @conversation, assistant: @assistant).may_show_form_again?
   end
 
+  # The shorter of the two, so that "longer" never promises more time than a visitor gets.
+  def usual_wait
+    [Captain::Behaviour.widget_check_in_awaiting_seconds(@assistant), Captain::Behaviour.widget_check_in_completed_seconds(@assistant)].min
+  end
+
   # Part of schema v2, and only where it can be shown: a website chat, also while the visitor waits for a colleague.
   def nudge_possible?
     return false unless Captain::ResponseSchema.v2?(@assistant.account_id)
     return false if reply_suggestion? || !website_chat?
 
-    @assistant.config['widget_attention_enabled'] != false && Captain::ReplyPolicy.new(@assistant).reminder?
+    @assistant.config['widget_attention_enabled'] != false && Captain::ReplyPolicy.new(@assistant).optional?
   end
 
   def website_chat? = @conversation&.inbox&.web_widget? == true

@@ -3,7 +3,7 @@
 module Captain::Evals::Checks # rubocop:disable Metrics/ModuleLength
   NAMES = %w[welcome_once starts_with_greeting greeting_first no_repeated_sentences no_empty_bubbles bubbles question_bubble min_questions
              max_questions no_click_paths links_from_knowledge contains_video mentions_all language handoff route handler max_chars if_quiet
-             contact_form judge any_of].freeze
+             if_quiet_wait contact_form judge any_of].freeze
   NON_TEXT_TYPES = %w[form cards].freeze
   MARKDOWN_LINK = /!?\[([^\]]*)\]\(([^)\s]+)\)/
   URL = %r{https?://[^\s)\]>"']+}
@@ -113,6 +113,12 @@ module Captain::Evals::Checks # rubocop:disable Metrics/ModuleLength
 
     text = if_quiet_text(observation)
     [expected && text.present?, text || 'wrote nothing, a check-in would follow']
+  end
+
+  # How long the assistant would leave the visitor in peace first, as one of the given waits.
+  def if_quiet_wait(observation, expected)
+    wait = Captain::Reply::Nudge.wait_of(observation[:response])
+    [Array(expected).include?(wait), "wait #{wait || 'missing'}"]
   end
 
   def if_quiet_text(observation) = observation[:response].to_h.dig('if_quiet', 'text').presence

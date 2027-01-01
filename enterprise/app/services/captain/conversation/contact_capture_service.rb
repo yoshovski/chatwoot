@@ -117,7 +117,8 @@ class Captain::Conversation::ContactCaptureService # rubocop:disable Metrics/Cla
     contact.update(email: email)
   end
 
-  # follow_up: the assistant is still there, so a visitor who leaves the form empty gets one light message.
+  # follow_up: the assistant is still there, so a visitor who leaves the form empty gets one light message. True, or the wait
+  # the assistant picked for it (Captain::Reply::Nudge).
   def post_form_if_needed!(triggering_message: nil, locale: nil, follow_up: false)
     return nil if conversation.blank?
 
@@ -281,7 +282,7 @@ class Captain::Conversation::ContactCaptureService # rubocop:disable Metrics/Cla
     attributes = { 'agent_name' => sender.agent_name }
     return attributes unless conversation.inbox.web_widget?
 
-    attributes.merge!(Captain::Reply::Attention.after_contact_form(sender)) if follow_up
+    attributes.merge!(Captain::Reply::Attention.after_contact_form(sender, follow_up)) if follow_up
     attributes.merge(Captain::Reply::Pacing.following(last_reply_bubble(sender), payload))
   end
 

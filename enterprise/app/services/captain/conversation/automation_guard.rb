@@ -24,13 +24,18 @@ class Captain::Conversation::AutomationGuard
     nil
   end
 
+  # Whether this operation is done for the latest message, also when it decided to send nothing.
+  def self.settled?(conversation, operation)
+    new(conversation).done?(conversation.messages.where(private: false).maximum(:id), operation: operation)
+  end
+
   def initialize(conversation)
     @conversation = conversation
     @scope = "captain:{#{conversation.account_id}}:inbox:#{conversation.inbox_id}:conversation:#{conversation.id}"
   end
 
   def run(message_id, operation: 'reply')
-    key = "#{@scope}:#{operation}:#{message_id}"
+    key = done_key(message_id, operation)
     return :duplicate if Redis::Alfred.get(key)
 
     conflict = acquire("#{operation}:#{message_id}:")
@@ -47,6 +52,7 @@ class Captain::Conversation::AutomationGuard
     end
   end
 
+  def done?(message_id, operation: 'reply') = Redis::Alfred.get(done_key(message_id, operation)).present?
   def active? = Redis::Alfred.get(lock_key) == @lease
   def paused? = Redis::Alfred.get(pause_key).present?
   def pause! = Redis::Alfred.set(pause_key, 'paused', nx: true, ex: WINDOW.to_i)
@@ -83,6 +89,8 @@ class Captain::Conversation::AutomationGuard
   end
 
   private
+
+  def done_key(message_id, operation) = "#{@scope}:#{operation}:#{message_id}"
 
   def acquire(prefix)
     @lease = "#{prefix}#{SecureRandom.uuid}"

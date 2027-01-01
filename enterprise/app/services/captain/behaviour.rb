@@ -22,8 +22,9 @@ module Captain::Behaviour
     (REPLY_PAUSE_BASE_MS + (REPLY_PAUSE_PER_CHAR_MS * text.to_s.length)).clamp(REPLY_PAUSE_MIN_MS, REPLY_PAUSE_MAX_MS)
   end
 
-  # Visible, quiet time after the final bubble. The widget adds reading time for long replies.
-  WIDGET_CHECK_IN_AWAITING_ANSWER_SECONDS = 20
+  # Visible, quiet time after the final bubble. The assistant shortens or extends it for each reply (Captain::Reply::Nudge),
+  # and the widget adds reading time for long replies. Merchants don't set it: they write a rule when they want something else.
+  WIDGET_CHECK_IN_AWAITING_ANSWER_SECONDS = 30
   WIDGET_CHECK_IN_COMPLETED_ANSWER_SECONDS = 35
 
   def self.widget_check_in_awaiting_seconds(assistant)

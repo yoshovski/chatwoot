@@ -42,8 +42,8 @@ class Captain::Assistant::ResponseRewriter
     AGENT_DECISION_KEYS.each do |key|
       rewritten_model_output[key] = run_result.output[key] if run_result.output.key?(key)
     end
-    # The follow-up itself still has the old length or language; a new one is written when it is due.
-    rewritten_model_output['if_quiet'] = { 'stay_silent' => true } if Captain::Reply::Nudge.silent?(run_result.output)
+    # The follow-up itself still has the old length or language; a new one is written when it is due, as late as was decided.
+    rewritten_model_output['if_quiet'] = run_result.output['if_quiet'].except('text') if run_result.output['if_quiet'].is_a?(Hash)
   end
 
   def build_rewrite_prompt(response_parts, response_text_limit, locale)

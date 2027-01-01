@@ -28,13 +28,22 @@ RSpec.describe Captain::ResponseSchema do
     end
   end
 
+  it 'tells the model how long each wait is for this agent' do
+    waits = lambda do |**options|
+      described_class.for(if_quiet: true, **options).new.to_json_schema.dig(:schema, :properties, :if_quiet, :properties).slice(:wait, :stay_silent)
+                     .values.pluck(:description).join(' ').scan(/\d+ seconds/)
+    end
+    expect(waits.call).to eq(['20 seconds', '30 seconds', '90 seconds', '90 seconds'])
+    expect(waits.call(usual_wait: 60)).to eq(['40 seconds', '60 seconds', '180 seconds', '180 seconds'])
+  end
+
   it 'asks for a follow-up with every reply, last, and separately whether silence is right' do
     schema = described_class.for(if_quiet: true, suggested_replies: true).new.to_json_schema[:schema]
 
     expect(schema[:properties].keys.last).to eq(:if_quiet)
     expect(schema[:required]).to include(:if_quiet)
     expect(schema.dig(:properties, :if_quiet)).to include(type: 'object', required: %i[stay_silent text wait])
-    expect(schema.dig(:properties, :if_quiet, :properties, :wait, :enum)).to eq(%w[usual longer])
+    expect(schema.dig(:properties, :if_quiet, :properties, :wait, :enum)).to eq(%w[shorter usual longer])
     expect(described_class.for(suggested_replies: true).new.to_json_schema.dig(:schema, :properties)).not_to have_key(:if_quiet)
   end
 end

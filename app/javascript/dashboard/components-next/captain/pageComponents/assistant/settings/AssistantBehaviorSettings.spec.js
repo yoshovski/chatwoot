@@ -23,19 +23,8 @@ const mountSettings = (config, showProductCards = true, assistant = {}) =>
 describe('AssistantBehaviorSettings', () => {
   it('hides commerce settings when Shopify is unavailable', () => {
     const wrapper = mountSettings({}, false);
-    // Quick replies, sources and follow-up questions; no product cards.
-    expect(wrapper.findAllComponents(SettingsSwitchRow)).toHaveLength(3);
-  });
-
-  it('turns follow-up questions off for non-shops only', () => {
-    const wrapper = mountSettings({}, false);
-    const followUp = wrapper.findAllComponents(SettingsSwitchRow)[2];
-
-    expect(followUp.props('modelValue')).toBe(true);
-    followUp.vm.$emit('update:modelValue', false);
-    expect(wrapper.emitted('update')[0][0]).toEqual({
-      follow_up_questions: false,
-    });
+    // Quick replies and sources; no product cards.
+    expect(wrapper.findAllComponents(SettingsSwitchRow)).toHaveLength(2);
   });
 
   it('selects the detected business type until one is chosen', () => {

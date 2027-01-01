@@ -273,8 +273,6 @@ const toggle = (key, defaultOn = false) =>
   });
 const buttons = toggle('suggested_replies');
 const productCards = toggle('product_cards');
-const followUp = toggle('follow_up_questions', true);
-const showFollowUp = computed(() => businessType.value !== 'commerce');
 const maxButtons = computed(() => config.value.max_suggested_replies ?? 3);
 const changeMaxButtons = delta =>
   set({
@@ -297,7 +295,6 @@ const extrasSummary = computed(() =>
     `${t(`${U}.LINKS_LABEL`)}: ${linksOptions.value
       .find(o => o.value === linksMode.value)
       .label.toLowerCase()}`,
-    showFollowUp.value && followUp.value && t(`${U}.FOLLOW_UP_LABEL`),
     isShopifyConnected.value && productCards.value && t(`${U}.PRODUCTS_LABEL`),
   ]
     .filter(Boolean)
@@ -549,12 +546,6 @@ const extrasSummary = computed(() =>
               class="shrink-0"
             />
           </div>
-          <SettingsSwitchRow
-            v-if="showFollowUp"
-            v-model="followUp"
-            :title="t(`${U}.FOLLOW_UP_LABEL`)"
-            :description="t(`${B}.CARDS.FOLLOW_UP.NOTE`)"
-          />
           <SettingsSwitchRow
             v-if="isShopifyConnected"
             v-model="productCards"

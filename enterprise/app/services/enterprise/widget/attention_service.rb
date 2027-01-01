@@ -59,7 +59,7 @@ module Enterprise::Widget::AttentionService
     Array(@message.content_attributes['items']).flat_map { |item| item.values_at('title', 'value') }.compact.map(&:downcase)
   end
 
-  # When the writer fails, the fixed line goes out instead. Only a reached spending limit keeps the assistant quiet.
+  # When the writer fails, the fixed line goes out instead. A business rule or a reached spending limit keeps the assistant quiet.
   def check_in_content
     writer = Captain::Conversation::CheckInService.new(conversation: @conversation, assistant: @attention_assistant, widget: true)
     writer.payload
@@ -67,7 +67,7 @@ module Enterprise::Widget::AttentionService
     nil
   rescue StandardError => e
     Rails.logger.warn "[Widget][Attention] fixed check-in conversation=#{@conversation.id} error=#{e.class.name}"
-    writer.default_payload
+    writer.fallback_payload
   end
 
   # Take a fresh snapshot on each side of the writer. Scope the reload to the
@@ -99,7 +99,7 @@ module Enterprise::Widget::AttentionService
 
   def permitted_attention?(assistant, kind)
     policy = Captain::ReplyPolicy.new(assistant)
-    return false unless kind == 'question' ? policy.reminder? : policy.optional?
+    return false unless policy.optional?
     return false if Captain::Conversation::AutomationGuard.new(@conversation).limited?
 
     permission = Captain::Leads::ContactPermission.new(@conversation)
@@ -118,14 +118,7 @@ module Enterprise::Widget::AttentionService
       @conversation.account.feature_enabled?('captain_integration_v2') && assistant.config['widget_attention_enabled'] != false
   end
 
-  def attention_delay(assistant, kind)
-    seconds = if kind == 'question'
-                Captain::Behaviour.widget_check_in_awaiting_seconds(assistant)
-              else
-                Captain::Behaviour.widget_check_in_completed_seconds(assistant)
-              end
-    Captain::Reply::Nudge.delay_seconds(seconds, @message.additional_attributes[Captain::Reply::Nudge::KEY])
-  end
+  def attention_delay(assistant, kind) = Captain::Reply::Attention.seconds_before(kind, @message, assistant)
 
   # Not while a human owns the conversation, a lead offer or form is due, or a follow-up is scheduled. An open conversation
   # belongs to the assistant only until a colleague answers.
