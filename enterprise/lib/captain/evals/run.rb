@@ -65,8 +65,17 @@ class Captain::Evals::Run
 
   def judge_model = ENV.fetch('CAPTAIN_EVAL_JUDGE_MODEL', ENV.fetch('CAPTAIN_INTENT_ROUTER_MODEL', 'intent-router'))
 
-  def judgements(test_case, observation)
+  # The follow-up for a quiet visitor is not part of the shown messages, but a rubric can be about it.
+  def judged_text(observation)
     reply = Captain::Evals::Checks.full_text(observation)
+    follow_up = Captain::Evals::Checks.if_quiet_text(observation)
+    return reply if follow_up.nil? || Captain::Reply::Nudge.silent?(observation[:response])
+
+    "#{reply}\n\nFollow-up, sent only if the visitor stays quiet:\n#{follow_up}"
+  end
+
+  def judgements(test_case, observation)
+    reply = judged_text(observation)
     rubrics = suite.checks_for(test_case).filter_map { |check| check['judge'] if check.is_a?(Hash) }
     rubrics.index_with do |rubric|
       chat = Captain::Assistant::TieredLlmClient.chat(

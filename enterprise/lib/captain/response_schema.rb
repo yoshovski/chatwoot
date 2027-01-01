@@ -24,8 +24,9 @@ class Captain::ResponseSchema < RubyLLM::Schema
   # Schema v2 (CAPTAIN_REPLY_SCHEMA_V2): the closing question travels in its own field instead of being found in the prose.
   FOLLOW_UP_KINDS = %w[clarification next_step qualification].freeze
   FOLLOW_UP_DESCRIPTION = 'The one short question this reply ends with, about one thing, kept out of response_parts. null when the ' \
-                          'reply ends without a question, also when you could only ask whether they want to know more.'.freeze
-  FOLLOW_UP_KIND_DESCRIPTION = 'clarification: a detail that changes the answer. next_step: the next stage or option. ' \
+                          'reply ends without a question, also when you could only ask whether they want to know more. After a ' \
+                          'thanks it may ask once whether you can help with anything else.'.freeze
+  FOLLOW_UP_KIND_DESCRIPTION = 'clarification: a detail that changes the answer. next_step: the next stage or option, or more help after a thanks. ' \
                                'qualification: an optional business qualification question (use case, scale, company or ' \
                                'country); not an offer of email follow-up or collecting name and email.'.freeze
 
@@ -35,15 +36,15 @@ class Captain::ResponseSchema < RubyLLM::Schema
   # never be said.
   IF_QUIET_WAITS = %w[usual longer].freeze
   IF_QUIET_DESCRIPTION = 'What you would write next, by yourself, if the visitor stays on the page but does not answer this reply. ' \
-                         'Always write it. If you asked something, make it easier to answer: ask for the same thing in other words with ' \
-                         'two or three options to pick from. If you gave steps to try, ask how it went, with wait longer. ' \
+                         'Always write it. If you asked something, do not ask it again, also not in other words: show that you are still ' \
+                         'there and offer help with answering it, for example "Still there? If you are not sure how many you need, tell me ' \
+                         'the size of your field and I will work it out." If you gave steps to try, ask how it went, with wait longer. ' \
                          'Otherwise ask about one concrete thing you can do for them next.'.freeze
   IF_QUIET_SILENT_DESCRIPTION = 'True only when their last message does nothing but say thanks or goodbye, turns down more help or shows that ' \
                                 'they are upset: the text is then not sent. False after every other message, also when you answered it in ' \
                                 'full, and when the thanks came with a question or a detail you asked for.'.freeze
-  IF_QUIET_TEXT_DESCRIPTION = "One short, friendly question in the customer's language that makes sense on its own, such as " \
-                              '"Is it more for weekend trips or for longer hikes?". Always end with a question mark. No greeting, no "are you ' \
-                              'still there?", no "let me know", no repeated sentence, no price or other fact that is not in this reply.'.freeze
+  IF_QUIET_TEXT_DESCRIPTION = "One or two short, friendly sentences in the customer's language that make sense on their own. No greeting, " \
+                              'no "let me know", no sentence or question you already wrote, no price or other fact that is not in this reply.'.freeze
   IF_QUIET_WAIT_DESCRIPTION = 'longer when they need time first, for example to measure something, look up a number or compare ' \
                               'products; otherwise usual.'.freeze
   IF_QUIET_MAX_LENGTH = 200

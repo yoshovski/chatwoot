@@ -248,6 +248,21 @@ RSpec.describe Captain::Evals::Checks do
     end
   end
 
+  it 'needs a question with min_questions' do
+    expect(check({ 'min_questions' => 1 })).to include(pass: false, detail: 'no question')
+    observation[:messages] = [{ 'content' => "You're welcome! Anything else?", 'content_type' => 'text' }]
+    expect(check({ 'min_questions' => 1 })[:pass]).to be(true)
+  end
+
+  it 'shows the judge the follow-up for a quiet visitor, unless it is not sent' do
+    run = Captain::Evals::Run.new(suite: Captain::Evals::Suite.load('conversation_flow'), repeat: 1)
+    judged = lambda do |stay_silent|
+      run.send(:judged_text, observation.merge(response: { 'if_quiet' => { 'stay_silent' => stay_silent, 'text' => 'Still there?' } }))
+    end
+    expect(judged.call(false)).to include(messages.first, 'stays quiet', 'Still there?')
+    expect(judged.call(true)).to eq(messages.first)
+  end
+
   describe 'max_questions' do
     it 'counts question sentences across bubbles, also when worded differently' do
       messages.replace(['We carry two versions. Which one are you looking for?', 'Which version are you looking for?'])
