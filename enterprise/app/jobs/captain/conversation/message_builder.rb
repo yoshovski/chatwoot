@@ -89,6 +89,8 @@ module Captain::Conversation::MessageBuilder
     if progress && payload.dig(:additional_attributes, :agent_name) == @response['agent_name']
       payload = payload.deep_merge(additional_attributes: { Captain::Conversation::ScenarioProgress::KEY => progress })
     end
+    scenario = { Captain::Conversation::CheckInState::SCENARIO_KEY => replying_agent }
+    payload = payload.deep_merge(additional_attributes: scenario) if scenario_lost?(payload)
     @conversation.messages.create!(
       payload.merge(
         message_type: :outgoing,
@@ -111,6 +113,14 @@ module Captain::Conversation::MessageBuilder
   def normalize_handoff_agent_name!
     return unless @response.is_a?(Hash) && (waiting_for_human? || handoff_active_or_requested?)
 
+    @scenario_agent = @response['agent_name'] || @scenario_agent
     @response['agent_name'] = nil
   end
+
+  # A handoff clears the agent name, and an order card has none. The steps of the scenario may still say when to write again.
+  def scenario_lost?(payload)
+    replying_agent.to_s.start_with?(Captain::Scenario::HANDOFF_KEY_PREFIX) && payload[:additional_attributes].to_h.symbolize_keys[:agent_name].blank?
+  end
+
+  def replying_agent = @scenario_agent || (@response['agent_name'] if @response.is_a?(Hash))
 end

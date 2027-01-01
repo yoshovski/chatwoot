@@ -104,7 +104,7 @@ class Captain::Conversation::CheckInService
     return if @widget && unsuitable_widget_text?(text, history)
 
     { text: text, suggested_replies: bounded_suggestions(output) }
-  rescue JSON::ParserError, Faraday::Error, RubyLLM::Error => e
+  rescue JSON::ParserError, TypeError, Faraday::Error, RubyLLM::Error => e
     Rails.logger.warn "[Captain][CheckIn] fallback conversation=#{@conversation.id} error=#{e.class.name}"
     nil
   end

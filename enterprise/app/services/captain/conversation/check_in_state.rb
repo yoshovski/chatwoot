@@ -7,6 +7,8 @@ class Captain::Conversation::CheckInState
   WIDGET_FOLLOW_UP = 'widget_follow_up'.freeze
   # Set on a check-in sent instead of a lead offer because follow-up wasn't appropriate (for example the visitor declined).
   LEAD_OFFER_SKIPPED_KEY = 'lead_offer_skipped'.freeze
+  # The scenario behind a message that carries no agent name, such as a handoff reply.
+  SCENARIO_KEY = 'captain_scenario_agent'.freeze
 
   def initialize(conversation:, assistant:)
     @conversation = conversation
@@ -103,8 +105,8 @@ class Captain::Conversation::CheckInState
 
   # The scenario that wrote the last reply may say when to write again.
   def scenario_rule
-    reply = public_messages.outgoing.where(sender: @assistant).where.not(content_type: :form).reorder(id: :desc).first
-    name = reply&.additional_attributes.to_h['agent_name']
+    replies = public_messages.outgoing.where(sender: @assistant).where.not(content_type: :form).reorder(id: :desc).limit(5)
+    name = replies.filter_map { |reply| reply.additional_attributes.to_h.values_at(SCENARIO_KEY, 'agent_name').compact.first }.first
     scenario = @assistant.scenarios.enabled.find { |item| item.handoff_key == name } if name.present?
     "This chat follows these steps. Look only for what they say about writing again or waiting: #{scenario.instruction}" if scenario
   end

@@ -27,7 +27,7 @@ class Captain::Conversation::LeadOfferService
     response = Captain::Assistant::TieredLlmClient.generate('lead_offer', @assistant, chat, input)
     output = response.content.is_a?(Hash) ? response.content : JSON.parse(response.content)
     silent?(output) ? :silent : valid_proposal(output)
-  rescue JSON::ParserError, Faraday::Error, RubyLLM::Error => e
+  rescue JSON::ParserError, TypeError, Faraday::Error, RubyLLM::Error => e
     Rails.logger.warn "[Captain][LeadOffer] no_offer conversation=#{@conversation.id} error=#{e.class.name}"
     nil
   end

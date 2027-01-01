@@ -223,7 +223,7 @@ class Captain::Assistant::AgentRunnerService # rubocop:disable Metrics/ClassLeng
       follow_up: Captain::ResponseSchema.v2?(@assistant.account_id),
       contact_form: contact_form_possible?,
       if_quiet: nudge_possible?,
-      usual_wait: Captain::Behaviour.widget_check_in_awaiting_seconds(@assistant)
+      usual_wait: usual_wait
     )
   end
 
@@ -233,6 +233,11 @@ class Captain::Assistant::AgentRunnerService # rubocop:disable Metrics/ClassLeng
 
     @contact_form_possible = !reply_suggestion? && website_chat? && waiting_for_human? &&
                              Captain::Conversation::ContactCaptureService.new(conversation: @conversation, assistant: @assistant).may_show_form_again?
+  end
+
+  # The shorter of the two, so that "longer" never promises more time than a visitor gets.
+  def usual_wait
+    [Captain::Behaviour.widget_check_in_awaiting_seconds(@assistant), Captain::Behaviour.widget_check_in_completed_seconds(@assistant)].min
   end
 
   # Part of schema v2, and only where it can be shown: a website chat, also while the visitor waits for a colleague.

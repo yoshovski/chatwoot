@@ -100,12 +100,22 @@ RSpec.describe Captain::Conversation::CheckInService do
     it 'knows the steps of the scenario that wrote the last reply' do
       scenario = create(:captain_scenario, assistant: assistant, account: account, enabled: true, instruction: 'After the quote, do not write again.')
       last = conversation.messages.outgoing.last
-      last.update!(additional_attributes: last.additional_attributes.merge('agent_name' => scenario.handoff_key))
       allow(Captain::Assistant::TieredLlmClient).to receive(:generate).and_return(reply({ 'stay_silent' => true, 'text' => '' }))
 
+      # A handoff reply keeps the scenario under its own key.
+      %w[agent_name captain_scenario_agent].each do |key|
+        last.update!(additional_attributes: { key => scenario.handoff_key })
+        writer = described_class.new(conversation: conversation, assistant: assistant)
+        expect(writer.payload).to be_nil
+        expect(writer).to be_silenced
+      end
+      expect(chat).to have_received(:with_instructions).with(include('After the quote, do not write again.')).twice
+    end
+
+    it 'counts an answer without content as a failed call' do
+      allow(Captain::Assistant::TieredLlmClient).to receive(:generate).and_return(reply(nil))
       expect(service.payload).to be_nil
-      expect(service).to be_silenced
-      expect(chat).to have_received(:with_instructions).with(include('After the quote, do not write again.'))
+      expect(service).not_to be_silenced
     end
 
     it 'always sends what the business scheduled itself' do
