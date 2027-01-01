@@ -2,16 +2,15 @@
 // captain_reply_id and captain_reveal_offset_ms (counted from the arrival of the reply's first bubble); a bubble is
 // held until its offset passed, in order, while a local typing bubble shows. Everything held is revealed at once when
 // the visitor writes, another message arrives or the widget reopens. History from the API is never paced.
-export const REVEAL_CAP_MS = 15000;
+// One pause is never longer than the server's longest (Captain::Behaviour::REPLY_PAUSE_MAX_MS), however late an answer
+// comes after its welcome.
+export const REVEAL_CAP_MS = 2500;
 
 const pacingOf = message => {
   const attributes = message.additional_attributes || {};
   return {
     replyId: attributes.captain_reply_id,
-    offset: Math.min(
-      Number(attributes.captain_reveal_offset_ms) || 0,
-      REVEAL_CAP_MS
-    ),
+    offset: Number(attributes.captain_reveal_offset_ms) || 0,
   };
 };
 
@@ -68,10 +67,17 @@ export const createReplyPacer = ({
       reveal(message);
       return;
     }
-    if (replyId !== current?.replyId) current = { replyId, startedAt: now() };
+    // The first bubble this page gets may be a later one of its reply, for example after a page change.
+    if (replyId !== current?.replyId) {
+      const startedAt = now() + Math.min(offset, REVEAL_CAP_MS) - offset;
+      current = { replyId, startedAt };
+    }
 
-    const last = pending[pending.length - 1];
-    const revealAt = Math.max(current.startedAt + offset, last?.revealAt || 0);
+    const earliest = pending[pending.length - 1]?.revealAt || now();
+    const revealAt = Math.min(
+      Math.max(current.startedAt + offset, earliest),
+      earliest + REVEAL_CAP_MS
+    );
     if (!pending.length && revealAt <= now()) {
       reveal(message);
       return;

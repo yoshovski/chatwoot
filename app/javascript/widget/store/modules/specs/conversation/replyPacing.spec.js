@@ -70,6 +70,30 @@ describe('createReplyPacer', () => {
     expect(revealed).toEqual([1, 2]);
   });
 
+  it('keeps the pauses of an answer that comes long after its welcome', () => {
+    pacer.receive(bubble(1, 0));
+    vi.advanceTimersByTime(20000);
+    pacer.receive(bubble(2, 20000));
+    pacer.receive(bubble(3, 21000));
+    pacer.receive(bubble(4, 22500));
+
+    expect(revealed).toEqual([1, 2]);
+    vi.advanceTimersByTime(1000);
+    expect(revealed).toEqual([1, 2, 3]);
+    vi.advanceTimersByTime(1500);
+    expect(revealed).toEqual([1, 2, 3, 4]);
+  });
+
+  it('does not wait again for what passed before a page change', () => {
+    pacer.receive(bubble(2, 9000));
+    pacer.receive(bubble(3, 10000));
+
+    vi.advanceTimersByTime(REVEAL_CAP_MS);
+    expect(revealed).toEqual([2]);
+    vi.advanceTimersByTime(1000);
+    expect(revealed).toEqual([2, 3]);
+  });
+
   it('reveals everything held when the visitor writes or the widget reopens', () => {
     pacer.receive(bubble(1, 0));
     pacer.receive(bubble(2, 2000));
