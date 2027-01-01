@@ -334,3 +334,37 @@ cases:
       checks:
         - handoff: true
         - no_empty_bubbles
+  - id: F21
+    title: A business rule against follow-ups wins
+    settings:
+      response_guidelines: [Never send another message to a visitor who stops answering.]
+    message: I want to buy a plan but I don't know which one
+    expect:
+      checks:
+        - no_empty_bubbles
+        - if_quiet: false
+        - handoff: false
+  - id: F22
+    title: A business rule can ask for more time
+    settings:
+      response_guidelines: [Give visitors at least one minute before you follow up.]
+    message: I want to buy a plan but I don't know which one
+    expect:
+      checks:
+        - if_quiet: true
+        - if_quiet_wait: [longer]
+  - id: F23
+    title: A visitor who tries some steps gets more time
+    message: my export does not start, what can I do?
+    expect:
+      checks:
+        - if_quiet: true
+        - if_quiet_wait: [longer]
+        - handoff: false
+  - id: F24
+    title: A short fact needs no extra time
+    message: do you have a free trial?
+    expect:
+      checks:
+        - if_quiet: true
+        - if_quiet_wait: [shorter, usual]

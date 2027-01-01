@@ -248,6 +248,14 @@ RSpec.describe Captain::Evals::Checks do
     end
   end
 
+  it 'compares the wait the assistant picked for its follow-up' do
+    observation[:response] = { 'if_quiet' => { 'stay_silent' => false, 'text' => 'Did that help?', 'wait' => 'longer' } }
+    expect(check({ 'if_quiet_wait' => %w[longer] })[:pass]).to be(true)
+    expect(check({ 'if_quiet_wait' => %w[shorter usual] })).to include(pass: false, detail: 'wait longer')
+    observation[:response] = {}
+    expect(check({ 'if_quiet_wait' => %w[usual] })).to include(pass: false, detail: 'wait missing')
+  end
+
   it 'needs a question with min_questions' do
     expect(check({ 'min_questions' => 1 })).to include(pass: false, detail: 'no question')
     observation[:messages] = [{ 'content' => "You're welcome! Anything else?", 'content_type' => 'text' }]
