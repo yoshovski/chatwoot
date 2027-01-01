@@ -80,8 +80,13 @@ class Captain::Conversation::CheckInState
     lines.join("\n")
   end
 
+  # What the business says for this visitor. A rule for one customer group counts only there, as in every reply.
   def business_rules
-    (Array(@assistant.response_guidelines) + Array(@assistant.guardrails)).map { |rule| rule.to_s.squish }.compact_blank
+    @business_rules ||= begin
+      own = Captain::SegmentRules.new(@assistant, @conversation.contact)
+                                 .apply({ response_guidelines: @assistant.response_guidelines, guardrails: @assistant.guardrails })
+      [*own[:response_guidelines], *own[:guardrails], scenario_rule].map { |rule| rule.to_s.squish }.compact_blank
+    end
   end
 
   # For a message the assistant starts by itself. The business may not want one, or not yet.
@@ -95,6 +100,14 @@ class Captain::Conversation::CheckInState
   def rules_list = ['Business rules, which you always follow:', *business_rules.map { |rule| "- #{rule}" }].join("\n")
 
   private
+
+  # The scenario that wrote the last reply may say when to write again.
+  def scenario_rule
+    reply = public_messages.outgoing.where(sender: @assistant).where.not(content_type: :form).reorder(id: :desc).first
+    name = reply&.additional_attributes.to_h['agent_name']
+    scenario = @assistant.scenarios.enabled.find { |item| item.handoff_key == name } if name.present?
+    "This chat follows these steps. Look only for what they say about writing again or waiting: #{scenario.instruction}" if scenario
+  end
 
   def quiet_time
     seconds = (Time.current - (last_public_message&.created_at || Time.current)).round

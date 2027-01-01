@@ -448,7 +448,7 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
       record_v2_declared_handoff(source: source)
       send_out_of_office_message_if_applicable
       # A custom message says that the assistant had no answer.
-      trigger_handoff_contact_form(follow_up: custom_message.blank? && form_follow_up?)
+      trigger_handoff_contact_form(follow_up: custom_message.blank? && form_follow_up)
       apply_v2_reply_labels(handed_off: true, answer: @handoff_message&.content)
     end
 
@@ -603,7 +603,7 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
     ).apply_extras!
   end
 
-  def trigger_handoff_contact_form(follow_up: form_follow_up?)
+  def trigger_handoff_contact_form(follow_up: form_follow_up)
     return if @run_result&.context&.dig(:state, :lead_intake_needs_review)
 
     Captain::Conversation::HandoffService.new(
@@ -613,10 +613,10 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
   end
 
   # A visitor who leaves the form empty hears from the assistant once more, unless it said goodbye or could not answer at all.
-  def form_follow_up?
+  def form_follow_up
     return false if legacy_v1_handoff_token? || @response['error'] || @response['action_source'] == 'error'
 
-    !Captain::Reply::Nudge.silent?(@response)
+    !Captain::Reply::Nudge.silent?(@response) && (Captain::Reply::Nudge.wait_of(@response) || true)
   end
 
   # The model asks for the form, or promises a colleague although one is awaited already. "Could you try asking that another
@@ -631,7 +631,7 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
 
   def show_contact_form_again
     contact_capture_service.show_form_again!(triggering_message: responding_to_customer_message, locale: reply_locale,
-                                             follow_up: form_follow_up?)
+                                             follow_up: form_follow_up)
   end
 
   def contact_capture_service

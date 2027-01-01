@@ -38,6 +38,11 @@ module Captain::Reply::Nudge
     response.dig('if_quiet', 'wait') if response.is_a?(Hash) && response['if_quiet'].is_a?(Hash)
   end
 
+  # For a reply that changed after it was written: its follow-up no longer fits, the decision and the wait still do.
+  def self.drop_text!(output)
+    output['if_quiet'] = output['if_quiet'].except('text') if output['if_quiet'].is_a?(Hash)
+  end
+
   def self.text_of(message) = message.additional_attributes.to_h.dig(KEY, 'text').presence
 
   def self.delay_seconds(seconds, wait)

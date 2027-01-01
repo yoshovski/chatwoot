@@ -50,7 +50,7 @@ RSpec.describe Captain::Conversation::CheckInRunner do
   end
 
   it 'asks only once per quiet period when a business rule keeps the assistant silent' do
-    writer = instance_double(Captain::Conversation::CheckInService, payload: nil)
+    writer = instance_double(Captain::Conversation::CheckInService, payload: nil, silenced?: true)
     allow(Captain::Conversation::CheckInService).to receive(:new).and_return(writer)
     quiet_exchange
 
@@ -58,6 +58,15 @@ RSpec.describe Captain::Conversation::CheckInRunner do
     expect(described_class.new(inbox: inbox, assistant: assistant).perform).to be_empty
     expect(writer).to have_received(:payload).once
     expect(check_ins).to be_empty
+  end
+
+  it 'tries again after a failed call, but not forever' do
+    writer = instance_double(Captain::Conversation::CheckInService, payload: nil, silenced?: false)
+    allow(Captain::Conversation::CheckInService).to receive(:new).and_return(writer)
+    quiet_exchange
+
+    5.times { expect(described_class.new(inbox: inbox, assistant: assistant).perform).to be_empty }
+    expect(writer).to have_received(:payload).exactly(3).times
   end
 
   it 'never repeats a question that still waits for an answer' do
@@ -298,10 +307,9 @@ RSpec.describe Captain::Conversation::CheckInRunner do
     end
 
     it 'does not wait for an offer that a business rule stopped' do
-      allow(offer_service).to receive(:proposal).and_return(nil)
-      allow(Captain::Conversation::CheckInService).to receive(:new)
-        .and_return(instance_double(Captain::Conversation::CheckInService, payload: nil))
+      allow(offer_service).to receive(:proposal).and_return(:silent)
       expect(runner.perform).to be_empty
+      expect(Captain::Conversation::CheckInService).not_to have_received(:new)
       expect(described_class.awaiting_lead_offer?(conversation, assistant)).to be(false)
     end
 

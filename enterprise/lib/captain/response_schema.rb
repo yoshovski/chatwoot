@@ -43,14 +43,14 @@ class Captain::ResponseSchema < RubyLLM::Schema
                          'Otherwise ask about one concrete thing you can do for them next.'.freeze
   IF_QUIET_SILENT_DESCRIPTION = 'True only when their last message does nothing but say thanks or goodbye, turns down more help or shows that ' \
                                 'they are upset, or when a business rule or scenario step says not to message a visitor who went quiet, or ' \
-                                'to wait longer than a minute and a half: the text is then not sent. ' \
+                                'to wait longer than %<longer>d seconds: the text is then not sent. ' \
                                 'False after every other message, also when you answered it in ' \
                                 'full, and when the thanks came with a question or a detail you asked for.'.freeze
   IF_QUIET_TEXT_DESCRIPTION = "One or two short, friendly sentences in the customer's language that make sense on their own. No greeting, " \
                               'no "let me know", no sentence or question you already wrote, no price or other fact that is not in this reply.'.freeze
-  IF_QUIET_WAIT_DESCRIPTION = 'How long to leave them in peace first. shorter (about 20 seconds): your question takes one word or one tap ' \
-                              'to answer, such as a yes, a colour or a button. usual (about half a minute): most replies. longer (about a ' \
-                              'minute and a half): they need time first, for example to measure something, look up a number, try some ' \
+  IF_QUIET_WAIT_DESCRIPTION = 'How long to leave them in peace first. shorter (about %<shorter>d seconds): your question takes one word or one tap ' \
+                              'to answer, such as a yes, a colour or a button. usual (about %<usual>d seconds): most replies. longer ' \
+                              '(about %<longer>d seconds): they need time first, for example to measure something, look up a number, try some ' \
                               'steps or compare products, or a business rule or scenario step asks you to wait.'.freeze
   IF_QUIET_MAX_LENGTH = 200
 
@@ -83,13 +83,15 @@ class Captain::ResponseSchema < RubyLLM::Schema
   # follow_up (schema v2: the closing question as a field; replaces lead_qualification_question),
   # contact_form (a colleague is awaited and the visitor's email is missing) and
   # if_quiet (schema v2 on the website chat: the follow-up for a visitor who does not answer).
-  def self.for(max_suggested_replies: 3, **options)
+  # usual_wait: the seconds after which this agent usually follows up, so the model knows what its choice means.
+  def self.for(max_suggested_replies: 3, usual_wait: nil, **options)
     flags = SCHEMA_OPTIONS.index_with { |key| options[key] == true }
     return self if flags.values.none?
 
     limit = (max_suggested_replies || 3).to_i.clamp(1, 5)
     @schema_cache ||= {}
-    @schema_cache[[limit, flags]] ||= build_schema(limit: limit, **flags)
+    usual_wait ||= Captain::Behaviour::WIDGET_CHECK_IN_AWAITING_ANSWER_SECONDS
+    @schema_cache[[limit, flags, usual_wait]] ||= build_schema(limit: limit, **flags, if_quiet: (usual_wait if flags[:if_quiet]))
   end
 
   # The welcome is declared first so the model writes it before the answer instead of copying the answer's opener.
@@ -116,11 +118,11 @@ class Captain::ResponseSchema < RubyLLM::Schema
   end
 
   # What follows the answer. if_quiet comes last: the model writes it knowing the whole reply.
-  def self.define_extras(builder, suggestions:, product_cards:, contact_form: false, if_quiet: false)
+  def self.define_extras(builder, suggestions:, product_cards:, contact_form: false, if_quiet: nil)
     define_suggested_replies(builder, suggestions) if suggestions
     define_product_handles(builder) if product_cards
     builder.boolean :show_contact_form, description: SHOW_CONTACT_FORM_DESCRIPTION if contact_form
-    define_if_quiet(builder) if if_quiet
+    define_if_quiet(builder, if_quiet) if if_quiet
   end
 
   def self.response_parts_description(welcome: false)
@@ -157,11 +159,13 @@ class Captain::ResponseSchema < RubyLLM::Schema
     end
   end
 
-  def self.define_if_quiet(builder)
+  def self.define_if_quiet(builder, usual_wait)
+    seconds = IF_QUIET_WAITS.to_h { |wait| [wait.to_sym, Captain::Reply::Nudge.delay_seconds(usual_wait, wait)] }
+    silent, wait = [IF_QUIET_SILENT_DESCRIPTION, IF_QUIET_WAIT_DESCRIPTION].map { |text| format(text, **seconds) }
     builder.object :if_quiet, description: IF_QUIET_DESCRIPTION do
-      boolean :stay_silent, description: Captain::ResponseSchema::IF_QUIET_SILENT_DESCRIPTION
+      boolean :stay_silent, description: silent
       string :text, description: Captain::ResponseSchema::IF_QUIET_TEXT_DESCRIPTION, min_length: 1
-      string :wait, enum: Captain::ResponseSchema::IF_QUIET_WAITS, description: Captain::ResponseSchema::IF_QUIET_WAIT_DESCRIPTION
+      string :wait, enum: Captain::ResponseSchema::IF_QUIET_WAITS, description: wait
     end
   end
 

@@ -23,9 +23,9 @@ module Captain::Reply::Attention
   end
 
   # For the contact form below a handoff. The visitor may leave it empty, so it can be followed like a complete answer.
-  def self.after_contact_form(assistant)
+  def self.after_contact_form(assistant, wait = nil)
     { INTENT_KEY => permitted_intent('answer_complete', Captain::ReplyPolicy.new(assistant)),
-      DELAYS_KEY => delays(assistant, nil), 'captain_reply_final' => true }
+      DELAYS_KEY => delays(assistant, wait), 'captain_reply_final' => true }
   end
 
   # The wait was decided together with the reply. A message without one gets the usual wait.

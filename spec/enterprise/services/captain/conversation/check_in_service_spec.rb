@@ -77,6 +77,7 @@ RSpec.describe Captain::Conversation::CheckInService do
 
       allow(Captain::Assistant::TieredLlmClient).to receive(:generate).and_raise(Faraday::TimeoutError)
       expect(service.payload).to be_nil
+      expect(service).not_to be_silenced
     end
 
     it 'still sends the fixed line when the rules allow a message but its text is unusable' do
@@ -84,11 +85,36 @@ RSpec.describe Captain::Conversation::CheckInService do
       expect(service.perform).to eq('Is there anything else I can help you with?')
     end
 
+    it 'leaves out a rule for a customer group the visitor is not in' do
+      segment = create(:custom_filter, account: account, filter_type: :contact, user: create(:user, account: account), query: {
+                         payload: [{ attribute_key: 'email', filter_operator: 'equal_to', values: ['vip@example.com'], query_operator: nil }]
+                       })
+      rule = 'Never message a visitor who went quiet.'
+      assistant.update!(config: assistant.config.merge('rule_segments' => { 'response_guidelines' => { rule => "custom:#{segment.id}" } }))
+      allow(Captain::Assistant::TieredLlmClient).to receive(:generate).and_return(reply({ 'stay_silent' => false, 'text' => 'Need a hand?' }))
+
+      service.perform
+      expect(chat).to have_received(:with_instructions).with(include('- No medical advice.').and(satisfy { |text| text.exclude?(rule) }))
+    end
+
+    it 'knows the steps of the scenario that wrote the last reply' do
+      scenario = create(:captain_scenario, assistant: assistant, account: account, enabled: true, instruction: 'After the quote, do not write again.')
+      last = conversation.messages.outgoing.last
+      last.update!(additional_attributes: last.additional_attributes.merge('agent_name' => scenario.handoff_key))
+      allow(Captain::Assistant::TieredLlmClient).to receive(:generate).and_return(reply({ 'stay_silent' => true, 'text' => '' }))
+
+      expect(service.payload).to be_nil
+      expect(service).to be_silenced
+      expect(chat).to have_received(:with_instructions).with(include('After the quote, do not write again.'))
+    end
+
     it 'always sends what the business scheduled itself' do
       scheduled = described_class.new(conversation: conversation, assistant: assistant, brief: 'Ask if the plan comparison helped')
-      allow(Captain::Assistant::TieredLlmClient).to receive(:generate).and_return(reply({ 'stay_silent' => true, 'text' => 'Did it help?' }))
+      allow(Captain::Assistant::TieredLlmClient).to receive(:generate).and_return(reply({ 'text' => 'Did it help?' }))
 
       expect(scheduled.perform).to eq('Did it help?')
+      expect(chat).to have_received(:with_schema).with(satisfy { |schema| schema[:schema][:properties].keys.map(&:to_s).exclude?('stay_silent') })
+      expect(chat).to have_received(:with_instructions).with(include('scheduled this message itself'))
       expect(chat).to have_received(:with_instructions).with(include('- No medical advice.').and(satisfy { |text| text.exclude?('set stay_silent') }))
     end
   end

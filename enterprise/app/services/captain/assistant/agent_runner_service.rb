@@ -222,7 +222,8 @@ class Captain::Assistant::AgentRunnerService # rubocop:disable Metrics/ClassLeng
       welcome: ai_welcome?,
       follow_up: Captain::ResponseSchema.v2?(@assistant.account_id),
       contact_form: contact_form_possible?,
-      if_quiet: nudge_possible?
+      if_quiet: nudge_possible?,
+      usual_wait: Captain::Behaviour.widget_check_in_awaiting_seconds(@assistant)
     )
   end
 

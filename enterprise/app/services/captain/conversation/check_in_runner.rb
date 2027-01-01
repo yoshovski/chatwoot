@@ -1,6 +1,8 @@
 # Sends one check-in per quiet period to pending conversations where the agent spoke last.
 # Runs from the resolution job before auto-resolve, also when auto-resolve is off. All state comes from messages.
 class Captain::Conversation::CheckInRunner
+  MAX_FAILURES = 3
+
   def initialize(inbox:, assistant:)
     @inbox = inbox
     @assistant = assistant
@@ -42,7 +44,9 @@ class Captain::Conversation::CheckInRunner
 
     # A prospect's first check-in is a lead offer; when follow-up isn't appropriate, a plain check-in marks the offer skipped.
     if state.lead_guard?
-      return emitted(conversation, Captain::Conversation::CheckInState::LEAD_OFFER) if offer_lead(conversation)
+      offer = offer_lead(conversation)
+      return :silent if offer == :silent
+      return emitted(conversation, Captain::Conversation::CheckInState::LEAD_OFFER) if offer
 
       lead_offer_skipped = true
     end
@@ -88,14 +92,15 @@ class Captain::Conversation::CheckInRunner
   def offer_lead(conversation)
     service = Captain::Conversation::LeadOfferService.new(conversation: conversation, assistant: @assistant)
     proposal = service.proposal
-    return false unless proposal
+    return proposal unless proposal.is_a?(Hash)
 
     post_locked(conversation) { service.deliver!(proposal) if check_in_state(conversation).lead_guard? }.present?
   end
 
   def post_check_in(conversation, lead_offer_skipped:)
-    payload = check_in_message_payload(conversation, lead_offer_skipped: lead_offer_skipped)
-    return :silent unless payload
+    writer = Captain::Conversation::CheckInService.new(conversation: conversation, assistant: @assistant)
+    payload = check_in_message_payload(writer, lead_offer_skipped: lead_offer_skipped)
+    return writer.silenced? || failed_too_often?(conversation) ? :silent : false unless payload
 
     message = post_locked(conversation) do
       conversation.messages.create!(payload.merge(account_id: conversation.account_id, inbox_id: conversation.inbox_id,
@@ -104,8 +109,15 @@ class Captain::Conversation::CheckInRunner
     message ? emitted(conversation, Captain::Conversation::CheckInState::CHECK_IN) : false
   end
 
-  def check_in_message_payload(conversation, lead_offer_skipped:)
-    service = Captain::Conversation::CheckInService.new(conversation: conversation, assistant: @assistant)
+  # A failed call decided nothing about the rules, so later runs try again, a few times at most.
+  def failed_too_often?(conversation)
+    key = "captain:check_in_failures:#{conversation.id}:#{check_in_state(conversation).last_public_message.id}"
+    failures = Redis::Alfred.incr(key)
+    Redis::Alfred.expire(key, 1.day.to_i)
+    failures >= MAX_FAILURES
+  end
+
+  def check_in_message_payload(service, lead_offer_skipped:)
     data = service.respond_to?(:payload) ? service.payload : { text: service.perform, suggested_replies: [] }
     return unless data
 

@@ -694,10 +694,10 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
         expect(mock_runner).not_to have_received(:run).with(include('help.example.com'), any_args)
       end
 
-      it 'leaves the old follow-up behind, but not the decision to stay silent' do
-        mock_result.output['if_quiet'] = { 'stay_silent' => true, 'text' => 'Anything else?', 'wait' => 'usual' }
+      it 'leaves the old follow-up behind, but not the decision to stay silent or how long to wait' do
+        mock_result.output['if_quiet'] = { 'stay_silent' => true, 'text' => 'Anything else?', 'wait' => 'longer' }
 
-        expect(service.generate_response(message_history: message_history)['if_quiet']).to eq('stay_silent' => true)
+        expect(service.generate_response(message_history: message_history)['if_quiet']).to eq('stay_silent' => true, 'wait' => 'longer')
       end
 
       it 'rejects a rewrite that changes the response part citation order' do
