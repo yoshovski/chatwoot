@@ -62,16 +62,49 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
   def handle_current_turn(message)
     return :stale if newer_customer_message_arrived? || !may_reply?
 
-    customer_text = message&.selected_option_text.presence || message&.content
-    reason = Captain::ReplyPolicy.new(@assistant).priority_reason(customer_text)
+    reason = Captain::ReplyPolicy.new(@assistant).priority_reason(visitor_text(message))
+    return answer_request_while_waiting if reason == 'customer_request' && assistant_explains_wait?(message)
     return priority_handoff(reason) if reason
     return pause_automation if @guard.limited?
 
     generate_response_with_v2
   end
 
+  def visitor_text(message) = message&.selected_option_text.presence || message&.content
+
+  # A colleague was asked already, so the assistant can say so in its own words. What a rule keeps from it, or a paused
+  # assistant, still gets the fixed message: a request for a person never stays without an answer.
+  def assistant_explains_wait?(message)
+    delegate_ownership_service.waiting? && !@guard.limited? && !Captain::ReplyPolicy.new(@assistant).restricted?(visitor_text(message))
+  end
+
+  def answer_request_while_waiting
+    # A failed first attempt already sent the fixed message.
+    return if executions > 1
+
+    @person_requested = true
+    @reply_before_request = last_public_reply_id
+    generate_response_with_v2
+    confirm_unanswered_request if @guard.active?
+  end
+
+  # The answer failed, was empty, had to be withheld or went over the spending limit. A colleague may have taken over meanwhile.
+  def confirm_unanswered_request
+    @conversation.reload
+    # The early welcome is no answer. Only the website has one; elsewhere the greeting is part of the answer.
+    welcome = Captain::Reply::EarlyWelcome.posted_after(@conversation, responding_to_customer_message) if inbox.web_widget?
+    return unless [@reply_before_request, welcome&.id].include?(last_public_reply_id)
+    return if !may_reply? || newer_customer_message_arrived?
+
+    confirm_requested_handoff(again: true)
+  end
+
+  def last_public_reply_id = @conversation.messages.outgoing.where(private: false).maximum(:id)
+
   def pause_automation
     return unless @guard.pause! && may_reply? && !newer_customer_message_arrived?
+    # "You can ask for a human" is no answer to someone who just did.
+    return if @person_requested
 
     locale = reply_locale || Captain::Conversation::CustomerLocale.resolve(conversation: @conversation, assistant: @assistant)
     text = Captain::Conversation::CustomerLocale.translate('conversations.captain.automation_paused',
@@ -122,7 +155,8 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
 
   # Explicit requests bypass all model calls, including the handoff summary and lead classifier.
   def priority_handoff(reason)
-    return if delegate_ownership_service.waiting? || newer_customer_message_arrived?
+    return if newer_customer_message_arrived?
+    return confirm_requested_handoff(again: true) if delegate_ownership_service.waiting?
     return create_outgoing_message(handoff_policy.keep_message) if handoff_policy.keep?
 
     state = { conversation: { id: @conversation.id }, priority_handoff: true, responding_to_message_id: @responding_to_message_id }
@@ -143,13 +177,15 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
     end
   end
 
-  def confirm_requested_handoff
+  # again: a colleague is awaited already, so the form comes back only within its limits and not after a refusal.
+  def confirm_requested_handoff(again: false)
     Captain::Conversation::CustomerLocale.record(@conversation, @responding_to_message_id, visitor_locale)
     create_handoff_message(preserve_waiting_since: true)
     # On the website nobody can answer a visitor who leaves without an address. An open lead form asks for it already.
     return if !inbox.web_widget? || Captain::Leads::FollowupFormService.new(@assistant, @conversation).pending?
+    return trigger_handoff_contact_form(follow_up: true) unless again
 
-    trigger_handoff_contact_form(follow_up: true)
+    contact_capture_service.show_form_again!(triggering_message: responding_to_customer_message, locale: visitor_locale, follow_up: true)
   end
 
   def generate_response_with_v2
@@ -173,9 +209,15 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
     return if !completed_handoff && (@v2_response_discarded || newer_customer_message_arrived?)
 
     Captain::Conversation::CustomerLocale.record(@conversation, @responding_to_message_id, reply_locale) unless @v2_response_discarded
-    return if !completed_handoff && reply_language_unavailable?
+    return if !completed_handoff && reply_withheld?
 
     process_response
+  end
+
+  # A request for a person gets the fixed message about the colleague, not "Could you try asking that another way?" or the
+  # message for an empty answer.
+  def reply_withheld?
+    reply_language_unavailable? || (@person_requested && (@response['reply_replaced'] || handoff_detector.empty_response?))
   end
 
   def reply_language_unavailable?
@@ -248,6 +290,9 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
   end
 
   def process_v1_handoff_while_waiting
+    # Gets the fixed message with the form below it instead.
+    return if @person_requested && legacy_v1_handoff_token?
+
     trigger_handoff_contact_form
     # The handoff token (also what a failed V2 run returns) is internal. The
     # conversation is already waiting for a human, so post nothing for it.
@@ -512,6 +557,7 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
   end
 
   def process_error_handoff
+    return confirm_unanswered_request if @person_requested
     return unless conversation_pending? && !handoff_policy.keep?
     return if stale_failure?
 

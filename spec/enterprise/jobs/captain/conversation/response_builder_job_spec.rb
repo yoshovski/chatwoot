@@ -59,6 +59,154 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
         expect(form.additional_attributes).to include('captain_attention_intent' => 'answer_complete')
       end
 
+      context 'when a colleague was asked already' do
+        before do
+          assistant.update!(config: assistant.config.merge('continue_while_waiting' => true))
+          conversation.update!(status: :open)
+        end
+
+        # A new conversation of an AI inbox starts as pending, whatever status it is created with.
+        def another_waiting_conversation
+          create(:conversation, account: account, inbox: inbox).tap do |waiting|
+            waiting.update!(status: :open)
+            waiting.contact.update!(email: nil)
+          end
+        end
+
+        it 'lets the assistant answer instead of staying silent' do
+          described_class.perform_now(conversation, assistant, responding_to_message.id)
+
+          expect(public_replies.pluck(:content)).to eq(['Hey, welcome to Captain V2'])
+        end
+
+        it 'repeats the fixed message when the assistant is paused or a rule keeps it from answering' do
+          assistant.update!(config: assistant.config.merge('reply_policy' => { 'transfer_phrases' => ['licence dispute'] }))
+          responding_to_message.update!(content: 'What about my licence dispute?')
+          expect(Captain::Assistant::AgentRunnerService).not_to receive(:new)
+          described_class.perform_now(conversation, assistant, responding_to_message.id)
+          expect(public_replies.first.content).to eq(I18n.t('conversations.captain.handoff'))
+
+          paused = another_waiting_conversation
+          Captain::Conversation::AutomationGuard.new(paused).pause!
+          request = create(:message, conversation: paused, account: account, inbox: inbox, message_type: :incoming, sender: paused.contact,
+                                     content: 'Let me talk to a human, please.')
+          described_class.perform_now(paused, assistant, request.id)
+          expect(public_replies(paused).first.content).to eq(I18n.t('conversations.captain.handoff'))
+        end
+
+        it 'keeps a restricted topic from the assistant, also when they ask for a person about it' do
+          assistant.update!(config: assistant.config.merge('reply_policy' => { 'transfer_phrases' => ['licence dispute'] }))
+          responding_to_message.update!(content: 'Let me talk to a human about my licence dispute')
+          expect(Captain::Assistant::AgentRunnerService).not_to receive(:new)
+          described_class.perform_now(conversation, assistant, responding_to_message.id)
+
+          expect(public_replies.first.content).to eq(I18n.t('conversations.captain.handoff'))
+        end
+
+        it 'sends the fixed message when the answer fails, is empty or is not allowed to be sent' do
+          failures = [
+            -> { { 'response' => 'conversation_handoff', 'error' => true, 'error_reason' => 'timeout' } },
+            -> { { 'response' => '', 'response_parts' => [] } },
+            -> { { 'response' => 'Could you try asking that another way?', 'reply_replaced' => true } },
+            -> { raise StandardError, 'provider down' }
+          ]
+          failures.each do |failure|
+            waiting = another_waiting_conversation
+            request = create(:message, conversation: waiting, account: account, inbox: inbox, message_type: :incoming, sender: waiting.contact,
+                                       content: 'Let me talk to a human, please.')
+            allow(mock_agent_runner_service).to receive(:generate_response) { failure.call }
+            described_class.perform_now(waiting, assistant, request.id)
+
+            expect(public_replies(waiting).pluck(:content_type)).to eq(%w[text form])
+            expect(public_replies(waiting).first.content).to eq(I18n.t('conversations.captain.handoff'))
+          end
+        end
+
+        it 'does not take the early welcome for an answer' do
+          allow(mock_agent_runner_service).to receive(:generate_response) do
+            Captain::Reply::EarlyWelcome.post(assistant: assistant, conversation: conversation, text: 'Hi, welcome!',
+                                              responding_to_message_id: responding_to_message.id)
+            { 'response' => 'conversation_handoff', 'error' => true, 'error_reason' => 'timeout' }
+          end
+          described_class.perform_now(conversation, assistant, responding_to_message.id)
+
+          expect(public_replies.pluck(:content).first(2)).to eq(['Hi, welcome!', I18n.t('conversations.captain.handoff')])
+        end
+
+        it 'sends no second message on a channel where the greeting is part of the answer' do
+          elsewhere = create(:conversation, account: account, inbox: create(:channel_api, account: account).inbox)
+          create(:captain_inbox, inbox: elsewhere.inbox, captain_assistant: assistant)
+          elsewhere.update!(status: :open)
+          request = create(:message, conversation: elsewhere, account: account, inbox: elsewhere.inbox, message_type: :incoming,
+                                     sender: elsewhere.contact, content: 'Let me talk to a human, please.')
+          allow(mock_agent_runner_service).to receive(:generate_response)
+            .and_return({ 'welcome' => 'Hi!', 'response' => 'The team knows and will write here.',
+                          'response_parts' => [{ 'text' => 'The team knows and will write here.', 'citation_indexes' => [] }] })
+          described_class.perform_now(elsewhere, assistant, request.id)
+
+          expect(public_replies(elsewhere).count).to eq(1)
+          expect(public_replies(elsewhere).first.additional_attributes['captain_segment_kinds']).to include('greeting')
+        end
+
+        it 'names the colleague instead of an answer that claims something was sent' do
+          allow(mock_agent_runner_service).to receive(:generate_response).and_return({ 'response' => "I've sent your request to the team." })
+          described_class.perform_now(conversation, assistant, responding_to_message.id)
+
+          expect(public_replies.pluck(:content)).to eq([I18n.t('conversations.captain.handoff')])
+        end
+
+        it 'stays silent when a colleague takes over or closes the chat while the answer fails' do
+          [->(chat) { chat.add_labels(['human-active']) }, ->(chat) { chat.update!(status: :resolved) }].each do |step_in|
+            waiting = another_waiting_conversation
+            request = create(:message, conversation: waiting, account: account, inbox: inbox, message_type: :incoming, sender: waiting.contact,
+                                       content: 'Let me talk to a human, please.')
+            allow(mock_agent_runner_service).to receive(:generate_response) do
+              step_in.call(Conversation.find(waiting.id))
+              { 'response' => 'conversation_handoff', 'error' => true, 'error_reason' => 'timeout' }
+            end
+            described_class.perform_now(waiting, assistant, request.id)
+
+            expect(public_replies(waiting)).to be_empty
+          end
+        end
+
+        it 'does not tell them to ask for a person when the spending limit stops the answer' do
+          allow_any_instance_of(Captain::Conversation::AutomationGuard).to receive(:exhausted?).and_return(true) # rubocop:disable RSpec/AnyInstance
+          described_class.perform_now(conversation, assistant, responding_to_message.id)
+
+          expect(public_replies.first.content).to eq(I18n.t('conversations.captain.handoff'))
+          expect(Captain::Conversation::AutomationGuard.new(conversation)).to be_paused
+        end
+
+        it 'answers once when a failed attempt is repeated' do
+          allow(mock_agent_runner_service).to receive(:generate_response).and_raise(Faraday::BadRequestError, 'bad request')
+          described_class.perform_now(conversation, assistant, responding_to_message.id)
+          expect(public_replies.pluck(:content_type)).to eq(%w[text form])
+
+          allow(mock_agent_runner_service).to receive(:generate_response).and_return({ 'response' => 'The team knows.' })
+          repeated = described_class.new(conversation, assistant, responding_to_message.id)
+          repeated.executions = 1
+          expect { repeated.perform_now }.not_to change(public_replies, :count)
+        end
+
+        it 'brings the form back only within its limits and not after a refusal' do
+          assistant.update!(config: assistant.config.merge('reply_policy' => { 'transfer_phrases' => ['licence dispute'] }))
+          ask = lambda do |text|
+            message = create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :incoming,
+                                       sender: conversation.contact, content: text)
+            described_class.perform_now(conversation, assistant, message.id)
+            public_replies.where(id: (message.id + 1)..).pluck(:content_type)
+          end
+          expect(ask.call('What about my licence dispute?')).to eq(%w[text form])
+          expect(ask.call('Hello? The licence dispute!')).to eq(%w[text])
+          expect(ask.call('Any news on the licence dispute?')).to eq(%w[text form])
+
+          create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :incoming, sender: conversation.contact,
+                           content: 'no emails please, only here in chat')
+          4.times { expect(ask.call('So what about the licence dispute?')).to eq(%w[text]) }
+        end
+      end
+
       it 'asks for nothing the team already has' do
         conversation.contact.update!(name: 'Ann Miller', email: 'ann@example.com')
         described_class.perform_now(conversation, assistant, responding_to_message.id)

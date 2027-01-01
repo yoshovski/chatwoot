@@ -1,12 +1,12 @@
 class Captain::Conversation::OwnershipService
   HUMAN_ACTIVE_LABEL = 'human-active'.freeze
   NEEDS_HUMAN_LABEL = 'needs-human'.freeze
-  WAITING_INSTRUCTION = 'A human handoff is already active, but no human has replied publicly yet. ' \
-                        'Continue helping with answerable questions. Don\'t hand off again or promise a response time. ' \
-                        'If asked when someone will answer, say the team has been notified and the customer may keep sending details.'.freeze
+  WAITING_INSTRUCTION = 'A colleague has been asked to join this chat but has not written yet. Keep helping with what you can answer. ' \
+                        'Don\'t hand off again or promise a response time. When they ask for a person or when someone will answer, say warmly ' \
+                        'that the team knows and will write here, and that they can keep sending details. Never call it a handoff.'.freeze
   CONTACT_FORM_INSTRUCTION = 'There is no email address yet, so the team cannot answer once the visitor leaves. When what they want needs the ' \
-                             'team, such as a quote, delivery to their country or a fact you could not confirm, say in one short sentence that ' \
-                             'the answer can reach them by email, and set show_contact_form to true.'.freeze
+                             'team, such as talking to a person, a quote, delivery to their country or a fact you could not confirm, say in one ' \
+                             'short sentence that the answer can reach them by email, and set show_contact_form to true.'.freeze
   NO_CONTACT_FORM_INSTRUCTION = 'Do not ask for contact details so the team can follow up. An order lookup may still need the checkout email.'.freeze
   RETURNED_TO_AI_INSTRUCTION = 'A previous human handoff is complete; continue naturally.'.freeze
 

@@ -103,9 +103,13 @@ class Captain::ReplyPolicy
     clauses = text.to_s.split(CLAUSE).map(&:squish)
     return 'customer_request' if clauses.any? { |part| part.match?(HUMAN) && !part.match?(NEGATION) }
 
-    text = text.to_s.squish
+    'policy_restriction' if restricted?(text)
+  end
 
-    'policy_restriction' if Array(@rules['transfer_phrases']).any? { |phrase| text.downcase.include?(phrase.strip.downcase) }
+  # A topic the business keeps for its team. The prompt doesn't know these phrases, so no answer may be generated for them.
+  def restricted?(text)
+    text = text.to_s.squish.downcase
+    Array(@rules['transfer_phrases']).any? { |phrase| text.include?(phrase.strip.downcase) }
   end
 
   def optional? = @assistant.config['follow_up_questions'] != false && !@rules['never_initiate']

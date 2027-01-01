@@ -95,6 +95,13 @@ RSpec.describe Captain::ReplyPolicy do
     expect(described_class.valid?('unsupported' => true)).to be(false)
   end
 
+  it 'knows a restricted topic also inside a request for a person' do
+    text = 'Let me talk to a human about my License  Dispute'
+    expect(policy.priority_reason(text)).to eq('customer_request')
+    expect(policy).to be_restricted(text)
+    expect(policy).not_to be_restricted('Let me talk to a human')
+  end
+
   it 'separates a channel objection from a direct request for a person' do
     ['I do not want email, I want a human', 'No quiero correo, pero quiero hablar con una persona',
      'Non voglio email ma vorrei un operatore', 'Nicht per E-Mail, aber bitte einen Mitarbeiter'].each do |request|
