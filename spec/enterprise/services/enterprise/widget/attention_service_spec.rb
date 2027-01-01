@@ -69,12 +69,19 @@ RSpec.describe Widget::AttentionService do
     expect(check_in_writer).to have_received(:payload).twice
   end
 
+  it 'lets the visitor see the follow-up being typed' do
+    expect(follow_up('check_in', exchange('answer_complete')).additional_attributes['captain_reveal_offset_ms']).to be_between(800, 2500)
+  end
+
   it 'takes the open suggestion buttons of the answer along when the check-in brings none of its own' do
     reply = exchange('answer_complete')
     buttons = { items: [{ title: 'Batteries', value: 'Which batteries fit?' }], submit_value: true }
     reply.update!(content_type: :input_select, content_attributes: buttons)
 
-    expect(follow_up('check_in', reply)).to have_attributes(content_type: 'input_select', content_attributes: buttons.deep_stringify_keys)
+    message = follow_up('check_in', reply)
+    expect(message).to have_attributes(content_type: 'input_select', content_attributes: buttons.deep_stringify_keys)
+    # At once, so nobody clicks the old buttons while it is being typed.
+    expect(message.additional_attributes['captain_reveal_offset_ms']).to eq(0)
   end
 
   it 'keeps the follow-up out of emails, the waiting time and the sweep that sends lead offers' do

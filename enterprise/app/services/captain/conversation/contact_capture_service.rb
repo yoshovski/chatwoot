@@ -263,19 +263,31 @@ class Captain::Conversation::ContactCaptureService # rubocop:disable Metrics/Cla
 
   def post_form_message!(missing_fields, locale, follow_up:)
     sender = assistant || conversation.inbox&.captain_assistant
-    additional_attrs = sender ? { 'agent_name' => sender.agent_name } : {}
-    additional_attrs.merge!(Captain::Reply::Attention.after_contact_form(sender)) if follow_up && sender && conversation.inbox.web_widget?
+    payload = self.class.form_payload(missing_fields, assistant: assistant, locale: locale)
 
     conversation.messages.create!(
-      self.class.form_payload(missing_fields, assistant: assistant, locale: locale).merge(
+      payload.merge(
         message_type: :outgoing,
         account_id: conversation.account_id,
         inbox_id: conversation.inbox_id,
         sender: sender,
-        additional_attributes: additional_attrs,
+        additional_attributes: sender ? form_attributes(sender, payload, follow_up) : {},
         preserve_waiting_since: true
       )
     )
+  end
+
+  def form_attributes(sender, payload, follow_up)
+    attributes = { 'agent_name' => sender.agent_name }
+    return attributes unless conversation.inbox.web_widget?
+
+    attributes.merge!(Captain::Reply::Attention.after_contact_form(sender)) if follow_up
+    attributes.merge(Captain::Reply::Pacing.following(last_reply_bubble(sender), payload))
+  end
+
+  def last_reply_bubble(sender)
+    last = conversation.messages.where(private: false, message_type: %i[incoming outgoing]).reorder(id: :desc).first
+    last if last&.outgoing? && last.sender == sender
   end
 
   def claim_submission_processing(message)

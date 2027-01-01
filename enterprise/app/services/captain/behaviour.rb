@@ -9,13 +9,14 @@ module Captain::Behaviour
 
   # On the widget the bubbles of one reply arrive like a person typing: the first after at least
   # REPLY_MIN_TYPING_MS of typing since the visitor's message, each later text bubble after a pause that grows with
-  # its length (REPLY_PAUSE_BASE_MS + REPLY_PAUSE_PER_CHAR_MS per character, kept between the min and max).
-  # Cards and forms come with the bubble before them.
+  # its length (REPLY_PAUSE_BASE_MS + REPLY_PAUSE_PER_CHAR_MS per character, kept between the min and max), also when
+  # it has buttons. Cards and forms come a moment after the bubble before them, so its text is seen first.
   REPLY_MIN_TYPING_MS = 1000
   REPLY_PAUSE_BASE_MS = 500
   REPLY_PAUSE_PER_CHAR_MS = 12
   REPLY_PAUSE_MIN_MS = 800
   REPLY_PAUSE_MAX_MS = 2500
+  REPLY_ATTACHMENT_PAUSE_MS = 1000
 
   def self.bubble_pause_ms(text)
     (REPLY_PAUSE_BASE_MS + (REPLY_PAUSE_PER_CHAR_MS * text.to_s.length)).clamp(REPLY_PAUSE_MIN_MS, REPLY_PAUSE_MAX_MS)

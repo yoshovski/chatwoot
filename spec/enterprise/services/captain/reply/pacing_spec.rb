@@ -35,11 +35,30 @@ RSpec.describe Captain::Reply::Pacing do
     expect(offsets([{ content: 'First' }, { content: 'c' * 400 }])).to eq([0, 2500])
   end
 
-  it 'gives cards and forms the offset of the bubble before them' do
-    payloads = [{ content: 'Answer' }, { content: nil, content_type: 'cards' }, { content: 'd' * 50, content_type: 'text' },
-                { content: 'Pick one', content_type: 'input_select' }]
+  it 'never shows two bubbles at once: buttons wait like text, cards and forms a moment' do
+    payloads = [{ content: 'Answer' }, { content: nil, content_type: 'cards' }, { content: 'd' * 50, content_type: 'input_select' },
+                { content: 'Your email', content_type: 'form' }]
 
-    expect(offsets(payloads)).to eq([0, 0, 1100, 1100])
+    expect(offsets(payloads)).to eq([0, 1000, 2100, 3100])
+  end
+
+  describe '.following' do
+    let(:form) { { content: 'Your email', content_type: 'form' } }
+
+    def following(attributes, at: now - 1.second)
+      described_class.following(instance_double(Message, created_at: at, additional_attributes: attributes), form, now: now)
+    end
+
+    it 'continues the reply that was just posted, a moment after its last bubble' do
+      expect(following({ 'captain_reply_id' => 'reply', 'captain_reveal_offset_ms' => 1000 }))
+        .to eq('captain_reply_id' => 'reply', 'captain_reveal_offset_ms' => 2000)
+    end
+
+    it 'comes a moment after a message without a pace, and at once without a message just before it' do
+      expect(following({})).to include('captain_reply_id' => be_present, 'captain_reveal_offset_ms' => 1000)
+      expect(following({ 'captain_reply_id' => 'reply' }, at: now - 1.minute)).to eq({})
+      expect(described_class.following(nil, form, now: now)).to eq({})
+    end
   end
 
   context 'when the reply follows the early welcome' do
