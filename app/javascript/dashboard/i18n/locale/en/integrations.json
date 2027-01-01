@@ -1230,10 +1230,6 @@
           },
           "CARDS": {
             "TITLE": "Reply format",
-            "FOLLOW_UP": {
-              "TITLE": "Ask follow-up questions",
-              "NOTE": "Ends with one specific question when the answer depends on the customer's setup, like their platform or plan."
-            },
             "QUICK_REPLIES": {
               "TITLE": "Quick replies",
               "BUTTON_1": "Compare products",
@@ -3550,7 +3546,6 @@
         "BUTTONS_LABEL": "Suggested reply buttons",
         "LINKS_LABEL": "Helpful links",
         "SOURCES_LABEL": "Sources card",
-        "FOLLOW_UP_LABEL": "Follow-up question",
         "PRODUCTS_LABEL": "Product cards",
         "FOLLOW_UP_EXAMPLE": "Are you changing it on the website or in the app?",
         "PREVIEW_TITLE": "How it looks to a customer",
@@ -3570,7 +3565,7 @@
         "ADD_RULE": "Add rule",
         "APPLIES_TO": "Applies to",
         "ALWAYS_TITLE": "Reply guidelines",
-        "ALWAYS_DESC": "How {name} should respond to customers.",
+        "ALWAYS_DESC": "How {name} should respond to customers. {name} also follows up when a visitor goes quiet: add a rule to change that.",
         "NEVER_TITLE": "Off-limits topics",
         "NEVER_DESC": "Topics {name} declines politely.",
         "CANT_TITLE": "Limits and alternatives",

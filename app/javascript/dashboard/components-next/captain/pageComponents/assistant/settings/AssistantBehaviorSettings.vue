@@ -128,14 +128,6 @@ const helpfulLinksOptions = computed(() => [
     ),
   },
 ]);
-// On unless turned off; only guide answers (not shops) end with a follow-up question.
-const followUpQuestions = computed({
-  get: () => config.value.follow_up_questions !== false,
-  set: value => update({ follow_up_questions: value }),
-});
-const showFollowUpQuestions = computed(
-  () => shownBusinessType.value !== 'commerce'
-);
 
 const changeMaxButtons = delta => {
   const next = Math.min(
@@ -336,16 +328,6 @@ const changeMaxButtons = delta => {
             t('CAPTAIN.ASSISTANTS.SETTINGS.BEHAVIOR.CARDS.SOURCES.NOTE', {
               name: assistant.name,
             })
-          "
-        />
-        <SettingsSwitchRow
-          v-if="showFollowUpQuestions"
-          v-model="followUpQuestions"
-          :title="
-            t('CAPTAIN.ASSISTANTS.SETTINGS.BEHAVIOR.CARDS.FOLLOW_UP.TITLE')
-          "
-          :description="
-            t('CAPTAIN.ASSISTANTS.SETTINGS.BEHAVIOR.CARDS.FOLLOW_UP.NOTE')
           "
         />
         <SettingsSwitchRow
