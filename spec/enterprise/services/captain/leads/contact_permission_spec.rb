@@ -89,6 +89,24 @@ RSpec.describe Captain::Leads::ContactPermission do
       expect(permission.send(:offered_before?, conversation.messages.maximum(:id))).to be(false)
     end
 
+    it 'takes a yes to "still there?" for just that' do
+      ask('Shall our team email you an offer?')
+      ask('Still there? If you are not sure what the offer covers, I can list it here.')
+        .update!(additional_attributes: { 'captain_initiated' => 'widget_follow_up' })
+      say('Yes')
+      expect(described_class.new(conversation).decision).to eq(:unknown)
+    end
+
+    it 'still hears a no to the offer after "still there?"' do
+      ['No', 'Nein danke', 'No, gracias'].each do |answer|
+        say('Please email me')
+        ask('Shall our team email you an offer?')
+        ask('Still there? I can also list the offer here.').update!(additional_attributes: { 'captain_initiated' => 'widget_follow_up' })
+        say(answer)
+        expect(described_class.new(conversation)).to be_declined, answer
+      end
+    end
+
     def follow_up_with(text, **)
       ask(text).tap { |message| message.update!(additional_attributes: { 'captain_initiated' => 'widget_follow_up' }, **) }
     end
@@ -106,11 +124,43 @@ RSpec.describe Captain::Leads::ContactPermission do
       described_class.new(conversation).decision
     end
 
+    it 'hears a no to an offer that the follow-up itself makes' do
+      ['No', 'Nein danke'].each do |answer|
+        say('Please email me')
+        ask('The tent weighs 2 kg.')
+        ask('Shall our team email you a quote for the tent?').update!(additional_attributes: { 'captain_initiated' => 'widget_follow_up' })
+        say(answer)
+        expect(described_class.new(conversation)).to be_declined, answer
+      end
+    end
+
     it 'takes "no thanks" to our "anything else?" as the end of the help, not of the contact' do
       ['No thanks', 'no thank you!', "No thanks, that's all", 'No thanks, I’m good. Bye!', 'No thank you, have a nice day'].each do |answer|
         expect(decision_after(answer)).to eq(:email), answer
       end
       expect(decision_after('No thanks', reply: 'Please share your contact details so our team can follow up.')).to eq(:email)
+    end
+
+    it 'takes "no thanks" after a thanks the same way, unless the reply offered to get in touch' do
+      thanked = lambda do |*bubbles|
+        say('Please email me')
+        say('great thanks')
+        bubbles.each { |text| ask(text).update!(additional_attributes: { 'captain_reply_id' => bubbles.join }) }
+        say('No thanks')
+        described_class.new(conversation).decision
+      end
+      expect(thanked.call("You're welcome! Is there anything else I can help you with?")).to eq(:email)
+      expect(thanked.call("You're welcome!", 'Is there anything else I can help you with?')).to eq(:email)
+      expect(thanked.call('Our team can email you the quote.', 'Is there anything else I can help you with?')).to eq(:declined)
+      expect(thanked.call("You're welcome! Anything else is one message away.")).to eq(:declined)
+    end
+
+    it 'takes "no thanks" to the check-in half an hour later as a refusal, because an offer may still be open' do
+      say('Please email me')
+      ask('Shall our team email you an offer?')
+      ask('Is there anything else I can help you with?').update!(additional_attributes: { 'captain_initiated' => 'check_in' })
+      say('No thanks')
+      expect(described_class.new(conversation)).to be_declined
     end
 
     it 'hears every refusal that starts with the same words' do
