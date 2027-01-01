@@ -34,19 +34,24 @@ class Captain::ResponseSchema < RubyLLM::Schema
   # guess it later. It always writes one and says apart from that when it must not be sent: a missing text could mean both
   # "they said goodbye" and "I had nothing to add". The code keeps the limits: how often, who owns the chat and what must
   # never be said.
-  IF_QUIET_WAITS = %w[usual longer].freeze
+  IF_QUIET_WAITS = %w[shorter usual longer].freeze
   IF_QUIET_DESCRIPTION = 'What you would write next, by yourself, if the visitor stays on the page but does not answer this reply. ' \
-                         'Always write it. If you asked something, do not ask it again, also not in other words: show that you are still ' \
+                         'Always write it. Business rules and scenario steps about following up or waiting win over what stands ' \
+                         'here. If you asked something, do not ask it again, also not in other words: show that you are still ' \
                          'there and offer help with answering it, for example "Still there? If you are not sure how many you need, tell me ' \
                          'the size of your field and I will work it out." If you gave steps to try, ask how it went, with wait longer. ' \
                          'Otherwise ask about one concrete thing you can do for them next.'.freeze
   IF_QUIET_SILENT_DESCRIPTION = 'True only when their last message does nothing but say thanks or goodbye, turns down more help or shows that ' \
-                                'they are upset: the text is then not sent. False after every other message, also when you answered it in ' \
+                                'they are upset, or when a business rule or scenario step says not to message a visitor who went quiet, or ' \
+                                'to wait longer than a minute and a half: the text is then not sent. ' \
+                                'False after every other message, also when you answered it in ' \
                                 'full, and when the thanks came with a question or a detail you asked for.'.freeze
   IF_QUIET_TEXT_DESCRIPTION = "One or two short, friendly sentences in the customer's language that make sense on their own. No greeting, " \
                               'no "let me know", no sentence or question you already wrote, no price or other fact that is not in this reply.'.freeze
-  IF_QUIET_WAIT_DESCRIPTION = 'longer when they need time first, for example to measure something, look up a number or compare ' \
-                              'products; otherwise usual.'.freeze
+  IF_QUIET_WAIT_DESCRIPTION = 'How long to leave them in peace first. shorter (about 20 seconds): your question takes one word or one tap ' \
+                              'to answer, such as a yes, a colour or a button. usual (about half a minute): most replies. longer (about a ' \
+                              'minute and a half): they need time first, for example to measure something, look up a number, try some ' \
+                              'steps or compare products, or a business rule or scenario step asks you to wait.'.freeze
   IF_QUIET_MAX_LENGTH = 200
 
   SHOW_CONTACT_FORM_DESCRIPTION = 'True when this reply asks for contact details, or when the team has to finish what the visitor wants, ' \

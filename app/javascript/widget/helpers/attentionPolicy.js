@@ -1,4 +1,4 @@
-export const QUESTION_DELAY_MS = 20000;
+export const QUESTION_DELAY_MS = 30000;
 export const CHECK_IN_DELAY_MS = 35000;
 export const REPLY_LIFETIME_MS = 5 * 60 * 1000;
 

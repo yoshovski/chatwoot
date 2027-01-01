@@ -80,7 +80,26 @@ class Captain::Conversation::CheckInState
     lines.join("\n")
   end
 
+  def business_rules
+    (Array(@assistant.response_guidelines) + Array(@assistant.guardrails)).map { |rule| rule.to_s.squish }.compact_blank
+  end
+
+  # For a message the assistant starts by itself. The business may not want one, or not yet.
+  def initiative_rules
+    return if business_rules.empty?
+
+    "#{rules_list}\nYour last message was #{quiet_time} ago. If a rule says not to write to a visitor who went quiet, or to wait longer " \
+      'than that, set stay_silent to true.'
+  end
+
+  def rules_list = ['Business rules, which you always follow:', *business_rules.map { |rule| "- #{rule}" }].join("\n")
+
   private
+
+  def quiet_time
+    seconds = (Time.current - (last_public_message&.created_at || Time.current)).round
+    seconds < 120 ? "#{seconds} seconds" : "#{seconds / 60} minutes"
+  end
 
   def public_messages
     @conversation.messages.where(message_type: [:incoming, :outgoing], private: false)

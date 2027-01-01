@@ -35,6 +35,14 @@ RSpec.describe Captain::Conversation::LeadOfferService do
       expect(described_class::INSTRUCTIONS).to include('No greeting, no new information')
     end
 
+    it 'follows the business rules, which may ask for silence' do
+      assistant.update!(response_guidelines: ['Never offer email follow-up.'])
+      allow(Captain::Assistant::TieredLlmClient).to receive(:generate).and_return(reply(proposal.merge('stay_silent' => true)))
+
+      expect(service.proposal).to be_nil
+      expect(chat).to have_received(:with_instructions).with(include('- Never offer email follow-up.'))
+    end
+
     it 'returns nil when the model fails' do
       allow(Captain::Assistant::TieredLlmClient).to receive(:generate).and_raise(RubyLLM::Error.new(nil, 'boom'))
 

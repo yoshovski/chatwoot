@@ -239,7 +239,7 @@ class Captain::Assistant::AgentRunnerService # rubocop:disable Metrics/ClassLeng
     return false unless Captain::ResponseSchema.v2?(@assistant.account_id)
     return false if reply_suggestion? || !website_chat?
 
-    @assistant.config['widget_attention_enabled'] != false && Captain::ReplyPolicy.new(@assistant).reminder?
+    @assistant.config['widget_attention_enabled'] != false && Captain::ReplyPolicy.new(@assistant).optional?
   end
 
   def website_chat? = @conversation&.inbox&.web_widget? == true

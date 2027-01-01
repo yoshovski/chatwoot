@@ -57,7 +57,7 @@ RSpec.describe Widget::AttentionService do
 
   it 'sends the fixed line when the writer breaks, and nothing once the spending limit is reached' do
     reply = exchange('answer_complete')
-    allow(check_in_writer).to receive(:default_payload).and_return(text: 'Is there anything else I can help you with?', suggested_replies: [])
+    allow(check_in_writer).to receive(:fallback_payload).and_return(text: 'Is there anything else I can help you with?', suggested_replies: [])
     allow(check_in_writer).to receive(:payload).and_raise(RubyLLM::ConfigurationError)
     expect(follow_up('check_in', reply)).to have_attributes(content: 'Is there anything else I can help you with?', content_type: 'text')
 
@@ -124,11 +124,22 @@ RSpec.describe Widget::AttentionService do
     expect(reply.push_event_data[:additional_attributes]).to include('captain_reply_final' => true)
   end
 
-  it 'respects opt-out before generation but keeps a required reminder' do
+  it 'sends nothing at all after an opt-out, also no reminder of an open question' do
     assistant.update!(config: { 'follow_up_questions' => false })
     expect(service.perform(kind: 'check_in', message_id: exchange('answer_complete').id)).to be_nil
     expect(check_in_writer).not_to have_received(:payload)
-    expect(service.perform(kind: 'question', message_id: exchange('awaiting_answer').id)).to be_present
+    expect(service.perform(kind: 'question', message_id: exchange('awaiting_answer').id)).to be_nil
+  end
+
+  it 'sends nothing when a business rule keeps the writer silent' do
+    allow(check_in_writer).to receive(:payload).and_return(nil)
+    expect(follow_up('check_in', exchange('answer_complete'))).to be_nil
+  end
+
+  it 'waits as long as was decided with the reply' do
+    reply = exchange('answer_complete', at: 20.seconds.ago)
+    reply.update!(additional_attributes: reply.additional_attributes.merge('captain_attention_delays' => { 'check_in' => 18_000 }))
+    expect(follow_up('check_in', reply)).to be_present
   end
 
   it 'discards a late grant when the merchant opts out during generation' do
@@ -238,13 +249,13 @@ RSpec.describe Widget::AttentionService do
 
   it 'gives at most two question cues per visit, three minutes apart' do
     first = exchange('awaiting_answer', at: 10.minutes.ago)
-    travel_to(first.created_at + 30.seconds) { expect(service.perform(kind: 'question', message_id: first.id)).to be_present }
+    travel_to(first.created_at + 31.seconds) { expect(service.perform(kind: 'question', message_id: first.id)).to be_present }
 
     second = exchange('awaiting_answer', at: 8.minutes.ago)
-    travel_to(second.created_at + 30.seconds) { expect(service.perform(kind: 'question', message_id: second.id)).to be_nil }
+    travel_to(second.created_at + 31.seconds) { expect(service.perform(kind: 'question', message_id: second.id)).to be_nil }
 
     third = exchange('awaiting_answer', at: 5.minutes.ago)
-    travel_to(third.created_at + 30.seconds) { expect(service.perform(kind: 'question', message_id: third.id)).to be_present }
+    travel_to(third.created_at + 31.seconds) { expect(service.perform(kind: 'question', message_id: third.id)).to be_present }
 
     fourth = exchange('awaiting_answer')
     expect(service.perform(kind: 'question', message_id: fourth.id)).to be_nil
@@ -401,7 +412,7 @@ RSpec.describe Widget::AttentionService do
     end
 
     it 'waits longer when the visitor needs time' do
-      reply = nudged('awaiting_answer', wait: 'longer', at: 45.seconds.ago)
+      reply = nudged('awaiting_answer', wait: 'longer', at: 75.seconds.ago)
       expect(follow_up('question', reply)).to be_nil
       travel(20.seconds) { expect(follow_up('question', reply)).to be_present }
     end

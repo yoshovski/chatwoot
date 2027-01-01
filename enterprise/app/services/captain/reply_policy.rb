@@ -112,8 +112,8 @@ class Captain::ReplyPolicy
     Array(@rules['transfer_phrases']).any? { |phrase| text.include?(phrase.strip.downcase) }
   end
 
+  # Off means no optional question and no message to a quiet visitor at all.
   def optional? = @assistant.config['follow_up_questions'] != false && !@rules['never_initiate']
-  def reminder? = !@rules['never_initiate']
   def hide_stock? = @rules['hide_stock'] || @assistant.config['hide_stock'] == true
   def hide_links? = @rules['hide_links'] == true
   def hide_prices? = @rules['hide_prices'] == true

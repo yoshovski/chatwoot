@@ -3,8 +3,12 @@
 module Captain::Reply::Nudge
   KEY = 'captain_if_quiet'.freeze
   READY_KEY = 'captain_nudge_ready'.freeze
-  # A visitor who has to measure or look something up gets this much more time, within the life of a reply.
+  # The assistant picks the wait for each reply. An easy question needs two thirds of the usual time, a visitor who has to measure or
+  # look something up three times as much, within the life of a reply. The schema names the seconds for the default waits.
+  SHORTER_FACTOR = 2.0 / 3
+  SHORTEST_SECONDS = 20
   LONGER_FACTOR = 3
+  LONGER_MIN_SECONDS = 90
   MAX_SECONDS = 240
 
   # nil without a usable text: a complete answer then gets a check-in written when it is due.
@@ -29,11 +33,18 @@ module Captain::Reply::Nudge
   end
   private_class_method :showable?
 
+  # Also counts when its text can't be used and a check-in is written later.
+  def self.wait_of(response)
+    response.dig('if_quiet', 'wait') if response.is_a?(Hash) && response['if_quiet'].is_a?(Hash)
+  end
+
   def self.text_of(message) = message.additional_attributes.to_h.dig(KEY, 'text').presence
 
-  def self.delay_seconds(seconds, nudge)
-    return seconds unless nudge.to_h['wait'] == 'longer'
-
-    (seconds * LONGER_FACTOR).clamp(seconds, [seconds, MAX_SECONDS].max)
+  def self.delay_seconds(seconds, wait)
+    case wait
+    when 'shorter' then (seconds * SHORTER_FACTOR).round.clamp([seconds, SHORTEST_SECONDS].min, seconds)
+    when 'longer' then [seconds * LONGER_FACTOR, LONGER_MIN_SECONDS].max.clamp(seconds, [seconds, MAX_SECONDS].max)
+    else seconds
+    end
   end
 end

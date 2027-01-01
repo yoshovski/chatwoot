@@ -58,6 +58,41 @@ RSpec.describe Captain::Conversation::CheckInService do
     expect(chat).to have_received(:with_instructions).with(include('that does this: Ask if the plan comparison helped'))
   end
 
+  describe 'with business rules' do
+    before { assistant.update!(response_guidelines: ['Never message a visitor who went quiet.'], guardrails: ['No medical advice.']) }
+
+    it 'shows them to the writer, with the time that passed' do
+      conversation.messages.outgoing.last.update!(created_at: 40.minutes.ago)
+      allow(Captain::Assistant::TieredLlmClient).to receive(:generate).and_return(reply({ 'stay_silent' => false, 'text' => 'Need a hand?' }))
+
+      expect(service.perform).to eq('Need a hand?')
+      expect(chat).to have_received(:with_instructions)
+        .with(include('- Never message a visitor who went quiet.', '- No medical advice.', '40 minutes ago', 'stay_silent'))
+    end
+
+    it 'sends nothing when a rule asks for silence, or when nobody could check them' do
+      allow(Captain::Assistant::TieredLlmClient).to receive(:generate).and_return(reply({ 'stay_silent' => true, 'text' => 'Need a hand?' }))
+      expect(service.payload).to be_nil
+      expect(service.perform).to be_nil
+
+      allow(Captain::Assistant::TieredLlmClient).to receive(:generate).and_raise(Faraday::TimeoutError)
+      expect(service.payload).to be_nil
+    end
+
+    it 'still sends the fixed line when the rules allow a message but its text is unusable' do
+      allow(Captain::Assistant::TieredLlmClient).to receive(:generate).and_return(reply({ 'stay_silent' => false, 'text' => 'a' * 201 }))
+      expect(service.perform).to eq('Is there anything else I can help you with?')
+    end
+
+    it 'always sends what the business scheduled itself' do
+      scheduled = described_class.new(conversation: conversation, assistant: assistant, brief: 'Ask if the plan comparison helped')
+      allow(Captain::Assistant::TieredLlmClient).to receive(:generate).and_return(reply({ 'stay_silent' => true, 'text' => 'Did it help?' }))
+
+      expect(scheduled.perform).to eq('Did it help?')
+      expect(chat).to have_received(:with_instructions).with(include('- No medical advice.').and(satisfy { |text| text.exclude?('set stay_silent') }))
+    end
+  end
+
   describe 'the widget check-in' do
     let(:widget_service) { described_class.new(conversation: conversation, assistant: assistant, widget: true) }
 

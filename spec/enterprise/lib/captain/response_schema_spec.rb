@@ -34,7 +34,7 @@ RSpec.describe Captain::ResponseSchema do
     expect(schema[:properties].keys.last).to eq(:if_quiet)
     expect(schema[:required]).to include(:if_quiet)
     expect(schema.dig(:properties, :if_quiet)).to include(type: 'object', required: %i[stay_silent text wait])
-    expect(schema.dig(:properties, :if_quiet, :properties, :wait, :enum)).to eq(%w[usual longer])
+    expect(schema.dig(:properties, :if_quiet, :properties, :wait, :enum)).to eq(%w[shorter usual longer])
     expect(described_class.for(suggested_replies: true).new.to_json_schema.dig(:schema, :properties)).not_to have_key(:if_quiet)
   end
 end

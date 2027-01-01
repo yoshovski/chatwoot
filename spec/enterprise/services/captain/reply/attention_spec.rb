@@ -28,7 +28,7 @@ RSpec.describe Captain::Reply::Attention do
   it 'lets a contact form left empty be followed like a complete answer, unless the merchant wants no follow-ups' do
     expect(described_class.after_contact_form(assistant)).to eq(
       'captain_attention_intent' => 'answer_complete', 'captain_reply_final' => true,
-      'captain_attention_delays' => { 'question' => 20_000, 'check_in' => 35_000 }
+      'captain_attention_delays' => { 'question' => 30_000, 'check_in' => 35_000 }
     )
     assistant.update!(config: { 'follow_up_questions' => false })
     expect(described_class.after_contact_form(assistant)).to include('captain_attention_intent' => 'none')
@@ -90,12 +90,18 @@ RSpec.describe Captain::Reply::Attention do
       end
     end
 
-    it 'gives more time to a visitor who has to look something up' do
-      usual = last_attributes(nudge)['captain_attention_delays']
-      longer = last_attributes(nudge.merge('wait' => 'longer'))['captain_attention_delays']
+    it 'waits as long as the assistant decided for this reply, also when its text is not usable' do
+      delays = ->(changes) { last_attributes(nudge.merge(changes))['captain_attention_delays'] }
 
-      expect(usual).to eq('question' => 20_000, 'check_in' => 35_000)
-      expect(longer).to eq('question' => 60_000, 'check_in' => 105_000)
+      expect(delays.call({})).to eq('question' => 30_000, 'check_in' => 35_000)
+      expect(delays.call('wait' => 'shorter')).to eq('question' => 20_000, 'check_in' => 23_000)
+      expect(delays.call('wait' => 'longer')).to eq('question' => 90_000, 'check_in' => 105_000)
+      expect(delays.call('wait' => 'longer', 'text' => ' ')).to eq('question' => 90_000, 'check_in' => 105_000)
+    end
+
+    it 'leaves an unanswered question alone too when the follow-ups are off' do
+      assistant.update!(config: { 'follow_up_questions' => false })
+      expect(intent([text('Which drone do you have?', ['question'])])).to eq('none')
     end
 
     it 'never carries one on a handoff, a form, an opt-out or an unsafe text' do

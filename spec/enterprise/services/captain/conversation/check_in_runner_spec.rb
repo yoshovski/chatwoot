@@ -49,6 +49,17 @@ RSpec.describe Captain::Conversation::CheckInRunner do
     expect(check_ins.sole.content_attributes['items']).to be_present
   end
 
+  it 'asks only once per quiet period when a business rule keeps the assistant silent' do
+    writer = instance_double(Captain::Conversation::CheckInService, payload: nil)
+    allow(Captain::Conversation::CheckInService).to receive(:new).and_return(writer)
+    quiet_exchange
+
+    expect(runner.perform).to be_empty
+    expect(described_class.new(inbox: inbox, assistant: assistant).perform).to be_empty
+    expect(writer).to have_received(:payload).once
+    expect(check_ins).to be_empty
+  end
+
   it 'never repeats a question that still waits for an answer' do
     message(:incoming, at: 41.minutes.ago, content: 'Can I charge with this?')
     message(:outgoing, at: 40.minutes.ago, content: 'Which charger model do you use?')
@@ -283,6 +294,14 @@ RSpec.describe Captain::Conversation::CheckInRunner do
       expect(described_class.awaiting_lead_offer?(conversation, assistant)).to be(true)
 
       message(:outgoing, at: Time.current, content: proposal['offer'], additional_attributes: { 'captain_initiated' => 'lead_offer' })
+      expect(described_class.awaiting_lead_offer?(conversation, assistant)).to be(false)
+    end
+
+    it 'does not wait for an offer that a business rule stopped' do
+      allow(offer_service).to receive(:proposal).and_return(nil)
+      allow(Captain::Conversation::CheckInService).to receive(:new)
+        .and_return(instance_double(Captain::Conversation::CheckInService, payload: nil))
+      expect(runner.perform).to be_empty
       expect(described_class.awaiting_lead_offer?(conversation, assistant)).to be(false)
     end
 

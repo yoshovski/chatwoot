@@ -47,7 +47,7 @@ class Captain::Conversation::LeadOfferService
   private
 
   def valid_proposal(output)
-    return unless output.is_a?(Hash)
+    return unless offered?(output)
 
     offer = Captain::Conversation::ShownContent.strip(output['offer']).strip
     return unless offer.length.between?(1, Captain::Behaviour::CHECK_IN_MAX_LENGTH)
@@ -57,6 +57,8 @@ class Captain::Conversation::LeadOfferService
 
     output.slice('lead_type', 'summary').merge('offer' => offer)
   end
+
+  def offered?(output) = output.is_a?(Hash) && output['stay_silent'] != true
 
   def build_tool_context
     state = {
@@ -90,7 +92,8 @@ class Captain::Conversation::LeadOfferService
       account_id: @assistant.account_id, model: Captain::Conversation::CheckInService.model,
       timeout: Captain::Behaviour::CHECK_IN_TIMEOUT_SECONDS
     ).with_schema(Captain::LeadOfferSchema.for(lead_types)).with_params(max_tokens: 400).with_instructions(
-      [INSTRUCTIONS, check_in_state.voice, Captain::Conversation::CustomerLocale.instruction(reply_locale)].join("\n")
+      [INSTRUCTIONS, check_in_state.voice, check_in_state.initiative_rules, Captain::Conversation::CustomerLocale.instruction(reply_locale)]
+        .compact_blank.join("\n")
     )
   end
 

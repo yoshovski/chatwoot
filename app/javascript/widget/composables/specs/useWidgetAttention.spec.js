@@ -132,7 +132,7 @@ describe('startWidgetAttention', () => {
 
   it('asks for the written follow-up of an unanswered question in the open chat', async () => {
     showChat({ nudgeReady: true });
-    await vi.advanceTimersByTimeAsync(19000);
+    await vi.advanceTimersByTimeAsync(29000);
     expect(claims()).toHaveLength(0);
     await vi.advanceTimersByTimeAsync(2000);
     await flushPromises();
@@ -142,12 +142,12 @@ describe('startWidgetAttention', () => {
 
   it('also follows up while a colleague is awaited, but not in a closed conversation', async () => {
     showChat({ nudgeReady: true, status: 'open' });
-    await vi.advanceTimersByTimeAsync(21000);
+    await vi.advanceTimersByTimeAsync(31000);
     expect(claims()).toHaveLength(1);
 
     requestAttention.mockClear();
     showChat({ nudgeReady: true, status: 'resolved' });
-    await vi.advanceTimersByTimeAsync(21000);
+    await vi.advanceTimersByTimeAsync(31000);
     expect(claims()).toHaveLength(0);
   });
 
@@ -214,7 +214,7 @@ describe('startWidgetAttention', () => {
       kind === 'question' ? { event_id: 1 } : null
     );
     showChat({ nudgeReady: false, route: 'home', open: false });
-    await vi.advanceTimersByTimeAsync(21000);
+    await vi.advanceTimersByTimeAsync(31000);
     await flushPromises();
     expect(IFrameHelper.sendMessage).toHaveBeenCalledWith({
       event: 'highlightLauncher',
