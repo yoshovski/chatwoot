@@ -1272,10 +1272,6 @@
           },
           "CARDS": {
             "TITLE": "Formato della risposta",
-            "FOLLOW_UP": {
-              "TITLE": "Fai domande di approfondimento",
-              "NOTE": "Conclude con una domanda precisa quando la risposta dipende, ad esempio, dalla piattaforma o dal piano del cliente."
-            },
             "QUICK_REPLIES": {
               "TITLE": "Risposte rapide",
               "BUTTON_1": "Confronta i prodotti",
@@ -3185,7 +3181,6 @@
         "BUTTONS_LABEL": "Pulsanti di risposta suggeriti",
         "LINKS_LABEL": "Link utili",
         "SOURCES_LABEL": "Carta delle fonti",
-        "FOLLOW_UP_LABEL": "Domanda di follow-up",
         "PRODUCTS_LABEL": "Schede prodotti",
         "FOLLOW_UP_EXAMPLE": "Lo stai cambiando sul sito web o nell'app?",
         "PREVIEW_TITLE": "Come appare a un cliente",
@@ -3196,7 +3191,7 @@
       },
       "RULES": {
         "ALWAYS_TITLE": "Linee guida per le risposte",
-        "ALWAYS_DESC": "Come deve rispondere {name} ai clienti.",
+        "ALWAYS_DESC": "Come deve rispondere {name} ai clienti. {name} scrive di nuovo anche quando un visitatore smette di rispondere: aggiungi una regola per cambiarlo.",
         "NEVER_TITLE": "Temi esclusi",
         "NEVER_DESC": "Argomenti {name} rifiuta educatamente.",
         "CANT_TITLE": "Limiti e alternative",

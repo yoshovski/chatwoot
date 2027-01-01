@@ -1530,7 +1530,6 @@
         "BUTTONS_LABEL": "Boutons de réponse suggérés",
         "LINKS_LABEL": "Liens utiles",
         "SOURCES_LABEL": "Carte source",
-        "FOLLOW_UP_LABEL": "Questions complémentaires",
         "PRODUCTS_LABEL": "Cartes de produits",
         "FOLLOW_UP_EXAMPLE": "Vous le changez sur le site ou dans l'application?",
         "PREVIEW_TITLE": "Comment ça ressemble à un client",
@@ -1541,7 +1540,7 @@
       },
       "RULES": {
         "ALWAYS_TITLE": "Consignes de réponse",
-        "ALWAYS_DESC": "Comment {name} doit répondre aux clients.",
+        "ALWAYS_DESC": "Comment {name} doit répondre aux clients. {name} relance aussi un visiteur qui ne répond plus : ajoutez une règle pour changer cela.",
         "NEVER_TITLE": "Sujets exclus",
         "NEVER_DESC": "Sujets {name} décline poliment.",
         "CANT_TITLE": "Limites et alternatives",
