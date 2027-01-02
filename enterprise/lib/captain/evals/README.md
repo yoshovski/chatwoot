@@ -144,13 +144,14 @@ BASELINE=tmp/evals/chats-<time>.json CONFIRM=1 bundle exec rails captain:chats  
 | `CAPTAIN_EVAL_CUSTOMER_MODEL` | Model that plays the customer | the grader's |
 | `CAPTAIN_EVAL_ALLOWED_MODELS`, `OUT`, `CONFIRM` | As above | |
 
-**The result.** The command ends with `RELEASE OK` (exit code 0; `SELECTED CHATS OK` with `ONLY`) or `DO NOT RELEASE` (1); 2 is a setup error. A release is blocked when
+**The result.** The command ends with `RELEASE OK` (exit code 0; `SELECTED CHATS OK` with `ONLY` or only some suites) or `DO NOT RELEASE` (1); 2 is a setup error. A release is blocked when
 a chat marked `must_pass` fails in any repeat, or when fewer than `MIN_PASS` of all chats pass. The Markdown report in `tmp/evals` shows
 the reasons and the transcript of each failed chat, the JSON record holds everything.
 
 **A chat passes** when its fixed checks (`expect`), its goals (`success`) and the facts hold. The other standard questions (understood,
-no repeats, not pushy, natural) are reported as quality, so that one odd sentence does not block a release. A chat with an
-error is played once more; the report names the error, and a second one counts as failed, never as passed.
+no repeats, not pushy, natural) are reported as quality, so that one odd sentence does not block a release. After a
+model error the chat is played once more, and a finished chat is only graded once more. The report names the error, and a second one
+counts as failed, never as passed.
 
 **What is real:** the reply job, the router, the tools, the contact form, clicks, handoffs, and the follow-ups of a quiet visitor.
 **What is invented:** the business, its pages and its catalogue (`CatalogStub`). The chats are not stored (only the
@@ -165,7 +166,7 @@ When a real chat goes wrong, add it here with an invented business, instead of a
 - id: D04
   title: A refusal without an apostrophe counts
   must_pass: true          # blocks a release when it fails once
-  known_issue: Why it fails today   # played and reported, but not counted; remove it with the fix
+  known_issue: Why it fails today   # played and reported, but not counted unless played alone; remove it with the fix
   language: English        # for the AI customer
   browser_language: en     # what the widget would send
   customer: Who the customer is and how they write

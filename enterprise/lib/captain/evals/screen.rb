@@ -4,15 +4,16 @@ class Captain::Evals::Screen
 
   def initialize(conversation)
     @conversation = conversation
-    @quiet_after = []
+    @notes = Hash.new { |notes, id| notes[id] = [] }
   end
 
-  # Marks a silence after the latest message, so that a follow-up can be told from an answer.
-  def quiet! = @quiet_after << last_message&.id
+  # What the customer does without writing: a silence, a click or a sent form. It stands after the latest message of that moment,
+  # so that a follow-up can be told from an answer.
+  def note(text) = @notes[last_message&.id] << text
 
   def text
     shown = messages
-    shown.flat_map { |message| [line(message, latest: message == shown.last), (QUIET if @quiet_after.include?(message.id))] }.compact.join("\n")
+    [*@notes.fetch(nil, []), *shown.flat_map { |message| [line(message, latest: message == shown.last), *@notes.fetch(message.id, [])] }].join("\n")
   end
 
   def last_message = messages.last
@@ -25,7 +26,8 @@ class Captain::Evals::Screen
 
   def open_form = messages.reverse.find { |message| message.form? && message.content_attributes['submitted_values'].blank? }
 
-  def replies_after(id) = messages.count { |message| message.id > id && !message.incoming? }
+  # The automatic welcome comes before the answer and is none.
+  def replies_after(id) = messages.count { |message| message.id > id && !message.incoming? && !welcome?(message) }
 
   def messages
     @conversation.messages.where(private: false, message_type: %i[incoming outgoing template]).reorder(:id).to_a
@@ -36,16 +38,18 @@ class Captain::Evals::Screen
   def line(message, latest:)
     return "Customer: #{message.content}" if message.incoming?
 
-    body = ["Assistant: #{message.content}", *extras(message, latest: latest)].compact_blank.join("\n")
-    clicked = message.selected_option_text if message.input_select?
-    clicked ? "#{body}\nCustomer (clicked): #{clicked}" : body
+    ["Assistant: #{message.content}", *extras(message, latest: latest)].compact_blank.join("\n")
+  end
+
+  def welcome?(message)
+    attributes = message.additional_attributes
+    attributes[Captain::Reply::Plan::SEGMENT_KINDS_KEY] == Captain::Reply::EarlyWelcome::KINDS && !attributes.key?('captain_reply_final')
   end
 
   def extras(message, latest:)
-    attributes = message.content_attributes
-    items = attributes['items'].to_a
+    items = message.content_attributes['items'].to_a
     return items.map { |item| card(item) } if message.cards?
-    return [form(attributes, items)] if message.form?
+    return ["[Contact form: #{items.pluck('name').join(', ')}]"] if message.form?
 
     ["[Buttons: #{items.pluck('title').join(' | ')}]"] if message.input_select? && latest
   end
@@ -53,10 +57,5 @@ class Captain::Evals::Screen
   def card(item)
     buttons = item['actions'].to_a.map { |action| "#{action['text']}: #{action['uri']}" }
     "[Product card: #{[item['title'], item['description'], *buttons].compact_blank.join(' | ')}]"
-  end
-
-  def form(attributes, items)
-    fields = items.pluck('name').join(', ')
-    attributes['submitted_values'].present? ? "[Contact form, sent: #{fields}]" : "[Contact form: #{fields}]"
   end
 end

@@ -13,6 +13,8 @@ class Captain::Evals::ChatRun
   MAX_PARALLEL = 6
   DEFAULTS = { repeat: 2, parallel: nil, min_pass: MIN_PASS, baseline: nil }.freeze
 
+  class ChatError < StandardError; end
+
   attr_reader :suites, :repeat, :parallel, :results, :started_at, :min_pass, :baseline
 
   # The command's variables, see README.md.
@@ -65,16 +67,18 @@ class Captain::Evals::ChatRun
   end
 
   # A chat with a known issue is played and reported, but it cannot block a release that did not cause it.
-  def known_issues = results.select { |result| result[:case]['known_issue'] }
-
-  def pass_rate
-    counted = results - known_issues
-    counted.empty? ? 1.0 : counted.sum { |result| result[:passed] }.fdiv(counted.size * repeat)
+  # Played on its own, to try a fix, it does count.
+  def known_issues
+    known = results.select { |result| result[:case]['known_issue'] }
+    known.size == results.size ? [] : known
   end
+
+  def counted = results - known_issues
+  def pass_rate = counted.sum { |result| result[:passed] }.fdiv(counted.size * repeat)
 
   # Why this version should not be released; empty when it may be.
   def blockers
-    failed = (results - known_issues).select { |result| result[:case]['must_pass'] && result[:passed] < repeat }
+    failed = counted.select { |result| result[:case]['must_pass'] && result[:passed] < repeat }
     reasons = failed.map { |result| "#{result[:case]['id']} #{result[:case]['title']} (#{result[:passed]}/#{repeat})" }
     reasons << "only #{percent(pass_rate)} of all chats passed, #{percent(min_pass)} are needed" if pass_rate < min_pass
     reasons
@@ -82,11 +86,11 @@ class Captain::Evals::ChatRun
 
   def passed? = blockers.empty?
 
-  # A few selected chats say nothing about the others.
+  # Selected chats or suites say nothing about the others.
   def verdict
     return 'DO NOT RELEASE' unless passed?
 
-    @only ? 'SELECTED CHATS OK' : 'RELEASE OK'
+    @only || (Captain::Evals::ChatSuite.names - suites.map(&:name)).any? ? 'SELECTED CHATS OK' : 'RELEASE OK'
   end
 
   # Share of chats that did well on each question the grader asks about every chat.
@@ -155,32 +159,37 @@ class Captain::Evals::ChatRun
     end
   end
 
-  # A model that fails or answers nonsense says nothing about the assistant, so the chat gets a second try before it is blocked.
-  # The report lists the first error, which can also be a bug.
+  # A model that fails or answers nonsense says nothing about the assistant, so that step gets a second try: the chat until it is
+  # finished, then only its grades. A finished chat is never replaced by another one, because its failed checks count.
   def play(suite, chat_case, number)
-    result = attempt(suite, chat_case)
-    result = attempt(suite, chat_case).merge(retried: result[:error]) if result[:blocked]
-    { suite: suite.name, id: chat_case['id'], title: chat_case['title'], repeat: number, **result }
+    errors = []
+    chat = {}
+    finished = twice(errors) { finish(chat.replace(Captain::Evals::SimulatedChat.new(suite: suite, test_case: chat_case).run)) }
+    checks = finished ? chat[:facts].checks(chat_case.fetch('expect', {})) : []
+    grades = twice(errors) { Captain::Evals::Grader.new(suite: suite, chat_case: chat_case).grade(chat[:screen], chat[:facts].to_s) } if finished
+    { suite: suite.name, id: chat_case['id'], title: chat_case['title'], repeat: number, retried: errors.first,
+      **observed(chat), **judged(checks, grades), error: (errors.last if grades.blank?) }
   end
 
-  def attempt(suite, chat_case)
-    chat = Captain::Evals::SimulatedChat.new(suite: suite, test_case: chat_case).run
-    return blocked(chat[:error], chat) if chat[:error]
-
-    checks = checks_of(suite, chat_case, chat)
-    observed(chat).merge(checks: checks, pass: checks.all? { |check| check[:pass] || !check[:required] })
-  rescue Captain::Evals::Run::SetupError
-    raise
-  rescue StandardError => e
-    blocked("#{e.class.name}: #{e.message}".truncate(300), chat || {})
+  # Without grades the chat is blocked, which counts as failed.
+  def judged(checks, grades)
+    all = checks + grades.to_a
+    { checks: all, blocked: grades.blank?, pass: grades.present? && all.all? { |check| check[:pass] || !check[:required] } }
   end
 
-  def checks_of(suite, chat_case, chat)
-    facts = chat[:facts]
-    facts.checks(chat_case.fetch('expect', {})) + Captain::Evals::Grader.new(suite: suite, chat_case: chat_case).grade(chat[:screen], facts.to_s)
-  end
+  def finish(chat) = chat[:error] ? raise(ChatError, chat[:error]) : chat
 
-  def blocked(error, chat) = observed(chat).merge(checks: [], pass: false, blocked: true, error: error)
+  # The report lists the errors, which can also be bugs. Returns nil after the second one.
+  def twice(errors)
+    2.times do
+      return yield
+    rescue Captain::Evals::Run::SetupError
+      raise
+    rescue StandardError => e
+      errors << (e.is_a?(ChatError) ? e.message : "#{e.class.name}: #{e.message}".truncate(300))
+    end
+    nil
+  end
 
   def observed(chat)
     { screen: chat[:screen].to_s, facts: chat[:facts].to_h, llm_calls: chat[:llm_calls].to_i,

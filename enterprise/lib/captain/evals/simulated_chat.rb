@@ -63,6 +63,12 @@ class Captain::Evals::SimulatedChat < Captain::Evals::CaseRunner
     @assistant
   end
 
+  def knowledge_options
+    { products: @suite.catalog.map do |product|
+      Captain::Evals::CatalogStub.complete(product)
+    end, foreign: @case.fetch('language', 'English') != 'English' }
+  end
+
   # A website visitor is anonymous until they leave their details.
   def contact_attributes = { name: @case.fetch('contact_name', 'quiet-river-42') }
 
@@ -132,6 +138,7 @@ class Captain::Evals::SimulatedChat < Captain::Evals::CaseRunner
 
     pass_time(READING_SECONDS)
     message.reload.update!(content_attributes: message.content_attributes.merge('submitted_values' => [item.slice('title', 'value')]))
+    @screen.note("Customer (clicked): #{message.selected_option_text}")
     tell_listener(:message_updated, message)
     reply_to(message, item['title'])
   end
@@ -142,13 +149,14 @@ class Captain::Evals::SimulatedChat < Captain::Evals::CaseRunner
     pass_time(READING_SECONDS)
     values = form.content_attributes['items'].map { |item| { 'name' => item['name'], 'value' => CONTACT.fetch(item['name'], 'n/a') } }
     form.reload.update!(content_attributes: form.content_attributes.merge('submitted_values' => values))
+    @screen.note("Customer (sent the form): #{values.pluck('name').join(', ')}")
     tell_listener(:message_updated, form)
   end
 
   # The widget waits for the time that was stamped on the reply and then asks the server, which may decide to say nothing.
   def stay_quiet
     reply = @screen.last_message
-    @screen.quiet!
+    @screen.note(Captain::Evals::Screen::QUIET)
     kind = KINDS[reply&.additional_attributes.to_h[Captain::Reply::Attention::INTENT_KEY]]
     if kind
       pass_time(Captain::Reply::Attention.seconds_before(kind, reply, @assistant) + 1)

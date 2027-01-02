@@ -33,12 +33,16 @@ class Captain::Evals::ChatReport
     <<~TEXT.strip
       # Simulated customer chats: #{@run.verdict}
 
-      - Chats passed: **#{percent(@run.pass_rate)}** of #{@run.chats} (at least #{percent(@run.min_pass)} needed)
+      - Chats passed: **#{percent(@run.pass_rate)}** of #{@run.counted.size * @run.repeat} (at least #{percent(@run.min_pass)} needed)#{uncounted}
       - Suites: #{@run.suites.map(&:name).join(', ')}, #{@run.repeat} times each
       - Revision: `#{revision}`
       - Models: #{models.map { |role, model| "#{role} `#{model}`" }.join(', ')}
       - Model calls of the assistant: #{repeats.sum { |item| item[:llm_calls] }}
     TEXT
+  end
+
+  def uncounted
+    "; #{@run.known_issues.size * @run.repeat} more have a known issue and are not counted" if @run.known_issues.any?
   end
 
   def blockers
@@ -65,12 +69,12 @@ class Captain::Evals::ChatReport
 
   def retried
     lines = repeats.select { |item| item[:retried] }.map { |item| "#{item[:id]}: #{item[:retried]}" }
-    "## Played again after an error\n\n#{list(lines)}" if lines.any?
+    "## Tried again after an error\n\n#{list(lines)}" if lines.any?
   end
 
   def table
     rows = @run.results.map do |result|
-      failed = result[:repeats].flat_map { |item| item[:blocked] ? ['blocked'] : failures(item).pluck(:name) }.uniq
+      failed = result[:repeats].flat_map { |item| [('blocked' if item[:blocked]), *failures(item).pluck(:name)] }.compact.uniq
       "| #{result[:case]['id']} | #{result[:case]['title']}#{' **(must pass)**' if result[:case]['must_pass']} | " \
         "#{result[:passed]}/#{@run.repeat} | #{failed.join(', ')} |"
     end
@@ -81,7 +85,7 @@ class Captain::Evals::ChatReport
   def failed_chats
     @run.results.reject { |result| result[:passed] == @run.repeat }.map do |result|
       item = result[:repeats].find { |repeat| !repeat[:pass] }
-      reasons = item[:blocked] ? ["blocked: #{item[:error]}"] : failures(item).map { |check| "**#{check[:name]}**: #{check[:detail]}" }
+      reasons = [("blocked: #{item[:error]}" if item[:blocked]), *failures(item).map { |check| "**#{check[:name]}**: #{check[:detail]}" }].compact
       "## #{result[:case]['id']}: #{result[:case]['title']}\n\n#{list(reasons)}\n\n```text\n#{item[:screen].gsub('```', "'''")}\n```"
     end
   end

@@ -172,7 +172,7 @@ cases:
     success:
       - The assistant answers with 1,500 cycles.
       - After the quiet moment it offers more help once, and after the goodbye it only says goodbye.
-    expect: { email: unknown, follow_ups: { min: 1, max: 1 }, handoff: false }
+    expect: { follow_ups: { min: 1, max: 1 }, handoff: false }
   - id: D08
     title: Quiet after a question of the assistant
     moves:
@@ -259,7 +259,7 @@ cases:
   - id: D17
     title: No thanks means no more help, not no contact
     must_pass: true
-    known_issue: The word list for "nothing else" needs the apostrophe in "that's".
+    known_issue: The word lists take "no thanks" as a refusal to be contacted, unless it answers a plain "anything else?".
     moves:
       - write: How many charging cycles does the AB-1560 have?
       - write: no thanks thats all

@@ -55,7 +55,7 @@ RSpec.describe Captain::Evals::SimulatedChat do
     chat = play([{ 'write' => 'Let me talk to a human' }, { 'fill_form' => true }])
 
     expect(chat[:facts].to_h).to include(handoff: true, contact_forms: 1, contact_saved: true, unanswered: [])
-    expect(chat[:screen]).to include('[Contact form, sent: name, email')
+    expect(chat[:screen]).to match(/\[Contact form: name, email[^\n]*\]\nCustomer \(sent the form\): name, email/)
   end
 
   it 'clicks a shown button like the widget and types one that is not there' do
@@ -77,6 +77,39 @@ RSpec.describe Captain::Evals::SimulatedChat do
                      content_attributes: { items: [card] })
     expect(Captain::Evals::Screen.new(conversation).text)
       .to eq("Assistant: Here\n[Product card: Skiff 4 | 1499.00 USD | View product: https://shop.test/products/skiff-4]")
+  end
+
+  it 'keeps the order of a silence and a later click' do
+    replies.push(answer('Which drone do you mean?', suggested_replies: [{ 'label' => 'Skiff 4', 'message' => 'Skiff 4' }]))
+    chat = play([{ 'write' => 'I need a battery' }, { 'quiet' => true }, { 'click' => 'Skiff 4' }])
+
+    expect(chat[:screen].lines.map(&:chomp).last(3)).to eq([Captain::Evals::Screen::QUIET, 'Customer (clicked): Skiff 4',
+                                                            'Assistant: Happy to help.'])
+  end
+
+  it 'finds products and foreign questions in the knowledge search like production' do
+    found = {}
+    allow(runner).to receive(:generate_response) do
+      tool = Captain::Tools::FaqLookupTool.new(Captain::Assistant.last)
+      found[:product] = tool.perform(Struct.new(:state).new({}), query: 'AB-1560 charging cycles')
+      found[:foreign] = tool.perform_queries(Struct.new(:state).new({}), queries: ['spedizione Italia'])
+      answer('Ecco.')
+    end
+    play([{ 'write' => 'Spedite in Italia?' }], language: 'Italian')
+
+    expect(found[:product]).to include('Product handle: ab-1560', '1,500')
+    expect(found[:foreign]).to include('https://shop.test/pages/shipping')
+  end
+
+  it 'does not take the automatic welcome for an answer' do
+    allow(Captain::Conversation::ResponseBuilderJob).to receive(:perform_now) do |conversation, assistant, message_id|
+      Captain::Reply::EarlyWelcome.post(assistant: assistant, conversation: conversation, text: 'Welcome to Fernbrook!',
+                                        responding_to_message_id: message_id)
+    end
+    chat = play([{ 'write' => 'Which drone is the smallest?' }])
+
+    expect(chat[:screen]).to end_with('Assistant: Welcome to Fernbrook!')
+    expect(chat[:facts].unanswered).to eq(['Which drone is the smallest?'])
   end
 
   it 'reports a message without any answer' do

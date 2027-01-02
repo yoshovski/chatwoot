@@ -124,7 +124,7 @@ class Captain::Evals::CaseRunner
     inbox = build_inbox(account)
     assistant = build_assistant(account)
     CaptainInbox.create!(captain_assistant: assistant, inbox: inbox)
-    Captain::Evals::KnowledgeStub.register(assistant, knowledge_documents(assistant))
+    Captain::Evals::KnowledgeStub.register(assistant, knowledge_documents(assistant), **knowledge_options)
     build_scenarios(assistant)
     [assistant, build_conversation(account, inbox)]
   end
@@ -147,6 +147,8 @@ class Captain::Evals::CaseRunner
       response_guidelines: settings.fetch('response_guidelines', []), guardrails: settings.fetch('guardrails', [])
     )
   end
+
+  def knowledge_options = {}
 
   def knowledge_documents(assistant)
     @suite.knowledge.map do |entry|

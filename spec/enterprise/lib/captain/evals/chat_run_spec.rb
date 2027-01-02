@@ -61,13 +61,36 @@ RSpec.describe Captain::Evals::ChatRun do
     expect(finished).to be_passed
     expect(attempts).to eq(2)
     report = Captain::Evals::ChatReport.new(finished, out_dir: out_dir).markdown
-    expect(report).to include("## Played again after an error\n\n- D02: Faraday::TimeoutError: slow")
+    expect(report).to include("## Tried again after an error\n\n- D02: Faraday::TimeoutError: slow")
 
     broken = instance_double(Captain::Evals::SimulatedChat, run: { screen: '', error: 'down' })
     allow(Captain::Evals::SimulatedChat).to receive(:new).and_return(broken)
     finished = described_class.new(suites: [suite], only: ['D02'], repeat: 1, parallel: 1).perform
     expect(finished).not_to be_passed
     expect(finished.results.first[:repeats].first).to include(blocked: true, error: 'down')
+  end
+
+  it 'grades a finished chat again after a grader error and keeps its failed check' do
+    fixed_check[:pass] = false
+    tries = 0
+    allow(Captain::Evals::Grader).to receive(:new) do
+      instance_double(Captain::Evals::Grader).tap do |grader|
+        allow(grader).to receive(:grade) {
+          (tries += 1) == 1 ? raise(Faraday::TimeoutError, 'slow') : [{ name: 'truthful', required: true, pass: true }]
+        }
+      end
+    end
+    finished = described_class.new(suites: [suite], only: ['D02'], repeat: 1, parallel: 1).perform
+
+    expect(Captain::Evals::SimulatedChat).to have_received(:new).once
+    expect(finished.results.first[:repeats].first).to include(pass: false, blocked: false, retried: 'Faraday::TimeoutError: slow')
+  end
+
+  it 'does not call one suite a release and counts a known issue that is played alone' do
+    expect(described_class.new(suites: [suite], repeat: 1, parallel: 1).perform.verdict).to eq('SELECTED CHATS OK')
+
+    grades['D04'] = [false, false]
+    expect(run(only: ['D04']).perform).to have_attributes(verdict: 'DO NOT RELEASE', pass_rate: 0.0)
   end
 
   it 'plays and reports a known issue without counting it' do
@@ -77,7 +100,8 @@ RSpec.describe Captain::Evals::ChatRun do
 
     expect(finished).to have_attributes(passed?: true, pass_rate: 1.0, verdict: 'SELECTED CHATS OK')
     expect(Captain::Evals::ChatReport.new(finished, out_dir: out_dir).markdown)
-      .to include('- D04 A refusal without an apostrophe counts (0/2): The word list', 'a person (**passes now: remove `known_issue`**)')
+      .to include('**100%** of 2 (at least 90% needed); 4 more have a known issue',
+                  '- D04 A refusal without an apostrophe counts (0/2): The word list', 'a person (**passes now: remove `known_issue`**)')
   end
 
   it 'ends with the error when a chat cannot be set up, and starts no further chat' do
