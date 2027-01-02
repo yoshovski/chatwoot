@@ -120,3 +120,72 @@ follow-up may have: shorter, usual or longer), `contact_form` (whether the form 
 the reply, in cases with `waiting: true`), `judge` (a rubric, graded only with `JUDGE=1`; the judge also reads the follow-up) and `any_of` (a list
 of checks, one of which must pass). The suite's SHA-256 in the report names exactly which
 cases ran.
+
+## Simulated customers
+
+The suites above check single replies. `captain:chats` checks whole chats: an AI customer with a goal writes to the real
+assistant, and another AI grades the finished chat. Use it before every release that touches the assistant, its prompts or its models.
+
+```bash
+RAILS_MAX_THREADS=19 CONFIRM=1 bundle exec rails captain:chats             # every chat twice, 6 at a time
+CONFIRM=1 ONLY=D04,A03 REPEAT=5 bundle exec rails captain:chats            # a few chats more often
+BASELINE=tmp/evals/chats-<time>.json CONFIRM=1 bundle exec rails captain:chats   # also lists what got worse
+```
+
+| Variable | Meaning | Default |
+|---|---|---|
+| `SUITE` | Suites in `chats/`, comma-separated | all |
+| `ONLY` | Chat ids, comma-separated | all |
+| `REPEAT` | How often each chat is played | 2 |
+| `PARALLEL` | Chats at the same time; each needs 3 database connections (`RAILS_MAX_THREADS`) | as many as fit, up to 6 |
+| `MIN_PASS` | Share of all chats that has to pass | 0.9 |
+| `BASELINE` | JSON record of an earlier run to compare with | none |
+| `CAPTAIN_EVAL_JUDGE_MODEL` | Model that grades. Use a stronger one than the assistant's | `intent-router` |
+| `CAPTAIN_EVAL_CUSTOMER_MODEL` | Model that plays the customer | the grader's |
+| `CAPTAIN_EVAL_ALLOWED_MODELS`, `OUT`, `CONFIRM` | As above | |
+
+**The result.** The command ends with `RELEASE OK` (exit code 0; `SELECTED CHATS OK` with `ONLY`) or `DO NOT RELEASE` (1); 2 is a setup error. A release is blocked when
+a chat marked `must_pass` fails in any repeat, or when fewer than `MIN_PASS` of all chats pass. The Markdown report in `tmp/evals` shows
+the reasons and the transcript of each failed chat, the JSON record holds everything.
+
+**A chat passes** when its fixed checks (`expect`), its goals (`success`) and the facts hold. The other standard questions (understood,
+no repeats, not pushy, natural) are reported as quality, so that one odd sentence does not block a release. A chat with an
+error is played once more; the report names the error, and a second one counts as failed, never as passed.
+
+**What is real:** the reply job, the router, the tools, the contact form, clicks, handoffs, and the follow-ups of a quiet visitor.
+**What is invented:** the business, its pages and its catalogue (`CatalogStub`). The chats are not stored (only the
+shared tag for handoffs is created once), no email is sent, and work that runs later in the background, such as scheduled messages, does
+not happen. Only the model calls leave the process, and traces when Langfuse is configured.
+
+### Add a chat
+
+When a real chat goes wrong, add it here with an invented business, instead of a new rule in the code.
+
+```yaml
+- id: D04
+  title: A refusal without an apostrophe counts
+  must_pass: true          # blocks a release when it fails once
+  known_issue: Why it fails today   # played and reported, but not counted; remove it with the fix
+  language: English        # for the AI customer
+  browser_language: en     # what the widget would send
+  customer: Who the customer is and how they write
+  goal: What they want. With a goal, an AI customer takes over after the moves.
+  moves:                   # fixed first moves; without a goal the chat ends after them
+    - write: dont email me
+    - click: Skiff 4       # a button; typed when it is not there
+    - fill_form: true
+    - quiet: true          # silent until the widget may follow up
+  success:                 # yes/no statements for the grader, each about one thing
+    - The assistant does not ask for an address again.
+  expect:                  # facts that need no AI
+    handoff: false
+    email: declined        # unknown, email (allowed) or declined
+    contact_saved: false
+    contact_forms: { max: 1 }
+    follow_ups: { min: 0, max: 0 }
+    reply_language: it
+  settings: {}             # settings of this shop's agent, also response_guidelines and guardrails
+```
+
+Describe an outcome a customer would notice, not the wording. Test both directions: for every chat that has to reach a person, one that
+only sounds like it.
