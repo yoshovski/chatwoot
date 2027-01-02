@@ -121,6 +121,15 @@ the reply, in cases with `waiting: true`), `judge` (a rubric, graded only with `
 of checks, one of which must pass). The suite's SHA-256 in the report names exactly which
 cases ran.
 
+## Single decisions
+
+`captain:decisions` asks the decision model whether a visitor wants a person, refuses contact, is done, and whether an answer claims too
+much. It uses the questions of production and the labelled messages in `decisions.yml`, takes half a minute and costs about two cents.
+
+```bash
+CAPTAIN_DECISION_MODEL=another-model bundle exec rails captain:decisions
+```
+
 ## Simulated customers
 
 The suites above check single replies. `captain:chats` checks whole chats: an AI customer with a goal writes to the real

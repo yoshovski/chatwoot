@@ -54,6 +54,23 @@ CAPTAIN_ACTION_MEMORY_ENABLED=false
 
 Start with `shadow`, which logs routing decisions while the existing agent answers. Switch to `on` after validating your languages, scenario boundaries and routing accuracy. Set `off` to restore the existing generation path. Use `CAPTAIN_INTENT_ROUTING_ACCOUNT_IDS` to restrict rollout to selected accounts; blank enables all eligible accounts.
 
+## What a message means
+
+Where routing is `on`, a small model answers yes/no questions about the meaning of a text in any language (`Captain::Assistant::DecisionModel`):
+
+- **Before each reply** (`Captain::Conversation::VisitorMeaning`): does the visitor ask for a person, refuse to be contacted, or end the chat, and does a rule of the business forbid writing to a quiet visitor? The answers are kept on the message, because a refusal counts for the rest of the chat.
+- **Before an answer is sent** (`Captain::Reply::ClaimCheck`): does it claim something that did not happen, such as a refund? The model gets what really happened: tool results, confirmed actions, a handoff, saved details.
+
+The code still keeps the limits: a plain "stop" always ends contact, an email needs a clear yes, and withheld prices and links stay withheld. When the model gives no answer, or a text is longer than 8,000 characters, the word lists of seven languages decide.
+
+```dotenv
+# Optional: otherwise the model of the router. off: only the word lists
+CAPTAIN_DECISION_MODEL=
+CAPTAIN_DECISION_TIMEOUT=3
+```
+
+`rails captain:decisions` asks these questions about 303 invented messages in many languages. Run it before you change the model or the wording; add a misunderstood message to `enterprise/lib/captain/evals/decisions.yml` instead of a word to a list.
+
 ## Shared conversation memory
 
 The reply pipeline uses an account/conversation/assistant-scoped `Captain::ConversationMemory` row. It contains a rolling summary, structured facts with source message IDs, covered-message cursor, source fingerprint, revision and summarizer version. Original Chatwoot messages remain the source of truth.
