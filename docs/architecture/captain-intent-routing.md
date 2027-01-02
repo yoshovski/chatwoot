@@ -56,20 +56,22 @@ Start with `shadow`, which logs routing decisions while the existing agent answe
 
 ## What a message means
 
-Where routing is `on`, a small model answers yes/no questions about the meaning of a text in any language (`Captain::Assistant::DecisionModel`):
+Where routing is `on`, a decision model answers yes/no questions about the meaning of a text in any language (`Captain::Assistant::DecisionModel`). Jev (`typesafe/jev-1.16.0` in LiteLLM) answers first. After an error the model of the router answers, and for 60 seconds it alone.
 
-- **Before each reply** (`Captain::Conversation::VisitorMeaning`): does the visitor ask for a person, refuse to be contacted, or end the chat, and does a rule of the business forbid writing to a quiet visitor? The answers are kept on the message, because a refusal counts for the rest of the chat.
+- **Before each reply** (`Captain::Conversation::VisitorMeaning`): does the visitor ask for a person, refuse to be contacted, end the chat, or say that a suggestion did not help? Does a rule of the business forbid writing to a quiet visitor? The answers are kept on the message, because a refusal counts for the rest of the chat.
 - **Before an answer is sent** (`Captain::Reply::ClaimCheck`): does it claim something that did not happen, such as a refund? The model gets what really happened: tool results, confirmed actions, a handoff, saved details.
 
-The code still keeps the limits: a plain "stop" always ends contact, an email needs a clear yes, and withheld prices and links stay withheld. When the model gives no answer, or a text is longer than 8,000 characters, the word lists of seven languages decide.
+The code still keeps the limits: a plain "stop" always ends contact, an email needs a clear yes, and withheld prices and links stay withheld. When no model answers, or a text is longer than 8,000 characters, the word lists of seven languages decide.
+
+The texts of visitors and answers go to the provider of the decision model, so it belongs in the privacy information.
 
 ```dotenv
-# Optional: otherwise the model of the router. off: only the word lists
-CAPTAIN_DECISION_MODEL=
-CAPTAIN_DECISION_TIMEOUT=3
+# Optional. Any chat model works too; off: only the word lists
+CAPTAIN_DECISION_MODEL=typesafe/jev-1.16.0
+CAPTAIN_DECISION_TIMEOUT=2
 ```
 
-`rails captain:decisions` asks these questions about 303 invented messages in many languages. Run it before you change the model or the wording; add a misunderstood message to `enterprise/lib/captain/evals/decisions.yml` instead of a word to a list.
+The LiteLLM key of the installation must be allowed to use the model. `rails captain:decisions` asks these questions about 323 invented messages in many languages. Run it before you change the model or the wording; add a misunderstood message to `enterprise/lib/captain/evals/decisions.yml` instead of a word to a list.
 
 ## Shared conversation memory
 

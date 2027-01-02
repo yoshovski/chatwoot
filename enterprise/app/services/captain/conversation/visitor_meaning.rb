@@ -4,6 +4,10 @@ class Captain::Conversation::VisitorMeaning
   KEY = 'captain_meaning'.freeze
   # A decision counts for the whole text, so a longer one is not cut: the word lists read it.
   MAX_CHARS = 8000
+  ASSISTANT_CHARS = 1500
+  EARLIER_MESSAGES = 3
+  # Messages sent shortly after each other belong together: "let me talk to a human" and then "hello?".
+  TOGETHER = 10.minutes
   Question = Captain::Assistant::DecisionModel::Question
 
   QUESTIONS = {
@@ -48,7 +52,6 @@ class Captain::Conversation::VisitorMeaning
     @assistant = assistant
     @conversation = conversation
     @message = message
-    @turn = Captain::Conversation::VisitorTurn.new(conversation, message)
   end
 
   # { 'person' =>, 'refusal' =>, 'done' =>, 'advice_failed' =>, 'quiet_rule' => } or nil. quiet_rule is missing when the rules are too long
@@ -70,11 +73,29 @@ class Captain::Conversation::VisitorMeaning
   end
 
   def state
-    { assistant_message: @turn.assistant_text, visitor_message: visitor_text, business_rules: (rules if ask_about_rules?) }.compact
+    { assistant_message: assistant_text, visitor_message: visitor_text, business_rules: (rules if ask_about_rules?) }.compact
   end
 
+  # A click is stored on our own message, which then is the question it answers.
+  def visitor_text
+    @visitor_text ||= (@message.incoming? ? unanswered.pluck(:content).compact.join("\n") : @message.selected_option_text).to_s
+  end
+
+  def assistant_text
+    earlier = public_messages.outgoing.where(id: ..@message.id).reorder(id: :desc).limit(EARLIER_MESSAGES).pluck(:id, :content)
+    since = public_messages.incoming.where(id: ...first_unanswered_id).maximum(:id).to_i
+    earlier.select { |id, _content| id > since }.reverse.map(&:last).compact_blank.join("\n").last(ASSISTANT_CHARS)
+  end
+
+  def unanswered
+    last_reply = public_messages.outgoing.where(id: ...@message.id).maximum(:id).to_i
+    public_messages.incoming.where(id: (last_reply + 1)..@message.id, created_at: (@message.created_at - TOGETHER)..).reorder(:id)
+  end
+
+  def first_unanswered_id = @message.incoming? ? unanswered.minimum(:id) : @message.id
+  def public_messages = @conversation.messages.where(private: false)
+
   def stored = self.class.of(@message).presence
-  def visitor_text = @turn.visitor_text
 
   # Written for every message, so without the events that automation rules and webhooks listen to.
   def store(decision)

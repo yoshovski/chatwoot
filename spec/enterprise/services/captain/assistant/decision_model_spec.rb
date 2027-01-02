@@ -126,6 +126,12 @@ RSpec.describe Captain::Assistant::DecisionModel do
       expect(Redis::Alfred.ttl(described_class::DOWN_KEY)).to be_between(1, 60)
     end
 
+    it 'stays without an answer when it is measured on its own' do
+      jev_answers(status: 503)
+      with_model(nil) { expect(described_class.new(assistant, backup: nil).decide('x', questions, {})).to be_nil }
+      expect(Redis::Alfred.exists?(described_class::DOWN_KEY)).to be(false)
+    end
+
     it 'also turns to the router after a timeout or half an answer' do
       chat_answers('{"refusal": true, "done": false}')
       jev_answers(refusal: 1)
@@ -147,9 +153,12 @@ RSpec.describe Captain::Assistant::DecisionModel do
         Captain::Conversation::AutomationGuard.new(conversation).run(1) { decide }
         expect(budget).to have_received(:settle).once
 
-        jev_answers(status: 401)
-        Captain::Conversation::AutomationGuard.new(conversation).run(2) { described_class.new(assistant).decide('x', questions, {}) }
-        expect(budget).to have_received(:release).once
+        [401, 403, 404, 429].each_with_index do |status, index|
+          jev_answers(status: status)
+          Redis::Alfred.delete(described_class::DOWN_KEY)
+          Captain::Conversation::AutomationGuard.new(conversation).run(index + 2) { described_class.new(assistant).decide('x', questions, {}) }
+        end
+        expect(budget).to have_received(:release).exactly(4).times
       end
     end
   end

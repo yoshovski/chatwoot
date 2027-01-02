@@ -22,15 +22,17 @@ class Captain::Assistant::DecisionModel
   def self.backup = ENV.fetch('CAPTAIN_INTENT_ROUTER_MODEL', 'intent-router')
   def self.on?(assistant) = model != 'off' && Captain::Assistant::TieredRoutingHelper.mode_for(assistant.account_id) == 'on'
 
-  def initialize(assistant)
+  # backup: nil leaves a failed question without an answer, to measure one model.
+  def initialize(assistant, backup: self.class.backup)
     @assistant = assistant
+    @backup = backup
   end
 
   # questions: { id => Question }, state: { field => text }. Returns { id => true or false }, or nil.
   def decide(stage, questions, state)
     return unless self.class.on?(@assistant)
 
-    models = [self.class.model, self.class.backup].uniq
+    models = [self.class.model, @backup].compact.uniq
     models.shift if models.many? && Redis::Alfred.exists?(DOWN_KEY)
     models.each do |model|
       decision = attempt(model, stage, questions, state)
@@ -51,7 +53,7 @@ class Captain::Assistant::DecisionModel
   rescue Captain::Conversation::AutomationGuard::LimitReached
     raise
   rescue StandardError => e
-    Redis::Alfred.setex(DOWN_KEY, 1, DOWN_SECONDS) if model != self.class.backup
+    Redis::Alfred.setex(DOWN_KEY, 1, DOWN_SECONDS) if @backup && model != @backup
     # Error bodies can echo the customer's text, so only the kind of error is logged.
     Rails.logger.warn "[Captain][Decision] stage=#{stage} model=#{model} no_answer error=#{e.class.name}"
     nil
@@ -87,8 +89,10 @@ class Captain::Assistant::DecisionModel
     response = HTTParty.post("#{endpoint}/v1/systemone", headers: headers, body: body.to_json, timeout: timeout, follow_redirects: false)
     return response if response.code == 200
 
-    # The same errors as from a chat model, so the spending guard gives the reservation of a refused request back.
-    raise({ 400 => RubyLLM::BadRequestError, 401 => RubyLLM::UnauthorizedError }.fetch(response.code, Unusable), "HTTP #{response.code}")
+    # A refused request costs nothing, and for this error the spending guard gives its reservation back.
+    raise RubyLLM::BadRequestError, "HTTP #{response.code}" if response.code.between?(400, 499) && response.code != 408
+
+    raise Unusable, "HTTP #{response.code}"
   end
 
   # Chat models go through RubyLLM, where the guard counts them already.

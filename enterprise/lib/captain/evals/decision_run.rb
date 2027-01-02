@@ -67,12 +67,8 @@ class Captain::Evals::DecisionRun
 
   # With all questions that production asks in the same call.
   def ask(example)
-    questions, state = case example.question
-                       when Captain::Reply::ClaimCheck::KEY then claim(example)
-                       when Captain::Conversation::HandoffCheck::ID then handoff(example)
-                       else visitor(example)
-                       end
-    Captain::Assistant::DecisionModel.new(@assistant).decide('decisions', questions, state)&.fetch(questions.keys.find do |id|
+    questions, state = example.question == Captain::Reply::ClaimCheck::KEY ? claim(example) : visitor(example)
+    Captain::Assistant::DecisionModel.new(@assistant, backup: nil).decide('decisions', questions, state)&.fetch(questions.keys.find do |id|
       id.to_s == example.question
     end)
   end
@@ -80,11 +76,6 @@ class Captain::Evals::DecisionRun
   def claim(example)
     [{ Captain::Reply::ClaimCheck::KEY => Captain::Reply::ClaimCheck::QUESTION },
      { assistant_message: example.text, really_happened: Captain::Reply::ClaimCheck::NOTHING }]
-  end
-
-  def handoff(example)
-    [{ Captain::Conversation::HandoffCheck::ID => Captain::Conversation::HandoffCheck::QUESTION },
-     { assistant_message: '', visitor_message: example.text, handoff_reason: example.context }]
   end
 
   def visitor(example)

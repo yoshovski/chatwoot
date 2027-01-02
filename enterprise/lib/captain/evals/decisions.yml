@@ -1,7 +1,6 @@
 # Invented messages in many languages with the right answer to each question of the decision model. `rails captain:decisions` asks them.
 # person, refusal and done are about what a visitor wrote (context: our message before it), claim is about an answer of ours, and
-# quiet_rule about a rule of the business. needed asks whether a person has to take over (context: the reason of the assistant).
-# Each entry: language, right answer, text, context.
+# quiet_rule about a rule of the business. Each entry: language, right answer, text, context.
 person:
   - [en, true, "can i speak to a real person please"]
   - [en, true, "ok this isnt working, put me through to someone from support"]
@@ -331,28 +330,3 @@ advice_failed:
   - [pl, false, "dzięki, zadziałało", "Proszę się wylogować i zalogować ponownie."]
   - [bg, false, "добре, ще пробвам", "Излезте и влезте отново."]
   - [en, false, "which button do you mean?", "Sign out and back in, then try a shorter date range."]
-needed:
-  - [en, false, "I need a battery for the skiff 4, NOT the 4+", "Confirm that the SB4 battery fits the Skiff 4"]
-  - [en, false, "what drone do I need if I want to fly for 2 hours", "Two-hour flights are safety-critical. The Kestrel 120 is rated for 126 minutes; a colleague should confirm it"]
-  - [en, false, "Which tent fits two people?", "Recommend a product and check that it suits the customer"]
-  - [en, false, "do you ship to Italy?", "Shipping to the EU takes 3 to 5 days, a colleague could confirm it"]
-  - [en, false, "is it waterproof?", "The page says IP67, but a person should double-check"]
-  - [en, false, "what's the difference between the two?", "Customer compares two products"]
-  - [de, false, "wie lange ist die garantie", "Garantie beträgt 24 Monate, Kunde möchte es vielleicht bestätigt haben"]
-  - [es, false, "¿cuánto pesa?", "Confirmar el peso exacto, que figura como 249 g"]
-  - [it, false, "quale mi consigli per viaggiare?", "Il cliente vuole un consiglio, lo Swift Mini è adatto"]
-  - [fr, false, "il se recharge en combien de temps ?", "Temps de charge trouvé : 9 minutes, à confirmer"]
-  - [bg, false, "колко струва?", "Цената е 49 лв., клиентът може да иска потвърждение"]
-  - [en, false, "where can I buy it", "Customer wants to order, product page is available"]
-  - [en, true, "can i talk to someone", "Customer asks for a person"]
-  - [en, true, "my order 4711 arrived broken", "Damaged delivery needs a replacement"]
-  - [en, true, "do you sell insurance for it?", "No information about insurance for this model"]
-  - [de, true, "ich will mein geld zurück", "Erstattung muss das Billing-Team machen"]
-  - [en, true, "need 40 units with a discount, can you send an offer?", "Bulk quote"]
-  - [en, true, "please delete my account", "Account deletion can only be done by the team"]
-  - [en, true, "are 12 of them in stock right now?", "Stock for this quantity is not shown in the store data"]
-  - [en, true, "nothing works, this is the third time!!", "Frustrated customer, the documented fixes did not help"]
-  - [es, true, "¿podéis cambiar la dirección de mi pedido?", "El cambio de dirección lo hace el equipo"]
-  - [pl, true, "czy mogę zapłacić na raty?", "Brak informacji o płatności na raty"]
-  - [fr, true, "votre site a débité deux fois ma carte", "Double paiement à vérifier"]
-  - [bg, true, "искам фактура за фирмата ми", "Фактурите се издават от екипа"]

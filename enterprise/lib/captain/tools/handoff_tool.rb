@@ -26,16 +26,13 @@ class Captain::Tools::HandoffTool < Captain::Tools::BasePublicTool
 
   CONTINUE_INTAKE = 'No live transfer was confirmed. Keep helping in chat. Use the visitor’s answer and ask for the next missing detail.'.freeze
 
-  NOT_NEEDED = 'No colleague was called, because this needs none. Answer from the facts you have and say plainly what you do not know. ' \
-               'Do not mention a colleague, the team or a transfer in this reply.'.freeze
-
   def perform(tool_context, reason: nil, reason_category: nil, **business_details)
     conversation = find_conversation(tool_context.state)
     return failure_result('Conversation not found', tool_context.state) unless conversation
 
     return CONTINUE_INTAKE if Captain::Conversation::HandoffPolicy.new(assistant: @assistant, conversation: conversation).keep?
 
-    rejection = rejection_for(tool_context, conversation, reason_category, reason, business_details)
+    rejection = handoff_rejection(tool_context, conversation, reason_category)
     return rejection if rejection
 
     # Log the handoff with reason
@@ -121,11 +118,6 @@ class Captain::Tools::HandoffTool < Captain::Tools::BasePublicTool
     conversation.messages.incoming.last
   end
 
-  def rejection_for(tool_context, conversation, category, reason, business_details)
-    rejection = handoff_rejection(tool_context, conversation, category)
-    rejection || (NOT_NEEDED if needless?(tool_context, conversation, reason, business_details))
-  end
-
   def handoff_rejection(tool_context, conversation, category)
     message = find_triggering_message(tool_context.state, conversation)
     return failure_result(ATTACHMENT_HANDOFF_ERROR, tool_context.state) if attachment_only_request?(message)
@@ -133,25 +125,6 @@ class Captain::Tools::HandoffTool < Captain::Tools::BasePublicTool
     return unless category == 'customer_request' && @assistant.leads_enabled? && @assistant.required_lead_fields.any?
 
     CONTINUE_INTAKE unless Captain::Leads::CustomerHandoffRequest.new(@assistant, conversation).confirmed?(message)
-  end
-
-  # Decided once per run.
-  def needless?(tool_context, conversation, reason, business_details)
-    return false if always_needed?(tool_context, business_details)
-
-    state = tool_context.state
-    return state[:handoff_needless] if state.key?(:handoff_needless)
-
-    message = find_triggering_message(state, conversation)
-    state[:handoff_needless] = !Captain::Conversation::HandoffCheck.new(@assistant, conversation, message&.id).needed?(reason)
-  end
-
-  # The visitor's own request, a business inquiry, a failed lead and the steps of a scenario always get their person.
-  def always_needed?(tool_context, business_details)
-    state = tool_context.state
-    return true if state[:priority_handoff] || state[:lead_intake_needs_review] || business_details.values.any?(&:present?)
-
-    tool_context.try(:context).to_h[:current_agent].to_s.start_with?(Captain::Scenario::HANDOFF_KEY_PREFIX)
   end
 
   def attachment_only_request?(message)

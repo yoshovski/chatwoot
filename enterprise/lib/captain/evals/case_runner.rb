@@ -29,7 +29,14 @@ class Captain::Evals::CaseRunner
       Thread.current[CALLS_THREAD_KEY] += 1 if Thread.current[CALLS_THREAD_KEY]
       super
     end
+
+    def attempt(...)
+      super.tap { |decision| Captain::Evals::CaseRunner.failed_decisions.increment if decision.nil? }
+    end
   end
+
+  # Requests to a decision model without an answer, over all chats of a run. The backup may have answered instead.
+  def self.failed_decisions = @failed_decisions ||= Concurrent::AtomicFixnum.new
 
   def self.install!
     return if @installed

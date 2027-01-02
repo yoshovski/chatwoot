@@ -117,11 +117,11 @@ module Captain::Assistant::TieredRoutingHelper
     return if mode == 'shadow'
     return Captain::Assistant::PrefetchedEvidence.new(@assistant).add_to(context, route['lookup']) if route['intent'] == 'action_agent'
 
+    schema = response_schema_for_runner
     service = Captain::Assistant::DirectResponseService.new(
-      assistant: @assistant, response_schema: response_schema_for_runner, runtime_configuration: @runtime_configuration
+      assistant: @assistant, response_schema: schema, runtime_configuration: @runtime_configuration
     )
-    check = Captain::Conversation::HandoffCheck.new(@assistant, @conversation, @responding_to_message_id)
-    result = check.keep(service.run(message: message, context: context, route: route))
+    result = service.run(message: message, context: context, route: route)
     @response_discarded = newer_customer_message_arrived? if message_burst_protection_active?
     result
   rescue StandardError => e

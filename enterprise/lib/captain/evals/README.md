@@ -37,7 +37,7 @@ The example below is scoped to the subshell. It leaves service defaults untouche
   export CAPTAIN_INTENT_ROUTER_MODEL=gemini/gemini-3.5-flash-lite
   export CAPTAIN_KNOWLEDGE_ANSWER_MODEL=gemini/gemini-3.5-flash-lite
   export CAPTAIN_ACTION_MODEL=gpt-6-luna CAPTAIN_DEFAULT_ASSISTANT_MODEL=gpt-6-luna
-  export CAPTAIN_EVAL_ALLOWED_MODELS=gemini/gemini-3.5-flash-lite,gpt-6-luna
+  export CAPTAIN_EVAL_ALLOWED_MODELS=gemini/gemini-3.5-flash-lite,gpt-6-luna,typesafe/jev-1.16.0
   bundle exec rails captain:eval_preflight
 )
 ```
@@ -123,8 +123,8 @@ cases ran.
 
 ## Single decisions
 
-`captain:decisions` asks the decision model whether a visitor wants a person, refuses contact, is done, and whether an answer claims too
-much. It uses the questions of production and the labelled messages in `decisions.yml`, takes half a minute and costs about two cents.
+`captain:decisions` asks the decision model whether a visitor wants a person, refuses contact, is done or was not helped, and whether
+an answer claims too much. It uses the questions of production and the labelled messages in `decisions.yml`, takes half a minute and costs about two cents.
 
 ```bash
 CAPTAIN_DECISION_MODEL=another-model bundle exec rails captain:decisions
