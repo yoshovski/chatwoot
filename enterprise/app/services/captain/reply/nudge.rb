@@ -17,7 +17,7 @@ module Captain::Reply::Nudge
     return unless value.is_a?(Hash) && !silent?(response)
 
     text = Captain::Conversation::ShownContent.strip(value['text']).squish
-    return unless showable?(text, assistant)
+    return if !showable?(text, assistant) || Captain::Assistant::ResponseParts.from_response(response).plain_text.squish.include?(text)
 
     text = Captain::Conversation::ReplySanitizer.new(assistant: assistant).sanitize_prose(text)
     { 'text' => text, 'wait' => value['wait'] } if text.present?

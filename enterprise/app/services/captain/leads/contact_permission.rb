@@ -1,8 +1,11 @@
 # Business interest, a submitted lead and permission to send a template are separate facts.
 # Only a direct visitor request can authorize email. A form authorizes its own inquiry only.
 class Captain::Leads::ContactPermission
+  # One word that always ends contact, whatever a model makes of it.
+  OPT_OUT = /\A(?:please )?(?:stop|unsubscribe|basta|parar|detener|stopp|abmelden)(?: please)?[.!]?\z/i
+  # For messages without a decision of Captain::Conversation::VisitorMeaning.
   REFUSAL = Regexp.union(
-    /\A(?:please )?(?:stop|unsubscribe|basta|parar|detener|stopp|abmelden)(?: please)?[.!]?\z/i,
+    OPT_OUT,
     /\b(?:no further (?:messages|e-?mails?)|stop (?:messaging|writing|sending)|don['’]t (?:message|write) me)\b/i,
     /\b(?:no más (?:mensajes|correos)|no me mandes|no me llames|no quiero recibir|no envíes|solo aquí)\b/i,
     /\b(?:non mandarmi|non chiamarmi|non voglio ricevere|solo (?:qui|in chat)|keine weiteren|nicht mehr (?:schreiben|anrufen))\b/i,
@@ -39,6 +42,9 @@ class Captain::Leads::ContactPermission
   CONTACT = /\b(?:e-?mail|mail|inbox|call|phone|number|whats|sms|text|messag|contact|reach|touch|back|follow|detail|colleague|team|someone|
                send|shar|notif|remind|updat|newsletter)/ix
 
+  # refused: what Captain::Conversation::VisitorMeaning decided about the message, or nil. offer: our message, when the turn is a click on it.
+  Turn = Data.define(:id, :text, :at, :attributes, :offer, :refused)
+
   attr_reader :latest_visitor_text
 
   def initialize(conversation)
@@ -65,15 +71,15 @@ class Captain::Leads::ContactPermission
     @latest_visitor_text = nil
     return :unknown unless @conversation
 
-    each_visitor_turn do |id, text, at, attributes, offer|
-      remember_latest(text, attributes)
-      verdict = verdict(id, text.to_s.squish, offer)
+    each_visitor_turn do |turn|
+      remember_latest(turn.text, turn.attributes)
+      verdict = verdict(turn, turn.text.to_s.squish)
       return :declined if verdict == :declined
-      next if verdict.nil? || attributes['deleted']
+      next if verdict.nil? || turn.attributes['deleted']
 
-      return :unknown if at < 24.hours.ago
+      return :unknown if turn.at < 24.hours.ago
 
-      @request_id = id
+      @request_id = turn.id
       return :email
     end
     :unknown
@@ -81,9 +87,10 @@ class Captain::Leads::ContactPermission
 
   private
 
-  def verdict(id, text, offer)
-    answer = answer_to_offer(id, text, offer)
-    return :declined if answer == :no || refusal?(id, text, offer)
+  def verdict(turn, text)
+    answer = answer_to_offer(turn.id, text, turn.offer)
+    return :declined if answer == :no || text.match?(OPT_OUT)
+    return :declined if turn.refused.nil? ? refusal?(turn.id, text, turn.offer) : turn.refused
 
     :email if answer == :yes || text.match?(/\A#{REQUEST}[.!]?\z/o)
   end
@@ -146,25 +153,27 @@ class Captain::Leads::ContactPermission
     @latest_visitor_text = text.to_s
   end
 
-  def each_visitor_turn
+  def each_visitor_turn(&)
     clicks = clicked_offers
-    each_visitor_message do |row|
-      yield(*clicks.shift) while clicks.any? && clicks.first.first > row.first
-      yield(*row)
+    each_visitor_message do |turn|
+      yield clicks.shift while clicks.any? && clicks.first.id > turn.id
+      yield turn
     end
-    clicks.each { |click| yield(*click) }
+    clicks.each(&)
   end
 
   # Read newest first. A short chat needs a single query, while an older refusal
   # must still be found when a long conversation has no newer explicit decision.
-  def each_visitor_message(&)
+  def each_visitor_message
     messages = @conversation.messages.incoming.where(sender_type: 'Contact', sender_id: @conversation.contact_id, private: false,
                                                      account_id: @conversation.account_id, inbox_id: @conversation.inbox_id)
     scope = messages.reorder(id: :desc).limit(50)
     page = scope
     loop do
-      rows = page.pluck(:id, :content, :created_at, :content_attributes)
-      rows.each(&)
+      rows = page.pluck(:id, :content, :created_at, :content_attributes, :additional_attributes)
+      rows.each do |id, text, at, attributes, extra|
+        yield Turn.new(id, text, at, attributes, nil, Captain::Conversation::VisitorMeaning.refusal(extra))
+      end
       break if rows.size < 50
 
       page = scope.where('messages.id < ?', rows.last.first)
@@ -176,7 +185,7 @@ class Captain::Leads::ContactPermission
     buttons = public_messages.outgoing.where(content_type: :input_select, sender_type: 'Captain::Assistant').reorder(id: :desc).limit(20)
     buttons.filter_map do |message|
       answer = message.selected_option_text
-      [message.id, answer, message.updated_at, {}, message] if answer.present? && offers_email?(message)
+      Turn.new(message.id, answer, message.updated_at, {}, message, nil) if answer.present? && offers_email?(message)
     end
   end
 

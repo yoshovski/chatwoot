@@ -40,8 +40,7 @@ module Captain::Conversation::MessageBuilder
 
   def enforce_delivery_policy(payloads)
     policy = Captain::ReplyPolicy.new(@assistant.reload)
-    captured = @run_result&.context&.dig(:state, :lead_summary_saved_this_run) == true
-    return payloads unless payloads.any? { |item| policy.unsafe?(item.slice(:content, :content_attributes).to_json, captured: captured) }
+    return payloads if policy.deliverable?(payloads, @response, @run_result&.context&.dig(:state))
 
     [{ content: @person_requested ? handoff_policy.handoff_message : policy.fallback(reply_locale), content_type: 'text' }]
   end

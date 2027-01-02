@@ -20,7 +20,8 @@ class Captain::Evals::ModelPreflight
       router_model: ENV.fetch('CAPTAIN_INTENT_ROUTER_MODEL', 'intent-router'),
       direct_model: ENV.fetch('CAPTAIN_KNOWLEDGE_ANSWER_MODEL', 'knowledge-answer'),
       action_model: (ENV['CAPTAIN_ACTION_MODEL'].presence if routed) || copilot,
-      copilot_model: copilot
+      copilot_model: copilot,
+      decision_model: Captain::Assistant::DecisionModel.model
     }
     routes.each { |stage, model| self.class.check_model!(stage, model) }
     routes

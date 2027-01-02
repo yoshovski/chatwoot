@@ -27,15 +27,12 @@ module Captain::Assistant::AgentRunResponse
     scenario_progress.apply!(structured_response, run_result.context) unless reply_suggestion?
     adopt_answer_locale(run_result, customer_message)
     state = run_result.context&.dig(:state)
+    Captain::Reply::ClaimCheck.new(@assistant).perform(structured_response, run_result.context.to_h, team_told: waiting_for_human?)
     policy = Captain::ReplyPolicy.new(@assistant)
     policy.enforce!(structured_response, state)
     normalize_parts!(structured_response)
     structured_response['handoff_tool_called'] = run_result.context&.dig(:captain_v2_handoff_tool_called) || false
     apply_lead_recovery_response(structured_response, run_result)
-    if state&.dig(:lead_failure_handoff)
-      structured_response['handoff_requested'] = true
-      structured_response['suggested_replies'] = []
-    end
     structured_response['agent_name'] = resolved_agent_name(structured_response, run_result)
     policy.enforce!(structured_response, state)
   end
@@ -53,12 +50,14 @@ module Captain::Assistant::AgentRunResponse
   end
 
   def apply_lead_recovery_response(response, run_result)
-    message = run_result.context&.dig(:state, :lead_capture_recovery_message)
-    return unless message
-
-    response.merge!('response_parts' => [{ 'text' => message, 'citation_indexes' => [] }], 'response' => message,
-                    'suggested_replies' => [], 'lead_qualification_question' => false, 'follow_up' => nil,
-                    'if_quiet' => { 'stay_silent' => true })
+    state = run_result.context&.dig(:state)
+    message = state&.dig(:lead_capture_recovery_message)
+    if message
+      response.merge!('response_parts' => [{ 'text' => message, 'citation_indexes' => [] }], 'response' => message,
+                      'suggested_replies' => [], 'lead_qualification_question' => false, 'follow_up' => nil,
+                      'if_quiet' => { 'stay_silent' => true })
+    end
+    response.merge!('handoff_requested' => true, 'suggested_replies' => []) if state&.dig(:lead_failure_handoff)
   end
 
   # The reply text and tool results are customer data: keep them out of production (info) logs.

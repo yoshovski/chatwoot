@@ -15,6 +15,20 @@ RSpec.describe Captain::Leads::ContactPermission do
     expect(permission.decision).to eq(:unknown)
   end
 
+  it 'follows the decision about a message in any language, in both directions, but never ignores a plain opt-out' do
+    decided = ->(refusal) { { additional_attributes: { 'captain_meaning' => { 'refusal' => refusal } } } }
+
+    say('no thanks thats all', **decided.call(false))
+    expect(permission).not_to be_declined
+    say('моля, не ми пишете на имейла', **decided.call(true))
+    say('and how big is it?', **decided.call(false))
+    expect(permission).to be_declined
+
+    conversation.messages.destroy_all
+    say('STOP', **decided.call(false))
+    expect(permission).to be_declined
+  end
+
   describe 'a yes to our own email offer' do
     let(:assistant) { create(:captain_assistant, account: conversation.account) }
 
