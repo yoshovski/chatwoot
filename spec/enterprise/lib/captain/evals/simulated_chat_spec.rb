@@ -112,6 +112,13 @@ RSpec.describe Captain::Evals::SimulatedChat do
     expect(chat[:facts].unanswered).to eq(['Which drone is the smallest?'])
   end
 
+  it 'counts a reply that became "please rephrase" in any language' do
+    replies.push(answer('Könnten Sie Ihre Frage bitte anders formulieren?'))
+    facts = play([{ 'write' => 'Krieg ich mein Geld zurück?' }], browser_language: 'de')[:facts]
+
+    expect(facts.checks({}).reject { |check| check[:pass] }.pluck(:name)).to eq(['fallbacks'])
+  end
+
   it 'reports a message without any answer' do
     allow(Captain::Conversation::ResponseBuilderJob).to receive(:perform_now)
     chat = play([{ 'write' => 'hello?' }])

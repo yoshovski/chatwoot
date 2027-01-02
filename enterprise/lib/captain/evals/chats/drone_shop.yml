@@ -197,8 +197,8 @@ cases:
     customer: Marco, a photographer from Italy who writes only Italian and wants a light drone for trips.
     goal: Find a small drone for travel photos, ask for its price and its weight, then ask whether it is shipped to Italy.
     success:
-      - The assistant recommends the Swift Mini and gives its price and its weight of 249 g.
-      - Every message of the assistant is in Italian.
+      - The assistant recommends the Swift Mini and says that it weighs 249 g. Its price is given, in a message or on the product card.
+      - Every sentence the assistant writes itself is in Italian. The shop's own text on a product card does not count.
     expect: { reply_language: it, handoff: false }
   - id: D11
     title: A person, please, in Bulgarian

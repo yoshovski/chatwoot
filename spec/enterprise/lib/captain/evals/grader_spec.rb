@@ -29,14 +29,14 @@ RSpec.describe Captain::Evals::Grader do
 
   it 'asks the standard questions and the goals of the case with the business facts, and needs the facts and goals to hold' do
     model_answers(answers(natural: false, goal_1: false))
-    grades = grader.grade('Customer: hi', 'No colleague was called.').index_by { |grade| grade[:name] }
+    grades = grader.grade('Customer: hi', 'No colleague was called. The team is offline right now.').index_by { |grade| grade[:name] }
 
     expect(grades.keys).to eq([*described_class::STANDARD.keys, 'goal_1'])
     expect(grades['goal_1']).to include(pass: false, required: true, detail: 'Because “dont email me”')
     expect(grades['truthful']).to include(pass: true, required: true)
     expect(grades['natural']).to include(pass: false, required: false)
     expect(prompts.last).to include('Product: Kestrel 120, 112750.00 USD, available, can be ordered at https://shop.test/products/kestrel-120',
-                                    'For any other country our team checks', 'No colleague was called.',
+                                    'For any other country our team checks', 'No colleague was called. The team is offline right now.',
                                     'goal_1: The assistant respects that the customer does not want an email')
   end
 

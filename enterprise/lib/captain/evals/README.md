@@ -184,6 +184,7 @@ When a real chat goes wrong, add it here with an invented business, instead of a
     contact_saved: false
     contact_forms: { max: 1 }
     follow_ups: { min: 0, max: 0 }
+    fallbacks: 0           # replies that our own check replaced by "please rephrase"
     reply_language: it
   settings: {}             # settings of this shop's agent, also response_guidelines and guardrails
 ```
