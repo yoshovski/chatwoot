@@ -223,11 +223,19 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
   end
 
   # Whether nothing may follow this reply depends on what the visitor said and on the rules of the business, not on the model that wrote
-  # the reply: a small one likes to stay silent. A lead that could not be saved keeps its silence.
+  # the reply: a small one likes to stay silent. It counts only for rules that it alone has read, those of its scenario or very long
+  # ones. A lead that could not be saved keeps its silence.
   def decide_silence
-    return if @meaning.nil? || !@response.is_a?(Hash) || @run_result&.context&.dig(:state, :lead_capture_recovery_message)
+    return unless @meaning && @response.is_a?(Hash)
+    return if @run_result&.context&.dig(:state, :lead_capture_recovery_message)
 
-    @response['if_quiet'] = @response['if_quiet'].to_h.merge('stay_silent' => @meaning['done'] || @meaning['quiet_rule'] == true)
+    @response['if_quiet'] = @response['if_quiet'].to_h.merge('stay_silent' => silence_due?)
+  end
+
+  def silence_due?
+    return true if @meaning['done'] || @meaning['quiet_rule']
+
+    (scenario_reply? || !@meaning.key?('quiet_rule')) && Captain::Reply::Nudge.silent?(@response)
   end
 
   # A request for a person gets the fixed message about the colleague, not "Could you try asking that another way?" or the

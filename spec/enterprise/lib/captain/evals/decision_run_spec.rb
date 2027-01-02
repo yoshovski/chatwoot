@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe Captain::Evals::DecisionRun do
   let(:model) { instance_double(Captain::Assistant::DecisionModel) }
 
-  before { allow(Captain::Assistant::DecisionModel).to receive(:new).and_return(model) }
+  before { allow(Captain::Assistant::DecisionModel).to receive_messages(new: model, on?: true) }
 
   it 'has both answers for every question of production' do
     questions = [*Captain::Conversation::VisitorMeaning::QUESTIONS.keys.map(&:to_s), 'quiet_rule', Captain::Reply::ClaimCheck::KEY]
@@ -19,7 +19,7 @@ RSpec.describe Captain::Evals::DecisionRun do
     run = described_class.new(examples: examples).perform
 
     wrong = examples.count { |example| !example.expected }
-    expect(run.summary.first).to eq("person: #{examples.size - wrong}/#{examples.size} right, 0 missed, #{wrong} false alarms")
+    expect(run.summary.first).to eq("person: #{examples.size - wrong}/#{examples.size} right, 0 missed, #{wrong} false alarms, 0 without an answer")
     expect(run.mistakes.size).to eq(wrong)
   end
 end

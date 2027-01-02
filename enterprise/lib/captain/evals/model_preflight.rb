@@ -23,7 +23,7 @@ class Captain::Evals::ModelPreflight
       copilot_model: copilot,
       decision_model: Captain::Assistant::DecisionModel.model
     }
-    routes.each { |stage, model| self.class.check_model!(stage, model) }
+    routes.each { |stage, model| self.class.check_model!(stage, model) unless model == 'off' }
     routes
   end
 

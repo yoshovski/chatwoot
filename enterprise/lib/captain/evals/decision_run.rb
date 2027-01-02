@@ -3,6 +3,7 @@
 class Captain::Evals::DecisionRun
   FILE = Rails.root.join('enterprise/lib/captain/evals/decisions.yml')
   PARALLEL = 8
+  ENVIRONMENT = { 'CAPTAIN_INTENT_ROUTING_MODE' => 'on', 'CAPTAIN_INTENT_ROUTING_ACCOUNT_IDS' => nil }.freeze
   Example = Data.define(:question, :language, :expected, :text, :context)
 
   attr_reader :results
@@ -22,12 +23,12 @@ class Captain::Evals::DecisionRun
     waiting = Queue.new
     @examples.each { |example| waiting << example }
     waiting.close
-    previous = ENV.fetch('CAPTAIN_INTENT_ROUTING_MODE', nil)
-    ENV['CAPTAIN_INTENT_ROUTING_MODE'] = 'on'
+    previous = ENVIRONMENT.keys.index_with { |name| ENV.fetch(name, nil) }
+    ENVIRONMENT.each { |name, value| ENV[name] = value }
     @results = Array.new(PARALLEL) { Thread.new { answer_all(waiting) } }.flat_map(&:value)
     self
   ensure
-    ENV['CAPTAIN_INTENT_ROUTING_MODE'] = previous
+    previous&.each { |name, value| ENV[name] = value }
   end
 
   def summary = [*results.group_by { |row| row[:example].question }.sort.map { |question, rows| score(question, rows) }, speed]
@@ -42,14 +43,14 @@ class Captain::Evals::DecisionRun
   private
 
   def score(question, rows)
-    missed, alarms = rows.select { |row| wrong?(row) }.partition { |row| row[:example].expected }.map(&:size)
-    "#{question}: #{rows.size - missed - alarms}/#{rows.size} right, #{missed} missed, #{alarms} false alarms"
+    silent, answered = rows.partition { |row| row[:answer].nil? }
+    missed, alarms = answered.select { |row| wrong?(row) }.partition { |row| row[:example].expected }.map(&:size)
+    "#{question}: #{answered.size - missed - alarms}/#{rows.size} right, #{missed} missed, #{alarms} false alarms, #{silent.size} without an answer"
   end
 
   def speed
     times = results.pluck(:ms).sort
-    "no answer: #{results.count { |row| row[:answer].nil? }}, half of the answers within #{times[times.size / 2]} ms, " \
-      "95% within #{times[(times.size * 0.95).to_i]} ms"
+    "half of the answers within #{times[times.size / 2]} ms, 95% within #{times[(times.size * 0.95).to_i]} ms"
   end
 
   def wrong?(row) = row[:answer] != row[:example].expected

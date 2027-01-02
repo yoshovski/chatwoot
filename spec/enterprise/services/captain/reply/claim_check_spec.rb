@@ -2,25 +2,27 @@ require 'rails_helper'
 
 RSpec.describe Captain::Reply::ClaimCheck do
   let(:assistant) { create(:captain_assistant) }
+  let(:conversation) { create(:conversation, account: assistant.account) }
   let(:model) { instance_double(Captain::Assistant::DecisionModel) }
   let(:states) { [] }
-  let(:response) do
-    { 'response_parts' => [{ 'text' => 'Die Erstattung ist bestätigt.', 'citation_indexes' => [] }], 'follow_up' => { 'text' => 'Noch etwas?' } }
+  let(:response) { { 'response_parts' => [{ 'text' => 'Die Erstattung ist bestätigt.', 'citation_indexes' => [] }] } }
+  let(:policy) { Captain::ReplyPolicy.new(assistant) }
+
+  before do
+    allow(Captain::Assistant::DecisionModel).to receive_messages(new: model, on?: true)
+    conversation.contact.update!(email: nil)
   end
 
-  before { allow(Captain::Assistant::DecisionModel).to receive(:new).and_return(model) }
-
-  def check(answer, context = {}, **)
-    allow(model).to receive(:decide) { |_stage, _questions, state| (states << state) && answer }
-    described_class.new(assistant).perform(response, context, **)
+  def check(answer, state: {}, messages: [], **)
+    allow(model).to receive(:decide) { |_stage, _questions, asked| (states << asked) && answer }
+    described_class.new(assistant, conversation).perform(response, Agents::RunResult.new(context: { state: state }, messages: messages), **)
     response
   end
 
   it 'leaves its answer on the response, for the policy to read' do
     expect(check({ 'false_claim' => false })).to include('false_claim' => false)
-    expect(states.first).to eq(assistant_message: "Die Erstattung ist bestätigt.\n\nNoch etwas?", really_happened: described_class::NOTHING)
+    expect(states.first).to eq(assistant_message: 'Die Erstattung ist bestätigt.', really_happened: described_class::NOTHING)
 
-    policy = Captain::ReplyPolicy.new(assistant)
     expect(policy.enforce!(response, {})).not_to have_key('reply_replaced')
     expect(policy.deliverable?([{ content: 'Die Erstattung ist bestätigt.' }], response, {})).to be(true)
   end
@@ -29,18 +31,41 @@ RSpec.describe Captain::Reply::ClaimCheck do
     response['response_parts'].first['text'] = 'Възстановихме ви сумата.'
     check({ 'false_claim' => true })
 
-    expect(Captain::ReplyPolicy.new(assistant).enforce!(response, {})).to include('reply_replaced' => true, 'false_claim' => false)
+    expect(policy.enforce!(response, {})).to include('reply_replaced' => true, 'false_claim' => false)
+  end
+
+  it 'still withholds what the rules of the business keep back' do
+    assistant.update!(config: { 'reply_policy' => { 'hide_prices' => true } })
+    response['response_parts'].first['text'] = 'Das kostet 49 EUR.'
+    check({ 'false_claim' => false })
+
+    expect(Captain::ReplyPolicy.new(assistant).enforce!(response, {})).to include('reply_replaced' => true)
   end
 
   it 'leaves the word lists in charge without an answer' do
     expect(check(nil)).not_to have_key('false_claim')
-    expect(Captain::ReplyPolicy.new(assistant).enforce!(response, {})).to include('reply_replaced' => true)
+    expect(policy.enforce!(response, {})).to include('reply_replaced' => true)
   end
 
-  it 'tells what really happened in this run' do
-    check({ 'false_claim' => false }, { state: { lead_summary_saved_this_run: true, captain_v2_order: { name: '#1' } } }, team_told: true)
+  it 'drops only the follow-up when that is what claims too much' do
+    response['if_quiet'] = { 'stay_silent' => false, 'text' => 'Възстановихме ви сумата.', 'wait' => 'usual' }
+    check({ 'false_claim' => false, 'false_follow_up' => true })
 
-    expect(states.first[:really_happened].lines.size).to eq(3)
-    expect(states.first[:really_happened]).to include('The team was told', 'were saved for the team', 'comes from the shop')
+    expect(states.first).to include(follow_up_message: 'Възстановихме ви сумата.')
+    expect(response).to include('false_claim' => false, 'if_quiet' => { 'stay_silent' => false, 'wait' => 'usual' })
+  end
+
+  it 'tells what really happened, now and earlier' do
+    Captain::Conversation::Summary.new(conversation.reload).record_action!(title: 'Book a table', outcome: 'done')
+    conversation.contact.update!(email: 'visitor@example.com')
+    check({ 'false_claim' => false }, state: { captain_v2_handoff_tool_completed: true }, messages: [
+            { role: :assistant, content: '', tool_calls: [{ id: '1', name: 'captain--tools--faq_lookup' }, { id: '2', name: 'custom_change_address' }] },
+            { role: :tool, content: 'Opening hours', tool_call_id: '1' }, { role: :tool, content: 'Address changed', tool_call_id: '2' }
+          ])
+
+    happened = states.first[:really_happened]
+    expect(happened).to include('The team was told', 'were saved for the team', 'Book a table: done',
+                                'Tool custom_change_address answered: Address changed')
+    expect(happened).not_to include('Opening hours')
   end
 end

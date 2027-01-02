@@ -1,9 +1,13 @@
 # What the visitor means by the messages this turn answers: asks for a person, refuses to be contacted, or is done. Decided once per turn
-# and kept on the message, because a refusal counts for the rest of the chat.
+# and kept on the message, because a refusal counts for the rest of the chat. A click is kept on the message it answers.
 class Captain::Conversation::VisitorMeaning
   KEY = 'captain_meaning'.freeze
-  MAX_CHARS = 1500
+  # A decision counts for the whole text, so a longer one is not cut: the word lists read it.
+  MAX_CHARS = 8000
+  ASSISTANT_CHARS = 1500
   EARLIER_MESSAGES = 3
+  # Messages sent shortly after each other belong together: "let me talk to a human" and then "hello?".
+  TOGETHER = 10.minutes
   Question = Captain::Assistant::DecisionModel::Question
 
   QUESTIONS = {
@@ -31,7 +35,11 @@ class Captain::Conversation::VisitorMeaning
     no: 'No rule is about visitors who do not answer, or it only asks for a shorter wait or for a certain wording'
   )
 
-  def self.refusal(additional_attributes) = additional_attributes.to_h.dig(KEY, 'refusal')
+  # answer: the button that was clicked, when the attributes are those of our message. Another choice later is another answer.
+  def self.refusal(additional_attributes, answer: nil)
+    decision = additional_attributes.to_h[KEY].to_h
+    decision['refusal'] if answer.nil? || decision['answer'] == answer
+  end
 
   def initialize(assistant:, conversation:, message:)
     @assistant = assistant
@@ -39,49 +47,59 @@ class Captain::Conversation::VisitorMeaning
     @message = message
   end
 
-  # { 'person' =>, 'refusal' =>, 'done' =>, 'quiet_rule' => } or nil. quiet_rule only when the business has rules.
+  # { 'person' =>, 'refusal' =>, 'done' =>, 'quiet_rule' => } or nil. quiet_rule is missing when the rules are too long to be read here.
   def decide
-    return if @message.nil? || visitor_text.blank?
+    return if @message.nil? || !Captain::Assistant::DecisionModel.on?(@assistant)
+    return unless visitor_text.strip.length.between?(1, MAX_CHARS)
 
     stored || store(Captain::Assistant::DecisionModel.new(@assistant).decide('visitor_meaning', questions, state))
   end
 
   private
 
-  def questions = rules.any? ? QUESTIONS.merge(quiet_rule: QUIET_RULE) : QUESTIONS
-  def rules = @rules ||= Captain::Conversation::CheckInState.new(conversation: @conversation, assistant: @assistant).business_rules
+  def questions = ask_about_rules? ? QUESTIONS.merge(quiet_rule: QUIET_RULE) : QUESTIONS
+  def ask_about_rules? = rules.length.between?(1, MAX_CHARS)
+
+  def rules
+    @rules ||= Captain::Conversation::CheckInState.new(conversation: @conversation, assistant: @assistant).business_rules.join("\n")
+  end
 
   def state
-    { assistant_message: assistant_text, visitor_message: visitor_text,
-      business_rules: (rules.join("\n").truncate(MAX_CHARS * 2) if rules.any?) }.compact
+    { assistant_message: assistant_text, visitor_message: visitor_text, business_rules: (rules if ask_about_rules?) }.compact
   end
 
   # A click is stored on our own message, which then is the question it answers.
   def visitor_text
-    @visitor_text ||= (@message.incoming? ? unanswered.pluck(:content).compact.join("\n") : @message.selected_option_text).to_s.last(MAX_CHARS)
+    @visitor_text ||= (@message.incoming? ? unanswered.pluck(:content).compact.join("\n") : @message.selected_option_text).to_s
   end
 
   def assistant_text
     earlier = public_messages.outgoing.where(id: ..@message.id).reorder(id: :desc).limit(EARLIER_MESSAGES).pluck(:id, :content)
     since = public_messages.incoming.where(id: ...first_unanswered_id).maximum(:id).to_i
-    earlier.select { |id, _content| id > since }.reverse.map(&:last).compact_blank.join("\n").last(MAX_CHARS)
+    earlier.select { |id, _content| id > since }.reverse.map(&:last).compact_blank.join("\n").last(ASSISTANT_CHARS)
   end
 
-  # Several messages in a row belong together: "let me talk to a human" and then "hello?".
   def unanswered
     last_reply = public_messages.outgoing.where(id: ...@message.id).maximum(:id).to_i
-    public_messages.incoming.where(id: (last_reply + 1)..@message.id).reorder(:id)
+    public_messages.incoming.where(id: (last_reply + 1)..@message.id, created_at: (@message.created_at - TOGETHER)..).reorder(:id)
   end
 
   def first_unanswered_id = @message.incoming? ? unanswered.minimum(:id) : @message.id
   def public_messages = @conversation.messages.where(private: false)
-  def stored = (@message.additional_attributes.to_h[KEY] if @message.incoming?)
+
+  def stored
+    decision = @message.additional_attributes.to_h[KEY]
+    decision if decision && (@message.incoming? || decision['answer'] == visitor_text)
+  end
 
   # Written for every message, so without the events that automation rules and webhooks listen to.
   def store(decision)
-    decision = decision&.stringify_keys
-    return decision unless decision && @message.incoming?
+    return unless decision
 
+    decision = decision.stringify_keys
+    # Nothing to follow when there are no rules; without this key the rules were not read.
+    decision['quiet_rule'] = false if rules.empty?
+    decision['answer'] = visitor_text unless @message.incoming?
     attributes = @message.reload.additional_attributes.to_h.merge(KEY => decision)
     @message.update_columns(additional_attributes: attributes) # rubocop:disable Rails/SkipsModelValidations
     decision

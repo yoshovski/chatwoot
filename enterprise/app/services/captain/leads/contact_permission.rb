@@ -180,12 +180,16 @@ class Captain::Leads::ContactPermission
     end
   end
 
-  # A click is stored on our message, not as a message of the visitor.
+  # A click is stored on our message, not as a message of the visitor. It counts under an offer to send an email, and whenever it was
+  # decided to be a refusal.
   def clicked_offers
     buttons = public_messages.outgoing.where(content_type: :input_select, sender_type: 'Captain::Assistant').reorder(id: :desc).limit(20)
     buttons.filter_map do |message|
-      answer = message.selected_option_text
-      Turn.new(message.id, answer, message.updated_at, {}, message, nil) if answer.present? && offers_email?(message)
+      next unless (answer = message.selected_option_text.presence)
+
+      refused = Captain::Conversation::VisitorMeaning.refusal(message.additional_attributes, answer: answer)
+      offer = message if offers_email?(message)
+      Turn.new(message.id, answer, message.updated_at, {}, offer, refused) if offer || refused
     end
   end
 

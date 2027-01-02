@@ -27,7 +27,7 @@ module Captain::Assistant::AgentRunResponse
     scenario_progress.apply!(structured_response, run_result.context) unless reply_suggestion?
     adopt_answer_locale(run_result, customer_message)
     state = run_result.context&.dig(:state)
-    Captain::Reply::ClaimCheck.new(@assistant).perform(structured_response, run_result.context.to_h, team_told: waiting_for_human?)
+    Captain::Reply::ClaimCheck.new(@assistant, @conversation).perform(structured_response, run_result, team_told: waiting_for_human?)
     policy = Captain::ReplyPolicy.new(@assistant)
     policy.enforce!(structured_response, state)
     normalize_parts!(structured_response)

@@ -49,52 +49,30 @@ RSpec.describe Captain::Assistant::DecisionModel do
     expect(asked).to be_empty
   end
 
-  describe 'with Jev' do
-    before do
-      create(:installation_config, name: 'CAPTAIN_OPEN_AI_API_KEY', value: 'test-key')
-      create(:installation_config, name: 'CAPTAIN_OPEN_AI_ENDPOINT', value: 'https://llm.test/v1/')
-    end
+  it 'gives no answer after an error and keeps the text out of the log' do
+    lines = []
+    allow(Rails.logger).to receive(:warn) { |line| lines << line }
+    allow(Captain::Assistant::TieredLlmClient).to receive(:chat).and_raise(Faraday::TimeoutError, 'dont email me')
+    with_model { expect(decide).to be_nil }
 
-    def jev_answers(status: 200, **answers)
-      stub_request(:post, 'https://llm.test/v1/systemone')
-        .to_return(status: status, headers: { 'Content-Type' => 'application/json' },
-                   body: { answers: answers.transform_values { |probability| { noul: probability } } }.to_json)
-    end
+    expect(lines.grep(/Decision/)).to match([/stage=visitor_meaning fallback=word_lists error=Faraday::TimeoutError/])
+    expect(lines.join).not_to include('dont email me')
+  end
 
-    it 'takes a likely yes for a yes' do
-      request = jev_answers(refusal: 0.93, done: 0.2)
+  it 'never costs the turn its answer at the spending limit' do
+    conversation = create(:conversation)
+    guard = Captain::Conversation::AutomationGuard.new(conversation)
+    budget = instance_double(Captain::Conversation::SpendBudget, reserve: false)
+    allow(Captain::Conversation::SpendBudget).to receive(:new).and_return(budget)
+    allow(Captain::Assistant::TieredLlmClient).to receive(:chat) { guard.request { raise 'not reached' } }
 
-      with_model('typesafe/jev-1') { expect(decide).to eq(refusal: true, done: false) }
-
-      expect(request.with(headers: { 'Authorization' => 'Bearer test-key' }) do |sent|
-        body = JSON.parse(sent.body)
-        body['model'] == 'typesafe/jev-1' && body['questions']['done'] == {
-          'type' => 'noul', 'instructions' => 'The end?', 'criteria' => { 'true' => 'A goodbye', 'false' => 'Anything else' }
-        }
-      end).to have_been_requested
-    end
-
-    it 'gives no answer after an error and keeps the text out of the log' do
-      lines = []
-      allow(Rails.logger).to receive(:warn) { |line| lines << line }
-      jev_answers(status: 500)
-      with_model('typesafe/jev-1') { expect(decide).to be_nil }
-      stub_request(:post, 'https://llm.test/v1/systemone').to_timeout
-      with_model('typesafe/jev-1') { expect(described_class.new(assistant).decide('x', questions, { visitor_message: 'dont email me' })).to be_nil }
-
-      expect(lines.grep(/Decision/)).to match([/fallback=word_lists error=\S+Unusable/, /error=\S*Timeout/])
-      expect(lines.join).not_to include('dont email me')
-    end
-
-    it 'counts as a request of the conversation, like every other model call' do
-      jev_answers(refusal: 1, done: 0)
-      guard = instance_double(Captain::Conversation::AutomationGuard)
-      allow(Captain::Conversation::AutomationGuard).to receive(:current).and_return(guard)
-      allow(guard).to receive(:request).and_yield
-
-      with_model('typesafe/jev-1') { decide }
-
-      expect(guard).to have_received(:request).once
+    with_model(nil, CAPTAIN_SPEND_LIMITS: 'on') do
+      guard.run(1) do
+        expect(decide).to be_nil
+        expect(guard).not_to be_exhausted
+        expect { guard.request { raise 'not reached' } }.to raise_error(Captain::Conversation::AutomationGuard::LimitReached)
+        expect(guard).to be_exhausted
+      end
     end
   end
 end

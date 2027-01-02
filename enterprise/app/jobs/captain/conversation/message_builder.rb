@@ -118,8 +118,10 @@ module Captain::Conversation::MessageBuilder
 
   # A handoff clears the agent name, and an order card has none. The steps of the scenario may still say when to write again.
   def scenario_lost?(payload)
-    replying_agent.to_s.start_with?(Captain::Scenario::HANDOFF_KEY_PREFIX) && payload[:additional_attributes].to_h.symbolize_keys[:agent_name].blank?
+    scenario_reply? && payload[:additional_attributes].to_h.symbolize_keys[:agent_name].blank?
   end
+
+  def scenario_reply? = replying_agent.to_s.start_with?(Captain::Scenario::HANDOFF_KEY_PREFIX)
 
   def replying_agent = @scenario_agent || (@response['agent_name'] if @response.is_a?(Hash))
 end

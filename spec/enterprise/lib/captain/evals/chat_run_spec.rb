@@ -24,6 +24,10 @@ RSpec.describe Captain::Evals::ChatRun do
 
   after { FileUtils.remove_entry(out_dir) }
 
+  def mark_known(reasons)
+    reasons.each { |id, reason| suite.cases.find { |chat_case| chat_case['id'] == id }['known_issue'] = reason }
+  end
+
   def run(only: %w[D01 D02 D03], **) = described_class.new(suites: [suite], only: only, repeat: 2, parallel: 1, **)
 
   it 'allows a release when every important chat passes each time' do
@@ -87,6 +91,7 @@ RSpec.describe Captain::Evals::ChatRun do
   end
 
   it 'does not call one suite a release and counts a known issue that is played alone' do
+    mark_known('D04' => 'The word list needs an apostrophe.', 'D05' => 'The word list knows representatives.')
     expect(described_class.new(suites: [suite], repeat: 1, parallel: 1).perform.verdict).to eq('SELECTED CHATS OK')
 
     grades['D04'] = [false, false]
@@ -94,6 +99,7 @@ RSpec.describe Captain::Evals::ChatRun do
   end
 
   it 'plays and reports a known issue without counting it' do
+    mark_known('D04' => 'The word list needs an apostrophe.', 'D05' => 'The word list knows representatives.')
     grades['D04'] = [false, false]
     grades['D05'] = [true, true]
     finished = run(only: %w[D01 D04 D05]).perform

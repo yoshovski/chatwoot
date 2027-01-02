@@ -43,11 +43,19 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
 
   it 'lets what the visitor said and the rules decide about silence, not the model that wrote the reply' do
     response['if_quiet'] = { 'stay_silent' => true, 'text' => '', 'wait' => 'usual' }
-    expect(turn('how much is it?', person: false, refusal: false, done: false)).to eq('answer_complete')
-    expect(turn('thanks, bye', person: false, refusal: false, done: true)).to eq('none')
+    expect(turn('how much is it?', person: false, refusal: false, done: false, quiet_rule: false)).to eq('answer_complete')
+    expect(turn('thanks, bye', person: false, refusal: false, done: true, quiet_rule: false)).to eq('none')
 
     response['if_quiet'] = { 'stay_silent' => false, 'text' => 'Shall I show you a smaller one?', 'wait' => 'usual' }
     expect(turn('how much is it?', person: false, refusal: false, done: false, quiet_rule: true)).to eq('none')
+  end
+
+  it 'keeps the silence of the writer for rules that only the writer has read' do
+    response['if_quiet'] = { 'stay_silent' => true, 'text' => '', 'wait' => 'usual' }
+    expect(turn('how much is it?', person: false, refusal: false, done: false)).to eq('none')
+
+    response['agent_name'] = "#{Captain::Scenario::HANDOFF_KEY_PREFIX}returns"
+    expect(turn('I want to return it', person: false, refusal: false, done: false, quiet_rule: false)).to eq('none')
   end
 
   it 'leaves everything as it was without a decision' do
