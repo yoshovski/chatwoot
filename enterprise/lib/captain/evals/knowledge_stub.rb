@@ -42,6 +42,9 @@ module Captain::Evals::KnowledgeStub
 
     def clear = @documents.clear
 
+    # Chats that run side by side end one by one.
+    def release(assistant_id) = @documents.delete(assistant_id)
+
     def registered?(assistant_id) = @documents.key?(assistant_id)
 
     def account?(account_id) = @documents.values.any? { |entry| entry[:account_id] == account_id }

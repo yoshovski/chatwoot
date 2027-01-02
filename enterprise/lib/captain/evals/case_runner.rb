@@ -165,8 +165,7 @@ class Captain::Evals::CaseRunner
   end
 
   def build_conversation(account, inbox)
-    email = 'alex@example.test' unless @case['waiting']
-    contact = Contact.create!(account: account, name: @case.fetch('contact_name', 'Alex Morgan'), email: email)
+    contact = Contact.create!(account: account, **contact_attributes)
     contact_inbox = ContactInbox.create!(contact: contact, inbox: inbox, source_id: SecureRandom.uuid)
     record_page(contact_inbox) if @case['page']
     campaign = (Campaign.create!(account: account, inbox: inbox, title: 'Eval opener', message: @case['campaign']) if @case['campaign'])
@@ -175,6 +174,10 @@ class Captain::Evals::CaseRunner
     # A new conversation always starts with the assistant, so the handoff comes after.
     conversation.update!(status: :open, ai_assignee: nil) if @case['waiting']
     conversation
+  end
+
+  def contact_attributes
+    { name: @case.fetch('contact_name', 'Alex Morgan'), email: ('alex@example.test' unless @case['waiting']) }
   end
 
   # The page the visitor has open while writing.
