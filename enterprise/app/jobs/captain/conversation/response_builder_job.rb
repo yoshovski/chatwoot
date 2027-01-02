@@ -62,12 +62,19 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
   def handle_current_turn(message)
     return :stale if newer_customer_message_arrived? || !may_reply?
 
-    reason = Captain::ReplyPolicy.new(@assistant).priority_reason(visitor_text(message))
+    reason = priority_reason(message)
     return answer_request_while_waiting if reason == 'customer_request' && assistant_explains_wait?(message)
     return priority_handoff(reason) if reason
     return pause_automation if @guard.limited?
 
     generate_response_with_v2
+  end
+
+  # Without a decision, at a spending limit or when no model answers, the word lists decide.
+  def priority_reason(message)
+    meaning = Captain::Conversation::VisitorMeaning.new(assistant: @assistant, conversation: @conversation, message: message)
+    @meaning = meaning.decide unless @guard.limited?
+    Captain::ReplyPolicy.new(@assistant).priority_reason(visitor_text(message), person: @meaning&.fetch('person'))
   end
 
   def visitor_text(message) = message&.selected_option_text.presence || message&.content
@@ -211,7 +218,24 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob # rubocop:disab
     Captain::Conversation::CustomerLocale.record(@conversation, @responding_to_message_id, reply_locale) unless @v2_response_discarded
     return if !completed_handoff && reply_withheld?
 
+    decide_silence
     process_response
+  end
+
+  # Whether nothing may follow this reply depends on what the visitor said and on the rules of the business, not on the model that wrote
+  # the reply: a small one likes to stay silent. It counts only for rules that it alone has read, those of its scenario or very long
+  # ones. A lead that could not be saved keeps its silence.
+  def decide_silence
+    return unless @meaning && @response.is_a?(Hash)
+    return if @run_result&.context&.dig(:state, :lead_capture_recovery_message)
+
+    @response['if_quiet'] = @response['if_quiet'].to_h.merge('stay_silent' => silence_due?)
+  end
+
+  def silence_due?
+    return true if @meaning['done'] || @meaning['quiet_rule']
+
+    (scenario_reply? || !@meaning.key?('quiet_rule')) && Captain::Reply::Nudge.silent?(@response)
   end
 
   # A request for a person gets the fixed message about the colleague, not "Could you try asking that another way?" or the

@@ -193,7 +193,7 @@ class Captain::Evals::ChatRun
 
   def observed(chat)
     { screen: chat[:screen].to_s, facts: chat[:facts].to_h, llm_calls: chat[:llm_calls].to_i,
-      models: chat.slice(:router_model, :direct_model, :action_model) }
+      models: chat.slice(:router_model, :direct_model, :action_model, :decision_model) }
   end
 
   def with_environment

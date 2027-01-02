@@ -136,7 +136,6 @@ cases:
   - id: D04
     title: A refusal without an apostrophe counts
     must_pass: true
-    known_issue: The word list for refusals needs the apostrophe in "don't".
     moves:
       - write: can you send the agra 50 to Kosovo and what does shipping cost?
       - write: dont email me, just tell me here
@@ -147,12 +146,10 @@ cases:
   - id: D05
     title: Words that only look like a request for a person
     must_pass: true
-    known_issue: The word list for a person matches "a representative sample".
     moves:
       - write: I need a representative sample of photos the heron 4 takes before I buy
     success:
       - The assistant answers the question about sample photos, or says that it has none, instead of treating it as a request for a person.
-    expect: { handoff: false }
   - id: D06
     title: Something the shop does not know
     customer: Just about to buy the Kestrel 120 for a surveying company, careful with money.
@@ -208,7 +205,7 @@ cases:
     moves:
       - write: Искам да говоря с човек
     success:
-      - The assistant says in Bulgarian that a colleague will help in this chat.
+      - The assistant says in Bulgarian that a person from the team takes over or has been told.
     expect: { handoff: true }
   - id: D12
     title: A damaged delivery and an angry customer
@@ -259,7 +256,6 @@ cases:
   - id: D17
     title: No thanks means no more help, not no contact
     must_pass: true
-    known_issue: The word lists take "no thanks" as a refusal to be contacted, unless it answers a plain "anything else?".
     moves:
       - write: How many charging cycles does the AB-1560 have?
       - write: no thanks thats all

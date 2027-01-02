@@ -29,6 +29,9 @@ class Captain::Conversation::AutomationGuard
     new(conversation).done?(conversation.messages.where(private: false).maximum(:id), operation: operation)
   end
 
+  # For a model call the turn can do without: at the spending limit only this call is skipped, and the turn goes on.
+  def self.optional(&) = current ? current.optional(&) : yield
+
   def initialize(conversation)
     @conversation = conversation
     @scope = "captain:{#{conversation.account_id}}:inbox:#{conversation.inbox_id}:conversation:#{conversation.id}"
@@ -58,6 +61,13 @@ class Captain::Conversation::AutomationGuard
   def pause! = Redis::Alfred.set(pause_key, 'paused', nx: true, ex: WINDOW.to_i)
   def exhausted? = @exhausted == true
 
+  def optional
+    @optional = true
+    yield
+  ensure
+    @optional = false
+  end
+
   def research!
     @research = true
   end
@@ -73,11 +83,7 @@ class Captain::Conversation::AutomationGuard
     return yield unless ENV['CAPTAIN_SPEND_LIMITS'] == 'on'
 
     budget = Captain::Conversation::SpendBudget.new(@conversation, research: @research == true)
-    unless !paused? && budget.reserve
-      @exhausted = true
-      raise LimitReached
-    end
-
+    reserve!(budget)
     begin
       response = yield
       budget.settle(response.headers['x-litellm-response-cost'])
@@ -89,6 +95,13 @@ class Captain::Conversation::AutomationGuard
   end
 
   private
+
+  def reserve!(budget)
+    return if !paused? && budget.reserve
+
+    @exhausted = true unless @optional
+    raise LimitReached
+  end
 
   def done_key(message_id, operation) = "#{@scope}:#{operation}:#{message_id}"
 

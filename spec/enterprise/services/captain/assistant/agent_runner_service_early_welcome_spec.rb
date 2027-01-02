@@ -30,8 +30,8 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
     allow(chat).to receive_messages(with_params: chat, with_schema: chat, add_message: chat)
     allow(chat).to receive(:with_instructions) { |text, **| instructions << text and chat }
     allow(Captain::Assistant::TieredLlmClient).to receive(:generate) do |stage, *|
-      messages_before_answer.concat(conversation.messages.outgoing.reload.to_a) unless stage == 'classify'
-      content = stage == 'classify' ? route : answer
+      messages_before_answer.concat(conversation.messages.outgoing.reload.to_a) if stage == 'knowledge_answer'
+      content = { 'classify' => route, 'claim_check' => { 'claim' => false } }.fetch(stage, answer)
       instance_double(RubyLLM::Message, content: content, input_tokens: 1, output_tokens: 1, cached_tokens: 0)
     end
     allow(Captain::Tools::FaqLookupTool).to receive(:new).and_return(lookup)

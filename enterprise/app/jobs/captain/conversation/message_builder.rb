@@ -40,8 +40,7 @@ module Captain::Conversation::MessageBuilder
 
   def enforce_delivery_policy(payloads)
     policy = Captain::ReplyPolicy.new(@assistant.reload)
-    captured = @run_result&.context&.dig(:state, :lead_summary_saved_this_run) == true
-    return payloads unless payloads.any? { |item| policy.unsafe?(item.slice(:content, :content_attributes).to_json, captured: captured) }
+    return payloads if policy.deliverable?(payloads, @response, @run_result&.context&.dig(:state))
 
     [{ content: @person_requested ? handoff_policy.handoff_message : policy.fallback(reply_locale), content_type: 'text' }]
   end
@@ -119,8 +118,10 @@ module Captain::Conversation::MessageBuilder
 
   # A handoff clears the agent name, and an order card has none. The steps of the scenario may still say when to write again.
   def scenario_lost?(payload)
-    replying_agent.to_s.start_with?(Captain::Scenario::HANDOFF_KEY_PREFIX) && payload[:additional_attributes].to_h.symbolize_keys[:agent_name].blank?
+    scenario_reply? && payload[:additional_attributes].to_h.symbolize_keys[:agent_name].blank?
   end
+
+  def scenario_reply? = replying_agent.to_s.start_with?(Captain::Scenario::HANDOFF_KEY_PREFIX)
 
   def replying_agent = @scenario_agent || (@response['agent_name'] if @response.is_a?(Hash))
 end

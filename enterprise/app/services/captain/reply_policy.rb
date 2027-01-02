@@ -99,9 +99,9 @@ class Captain::ReplyPolicy
     @rules = assistant.config.to_h.fetch('reply_policy', {})
   end
 
-  def priority_reason(text)
-    clauses = text.to_s.split(CLAUSE).map(&:squish)
-    return 'customer_request' if clauses.any? { |part| part.match?(HUMAN) && !part.match?(NEGATION) }
+  # person: whether the visitor asks for a person, when Captain::Conversation::VisitorMeaning decided it.
+  def priority_reason(text, person: nil)
+    return 'customer_request' if person.nil? ? names_a_person?(text) : person
 
     'policy_restriction' if restricted?(text)
   end
@@ -137,9 +137,11 @@ class Captain::ReplyPolicy
     hide_stock? ? text.gsub(STOCK, '[withheld]') : text
   end
 
-  def unsafe?(text, captured: false)
+  # false_claim: whether the text claims something that did not happen, when Captain::Reply::ClaimCheck decided it.
+  def unsafe?(text, captured: false, false_claim: nil)
     text = text.to_s
-    claims_action?(text) || (!captured && text.match?(LEAD)) || redact(text) != text
+    false_claim = claims_action?(text) || (!captured && text.match?(LEAD)) if false_claim.nil?
+    false_claim || redact(text) != text
   end
 
   def fallback(locale = nil)
@@ -150,17 +152,30 @@ class Captain::ReplyPolicy
   def enforce!(response, state)
     drop_optional!(response) unless optional?
     content = response.slice('response', 'welcome', 'response_parts', 'follow_up').to_json
-    return response unless unsafe?(content, captured: state&.dig(:lead_summary_saved_this_run) == true)
+    return response unless unsafe?(content, **facts(response, state))
 
     Rails.logger.warn "[Captain][ReplyPolicy] replaced_reply assistant_id=#{@assistant.id}"
     text = fallback(state&.dig(Captain::Conversation::CustomerLocale::STATE_KEY))
     response.except!(Captain::Conversation::ScenarioProgress::KEY, 'welcome', 'follow_up', 'if_quiet', 'product_handles',
                      'reasoning', 'separate_parts', 'show_contact_form')
     response.merge!('response' => text, 'response_parts' => [{ 'text' => text, 'citation_indexes' => [] }], 'suggested_replies' => [],
-                    'reply_replaced' => true)
+                    'reply_replaced' => true, Captain::Reply::ClaimCheck::KEY => false)
+  end
+
+  # payloads: the messages of a reply that was enforced before.
+  def deliverable?(payloads, response, state)
+    payloads.none? { |payload| unsafe?(payload.slice(:content, :content_attributes).to_json, **facts(response, state)) }
   end
 
   private
+
+  def facts(response, state)
+    { captured: state&.dig(:lead_summary_saved_this_run) == true, false_claim: response&.dig(Captain::Reply::ClaimCheck::KEY) }
+  end
+
+  def names_a_person?(text)
+    text.to_s.split(CLAUSE).map(&:squish).any? { |part| part.match?(HUMAN) && !part.match?(NEGATION) }
+  end
 
   def claims_action?(text)
     # The reply is checked as JSON, where a line break is written as a backslash and an n.

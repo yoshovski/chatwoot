@@ -19,6 +19,16 @@ RSpec.describe Captain::Reply::Nudge do
     expect { described_class.drop_text!({}) }.not_to raise_error
   end
 
+  it 'never repeats the reply as its follow-up' do
+    nudge = lambda do |text|
+      response = { 'response' => 'The lamp costs 49 dollars.', 'if_quiet' => { 'stay_silent' => false, 'text' => text, 'wait' => 'usual' } }
+      described_class.from_response(response, create(:captain_assistant))
+    end
+
+    expect(nudge.call('The lamp costs 49 dollars.')).to be_nil
+    expect(nudge.call('Shall I show you a smaller one?')).to include('text' => 'Shall I show you a smaller one?')
+  end
+
   it 'knows the wait even when the text is missing' do
     expect(described_class.wait_of({ 'if_quiet' => { 'wait' => 'longer', 'text' => '' } })).to eq('longer')
     expect([nil, 'text', {}, { 'if_quiet' => 'later' }].map { |response| described_class.wait_of(response) }).to all(be_nil)
