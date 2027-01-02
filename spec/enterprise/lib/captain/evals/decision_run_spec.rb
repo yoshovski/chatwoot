@@ -6,7 +6,8 @@ RSpec.describe Captain::Evals::DecisionRun do
   before { allow(Captain::Assistant::DecisionModel).to receive_messages(new: model, on?: true) }
 
   it 'has both answers for every question of production' do
-    questions = [*Captain::Conversation::VisitorMeaning::QUESTIONS.keys.map(&:to_s), 'quiet_rule', Captain::Reply::ClaimCheck::KEY]
+    questions = [*Captain::Conversation::VisitorMeaning::QUESTIONS.keys.map(&:to_s), 'quiet_rule',
+                 Captain::Reply::ClaimCheck::KEY, Captain::Conversation::HandoffCheck::ID]
     by_question = described_class.examples.group_by(&:question)
 
     expect(by_question.keys).to match_array(questions)

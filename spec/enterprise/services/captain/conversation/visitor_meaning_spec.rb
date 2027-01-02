@@ -24,7 +24,7 @@ RSpec.describe Captain::Conversation::VisitorMeaning do
     last = say('dont email me')
 
     expect(decide(last)).to eq('person' => false, 'refusal' => true, 'done' => false, 'quiet_rule' => false)
-    expect(asked).to eq([{ questions: %i[person refusal done], assistant_message: "Hello!\nMay we email you the offer?",
+    expect(asked).to eq([{ questions: %i[person refusal done advice_failed], assistant_message: "Hello!\nMay we email you the offer?",
                            visitor_message: "no\ndont email me" }])
   end
 
@@ -68,11 +68,11 @@ RSpec.describe Captain::Conversation::VisitorMeaning do
     assistant.update!(response_guidelines: ['Never message visitors who go quiet'])
     decide(say('how big is it?'))
 
-    expect(asked.first).to include(questions: %i[person refusal done quiet_rule], business_rules: 'Never message visitors who go quiet')
+    expect(asked.first).to include(questions: %i[person refusal done advice_failed quiet_rule], business_rules: 'Never message visitors who go quiet')
 
     assistant.update!(response_guidelines: Array.new(50) { |index| "Rule #{index}: #{'be kind ' * 24}" })
     expect(decide(say('and how heavy?'))).not_to have_key('quiet_rule')
-    expect(asked.last[:questions]).to eq(%i[person refusal done])
+    expect(asked.last[:questions]).to eq(%i[person refusal done advice_failed])
   end
 
   it 'decides nothing without a text or an answer of the model' do

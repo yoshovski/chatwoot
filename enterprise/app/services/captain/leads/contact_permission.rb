@@ -187,7 +187,7 @@ class Captain::Leads::ContactPermission
     buttons.filter_map do |message|
       next unless (answer = message.selected_option_text.presence)
 
-      refused = Captain::Conversation::VisitorMeaning.refusal(message.additional_attributes, answer: answer)
+      refused = Captain::Conversation::VisitorMeaning.of(message)['refusal']
       offer = message if offers_email?(message)
       Turn.new(message.id, answer, message.updated_at, {}, offer, refused) if offer || refused
     end

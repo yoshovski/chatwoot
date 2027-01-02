@@ -8,6 +8,9 @@
 {% if turn.repeated_message -%}
 - The visitor sent the same message again, so your last reply was missed or did not help. Try a different angle instead of repeating it.
 {% endif -%}
+{% if turn.advice_failed -%}
+- What you suggested did not help them. Don't suggest it again, also not as a reminder or a list of what they tried. Give one new step from the sources. If there is none, say so in a few words and follow the rules about a colleague.
+{% endif -%}
 {% if turn.pause -%}
 - The visitor is back after {{ turn.pause }}. Continue the open topic only if their message does, and do not recap.
 {% endif -%}

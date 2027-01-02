@@ -61,6 +61,9 @@ class Captain::Assistant::TieredLlmClient
     chat.with_headers(**Llm::TenantTracking.headers(account_id: account_id, feature: model))
   end
 
+  # For a request that does not go through a chat.
+  def self.record_usage(stage, input_tokens:) = record_response_usage(stage, Struct.new(:input_tokens).new(input_tokens))
+
   def self.record_stage_elapsed(stage, elapsed)
     tracker = Thread.current[USAGE_THREAD_KEY]
     return unless tracker

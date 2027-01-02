@@ -47,6 +47,39 @@ RSpec.describe Captain::Tools::HandoffTool, type: :model do
         )
     end
 
+    context 'when the assistant only wants to be on the safe side' do
+      let(:check) { instance_double(Captain::Conversation::HandoffCheck, needed?: false) }
+
+      before do
+        account.enable_features!('captain_integration_v2')
+        create(:message, conversation: conversation, message_type: :incoming, sender: contact, content: 'which battery fits?')
+        allow(Captain::Conversation::HandoffCheck).to receive(:new).and_return(check)
+      end
+
+      def call(**) = tool.perform(tool_context, reason: 'Confirm the battery', reason_category: 'missing_knowledge', **)
+
+      it 'keeps the chat and decides only once in a run' do
+        2.times { expect(call).to eq(described_class::NOT_NEEDED) }
+
+        expect(check).to have_received(:needed?).once
+        expect(conversation.reload).to be_pending
+      end
+
+      it 'never stands in the way of the visitor, a business inquiry, a failed lead or the step of a scenario' do
+        agent = { current_agent: "#{Captain::Scenario::HANDOFF_KEY_PREFIX}returns", state: tool_context.state }
+        step = Agents::ToolContext.new(run_context: Agents::RunContext.new(agent))
+        expect(tool.perform(step, reason: 'Step 3', reason_category: 'missing_knowledge')).not_to eq(described_class::NOT_NEEDED)
+        expect(call(business_lead_type: 'Sales')).not_to eq(described_class::NOT_NEEDED)
+        %i[priority_handoff lead_intake_needs_review].each do |reason|
+          tool_context.state[reason] = true
+          expect(call).not_to eq(described_class::NOT_NEEDED)
+          tool_context.state.delete(reason)
+        end
+
+        expect(check).not_to have_received(:needed?)
+      end
+    end
+
     context 'with required lead details' do
       let(:responding_to_message) { create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :incoming) }
       let(:tool_context) { Struct.new(:state).new({ conversation: { id: conversation.id }, responding_to_message_id: responding_to_message.id }) }

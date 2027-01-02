@@ -57,6 +57,21 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
     expect(result['response_parts'].first['text']).to eq('Open the browser menu and delete the cached files.')
   end
 
+  it 'leaves a direct answer that calls a colleague without need to the action agent' do
+    answer['handoff_requested'] = true
+    allow(Captain::Conversation::HandoffCheck).to receive(:new).and_wrap_original do |original, *args|
+      original.call(*args).tap { |check| allow(check).to receive(:needed?).and_return(false) }
+    end
+    runner = instance_double(Agents::AgentRunner)
+    allow(Agents::Runner).to receive(:with_agents).and_return(runner)
+    callbacks = Agents::AgentRunner.public_instance_methods(false).grep(/\Aon_/)
+    allow(runner).to receive_messages(callbacks.index_with { runner })
+    output = { 'response_parts' => [{ 'text' => 'It fits.', 'citation_indexes' => [] }] }
+    allow(runner).to receive(:run).and_return(Agents::RunResult.new(output: output, messages: [], context: { state: {} }))
+
+    expect(generate).to include('response' => 'It fits.')
+  end
+
   it 'posts at most one welcome per conversation' do
     create(:message, conversation: conversation, message_type: :outgoing, sender: assistant, content: 'Hello!',
                      additional_attributes: { 'captain_segment_kinds' => ['greeting'] })
