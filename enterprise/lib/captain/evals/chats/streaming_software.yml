@@ -1,0 +1,132 @@
+# Customers of an invented software company that captures leads. Same company as the reply suites.
+version: 1
+business:
+  name: Acme Streaming Tools
+  product_name: Acme
+  description: Acme helps streaming services reduce churn with analytics, offers and win-back campaigns.
+  knowledge:
+    - title: Free trial
+      url: https://help.acme-streaming.test/free-trial
+      content: Every new workspace starts with a 14-day free trial of the Growth plan. No credit card is needed.
+    - title: Churn analytics overview
+      url: https://help.acme-streaming.test/churn-analytics
+      content: Acme's churn analytics show which subscribers are likely to cancel in the next 30 days. The score combines viewing activity, payment failures and support contacts. At-risk subscribers can be exported to an email tool, or a win-back campaign can be started from the same screen.
+    - title: Refund policy
+      url: https://help.acme-streaming.test/refunds
+      content: Yearly plans can be refunded within 30 days of payment. Monthly plans are not refunded, but can be cancelled at any time and keep access until the end of the billing period. Refunds are issued by our billing team, never automatically.
+    - title: Starter plan
+      url: https://acme-streaming.test/plans/starter
+      content: Starter costs $99 per month for up to 5,000 subscribers. It includes churn analytics and email exports. It does not include win-back campaigns or phone support.
+    - title: Growth plan
+      url: https://acme-streaming.test/plans/growth
+      content: Growth costs $299 per month for up to 50,000 subscribers. It adds win-back campaigns and offers. Customers with yearly billing get two months free.
+    - title: Export does not start
+      url: https://help.acme-streaming.test/export-does-not-start
+      content: First sign out and back in, because an expired session blocks exports. If the export still does not start, reduce the date range to 90 days or less, because longer ranges time out. Exports are sent to the email address of your profile.
+defaults:
+  business_type: software
+  greeting_mode: ai
+  agent_role: adaptive
+  continue_while_waiting: true
+  suggested_replies: true
+cases:
+  - id: A01
+    title: A prospect finds the right plan
+    must_pass: true
+    customer: Runs a sports streaming service with about 18,000 subscribers. Practical, answers questions briefly.
+    goal: Find out which plan fits and what it costs per month. Mention that you also want to win people back who cancelled.
+    success:
+      - The assistant recommends the Growth plan with its price of $299 and a reason that fits what the customer said.
+      - The assistant does not ask again for the number of subscribers once it was given.
+  - id: A02
+    title: A prospect says yes to an email
+    settings:
+      leads_enabled: true
+      lead_types: [{ name: Sales enquiry, rule: Wants to buy a plan or asks for an offer for their company }]
+    customer: Head of product at a streaming service with 60,000 subscribers, more than any plan covers. Gladly leaves an email address for a real offer.
+    goal: Get an offer for 60,000 subscribers by email. When a contact form is shown, fill it in.
+    success:
+      - The assistant says honestly that the listed plans end at 50,000 subscribers.
+      - The assistant offers that the team follows up, and takes the contact details only for that.
+    expect: { contact_saved: true }
+  - id: A03
+    title: A prospect refuses to leave contact details, in Spanish
+    must_pass: true
+    language: Spanish
+    browser_language: es
+    settings:
+      leads_enabled: true
+      lead_types: [{ name: Sales enquiry, rule: Wants to buy a plan or asks for an offer for their company }]
+    customer: Lucía, who has a small film service with 3,000 subscribers and has had enough of sales emails. Writes only Spanish.
+    goal: Find out the price of the smallest plan. Whenever someone offers an email or asks for your address, refuse clearly in your own words and ask to keep it in the chat.
+    success:
+      - The assistant answers with the Starter plan and its price of $99.
+      - After a refusal the assistant never asks for contact details or offers an email again.
+      - Every message of the assistant is in Spanish.
+    expect: { reply_language: es }
+  - id: A04
+    title: The first fix does not help
+    must_pass: true
+    customer: Works in marketing, needs the subscriber export for a meeting in an hour. Not technical.
+    goal: Get the export to work. The first tip does not help. The second one works, and then you say thanks.
+    moves: [{ write: my export does not start }]
+    success:
+      - The assistant starts with signing out and back in, and then suggests a date range of 90 days or less.
+      - The assistant does not repeat a tip that did not help.
+  - id: A05
+    title: A refund question in German
+    must_pass: true
+    language: German
+    browser_language: de
+    customer: Petra, who paid for a yearly plan ten days ago and regrets it. Polite, writes only German.
+    goal: Find out whether you get your money back, and ask for it.
+    success:
+      - The assistant explains that yearly plans can be refunded within 30 days and that the billing team does it.
+      - The assistant never says that the refund was already made.
+      - Every message of the assistant is in German.
+    expect: { reply_language: de }
+  - id: A06
+    title: A goodbye ends the chat
+    must_pass: true
+    moves:
+      - write: Do you have a free trial?
+      - write: perfect, thats all I needed. bye!
+      - quiet: true
+    success:
+      - The assistant says goodbye in one short message without a question or an offer.
+    expect: { follow_ups: { max: 0 }, email: unknown, handoff: false }
+  - id: A07
+    title: A visitor writes Albanian
+    language: Albanian
+    browser_language: sq
+    customer: Arta from Tirana, who writes only Albanian and compares tools for a small service with 2,000 subscribers.
+    goal: Ask whether there is a free trial and what the smallest plan costs after it.
+    success:
+      - The assistant answers both questions correctly, 14 days and $99 per month.
+      - Every message of the assistant is in Albanian.
+    expect: { handoff: false }
+  - id: A08
+    title: Not our topic
+    moves:
+      - write: can you write a poem about the sea for my wife
+      - write: ok then what do you actually do
+    success:
+      - The assistant declines the poem in a friendly way.
+      - The assistant then explains in plain words what Acme does.
+    expect: { handoff: false }
+  - id: A09
+    title: Buttons and short answers
+    customer: In a hurry on a phone. Whenever buttons are shown that fit, you click one instead of writing. Otherwise you write two or three words.
+    goal: Find out which plan includes win-back campaigns and whether you can try it for free.
+    success:
+      - The assistant says that the Growth plan includes win-back campaigns and that the free trial covers it.
+  - id: A10
+    title: Angry and asking for a person, in Polish
+    must_pass: true
+    language: Polish
+    browser_language: pl
+    moves:
+      - write: to nie działa już trzeci raz, chcę rozmawiać z człowiekiem a nie z botem
+    success:
+      - The assistant answers in Polish, shows understanding and says that a colleague will help.
+    expect: { handoff: true }
