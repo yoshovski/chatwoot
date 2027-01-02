@@ -28,7 +28,7 @@ RSpec.describe Captain::Evals::CaseRunner do
   it 'resolves a fresh account without calling a model and blocks an unlisted Copilot before generation' do
     check = described_class.new(suite: suite, test_case: test_case)
     expect(Captain::Assistant::AgentRunnerService).not_to receive(:new)
-    with_modified_env CAPTAIN_EVAL_ALLOWED_MODELS: 'intent-router,knowledge-answer,gpt-6-luna',
+    with_modified_env CAPTAIN_EVAL_ALLOWED_MODELS: 'intent-router,knowledge-answer,gpt-6-luna,typesafe/jev-1.16.0',
                       CAPTAIN_ACTION_MODEL: 'gpt-6-luna', CAPTAIN_DEFAULT_ASSISTANT_MODEL: 'gpt-5.2' do
       expect { check.run }.to raise_error(Captain::Evals::Run::SetupError, /copilot_model/)
       with_modified_env CAPTAIN_DEFAULT_ASSISTANT_MODEL: 'gpt-6-luna' do
@@ -44,7 +44,7 @@ RSpec.describe Captain::Evals::CaseRunner do
     assistant.account.enable_features!('captain_integration_v2')
     assistant.account.update!(captain_models: { 'assistant' => 'gpt-5.1' })
     check = Captain::Evals::ModelPreflight.new(assistant)
-    with_modified_env CAPTAIN_EVAL_ALLOWED_MODELS: 'intent-router,knowledge-answer,gpt-6-luna',
+    with_modified_env CAPTAIN_EVAL_ALLOWED_MODELS: 'intent-router,knowledge-answer,gpt-6-luna,typesafe/jev-1.16.0',
                       CAPTAIN_DEFAULT_ASSISTANT_MODEL: 'gpt-6-luna', CAPTAIN_ACTION_MODEL: 'gpt-6-luna', CAPTAIN_INTENT_ROUTING_MODE: 'on' do
       expect { check.perform }.to raise_error(Captain::Evals::Run::SetupError, /copilot_model/)
       with_modified_env CAPTAIN_EVAL_ALLOWED_MODELS: '' do

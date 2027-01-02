@@ -21,6 +21,15 @@ RSpec.describe Captain::Assistant::TurnSignals do
     expect(signals('👋', entries: [{ role: :user, content: '👍' }, history.last])).to eq(in_progress: true)
   end
 
+  it 'knows from the decision about the message that a suggestion did not help' do
+    message = say(:incoming, at: 1.minute.ago)
+    message.update!(additional_attributes: { 'captain_meaning' => { 'advice_failed' => true } })
+
+    expect(signals('geht trotzdem nicht', responding_to_message_id: message.id)).to eq(in_progress: true, advice_failed: true)
+    prompt = Captain::PromptRenderer.render('snippets/turn_signals', { turn: { in_progress: true, advice_failed: true } })
+    expect(prompt).to include("Don't suggest it again")
+  end
+
   it 'takes the same short answer to two questions as two answers' do
     ['yes', 'done', '2', 'ok thanks'].each do |answer|
       entries = [{ role: :user, content: answer }, { role: :assistant, content: 'And for two people?' }]

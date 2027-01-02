@@ -37,7 +37,7 @@ class Captain::Evals::ChatReport
       - Suites: #{@run.suites.map(&:name).join(', ')}, #{@run.repeat} times each
       - Revision: `#{revision}`
       - Models: #{models.map { |role, model| "#{role} `#{model}`" }.join(', ')}
-      - Model calls of the assistant: #{repeats.sum { |item| item[:llm_calls] }}
+      - Model calls of the assistant: #{repeats.sum { |item| item[:llm_calls] }}; decision requests that failed: #{Captain::Evals::CaseRunner.failed_decisions.value}
     TEXT
   end
 

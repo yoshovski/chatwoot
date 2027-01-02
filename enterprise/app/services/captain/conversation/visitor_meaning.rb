@@ -26,6 +26,11 @@ class Captain::Conversation::VisitorMeaning
       ask: 'Is `visitor_message`, read as the answer to `assistant_message`, the end of this chat for the visitor?',
       yes: 'Does nothing but say thanks or goodbye, turns down more help, or shows that the visitor is upset',
       no: 'Asks or tells something, answers a question of the assistant, or says thanks and goes on'
+    ),
+    advice_failed: Question.new(
+      ask: 'Does `visitor_message` say that what `assistant_message` suggested did not help?',
+      yes: 'The suggestion did not work, was tried before or is not what they meant, or they ask for another way',
+      no: 'Anything else, such as a new question, a question about how to do it, thanks, or that it worked'
     )
   }.freeze
   QUIET_RULE = Question.new(
@@ -35,11 +40,13 @@ class Captain::Conversation::VisitorMeaning
     no: 'No rule is about visitors who do not answer, or it only asks for a shorter wait or for a certain wording'
   )
 
-  # answer: the button that was clicked, when the attributes are those of our message. Another choice later is another answer.
-  def self.refusal(additional_attributes, answer: nil)
-    decision = additional_attributes.to_h[KEY].to_h
-    decision['refusal'] if answer.nil? || decision['answer'] == answer
+  # What was decided about a message of the visitor, or about the current click on one of ours.
+  def self.of(message)
+    decision = message.additional_attributes.to_h[KEY].to_h
+    message.incoming? || decision['answer'] == message.selected_option_text ? decision : {}
   end
+
+  def self.refusal(additional_attributes) = additional_attributes.to_h.dig(KEY, 'refusal')
 
   def initialize(assistant:, conversation:, message:)
     @assistant = assistant
@@ -47,7 +54,8 @@ class Captain::Conversation::VisitorMeaning
     @message = message
   end
 
-  # { 'person' =>, 'refusal' =>, 'done' =>, 'quiet_rule' => } or nil. quiet_rule is missing when the rules are too long to be read here.
+  # { 'person' =>, 'refusal' =>, 'done' =>, 'advice_failed' =>, 'quiet_rule' => } or nil. quiet_rule is missing when the rules are too long
+  # to be read here.
   def decide
     return if @message.nil? || !Captain::Assistant::DecisionModel.on?(@assistant)
     return unless visitor_text.strip.length.between?(1, MAX_CHARS)
@@ -87,10 +95,7 @@ class Captain::Conversation::VisitorMeaning
   def first_unanswered_id = @message.incoming? ? unanswered.minimum(:id) : @message.id
   def public_messages = @conversation.messages.where(private: false)
 
-  def stored
-    decision = @message.additional_attributes.to_h[KEY]
-    decision if decision && (@message.incoming? || decision['answer'] == visitor_text)
-  end
+  def stored = self.class.of(@message).presence
 
   # Written for every message, so without the events that automation rules and webhooks listen to.
   def store(decision)

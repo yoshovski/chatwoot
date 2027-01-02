@@ -57,6 +57,7 @@ class Captain::Evals::ChatRun
     check_setup!
     @started_at = Time.current
     Captain::Evals::SimulatedChat.install!
+    Captain::Evals::CaseRunner.failed_decisions.value = 0
     create_shared_tag!
     finished = with_environment { play_all(&) }
     @results = @selected.map do |suite, chat_case|

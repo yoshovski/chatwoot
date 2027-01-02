@@ -68,7 +68,7 @@ class Captain::Evals::DecisionRun
   # With all questions that production asks in the same call.
   def ask(example)
     questions, state = example.question == Captain::Reply::ClaimCheck::KEY ? claim(example) : visitor(example)
-    Captain::Assistant::DecisionModel.new(@assistant).decide('decisions', questions, state)&.fetch(questions.keys.find do |id|
+    Captain::Assistant::DecisionModel.new(@assistant, backup: nil).decide('decisions', questions, state)&.fetch(questions.keys.find do |id|
       id.to_s == example.question
     end)
   end

@@ -14,7 +14,7 @@ class Captain::Assistant::TurnSignals
   def to_h
     return {} if @history.none? { |entry| entry[:role].to_s == 'assistant' }
 
-    { in_progress: true, repeated_message: repeated_message?, pause: pause, replying_to: replying_to }.compact_blank
+    { in_progress: true, repeated_message: repeated_message?, advice_failed: advice_failed?, pause: pause, replying_to: replying_to }.compact_blank
   end
 
   private
@@ -29,6 +29,12 @@ class Captain::Assistant::TurnSignals
 
     previous = @history.reverse_each.find { |entry| entry[:role].to_s == 'user' }
     previous.present? && normalize(previous[:content]) == current
+  end
+
+  def advice_failed?
+    return false unless current_message
+
+    Captain::Conversation::VisitorMeaning.of(current_message)['advice_failed'] == true
   end
 
   # "2 hours" when the visitor comes back after a break, nil in a running chat. A clicked button is answered on the

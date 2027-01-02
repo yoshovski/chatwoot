@@ -21,11 +21,29 @@ class Captain::Evals::CaseRunner
     end
   end
 
+  # Jev answers outside of RubyLLM.
+  module DecisionCounter
+    private
+
+    def request(...)
+      Thread.current[CALLS_THREAD_KEY] += 1 if Thread.current[CALLS_THREAD_KEY]
+      super
+    end
+
+    def attempt(...)
+      super.tap { |decision| Captain::Evals::CaseRunner.failed_decisions.increment if decision.nil? }
+    end
+  end
+
+  # Requests to a decision model without an answer, over all chats of a run. The backup may have answered instead.
+  def self.failed_decisions = @failed_decisions ||= Concurrent::AtomicFixnum.new
+
   def self.install!
     return if @installed
 
     Captain::Assistant::IntentRouter.prepend(RouteCapture)
     RubyLLM::Chat.prepend(CallCounter)
+    Captain::Assistant::DecisionModel.prepend(DecisionCounter)
     Captain::Evals::KnowledgeStub.install!
     ActiveJob::Base.queue_adapter = :test unless ActiveJob::Base.queue_adapter.is_a?(ActiveJob::QueueAdapters::TestAdapter)
     @installed = true
