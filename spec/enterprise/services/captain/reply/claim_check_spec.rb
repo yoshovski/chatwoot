@@ -59,13 +59,13 @@ RSpec.describe Captain::Reply::ClaimCheck do
     Captain::Conversation::Summary.new(conversation.reload).record_action!(title: 'Book a table', outcome: 'done')
     conversation.contact.update!(email: 'visitor@example.com')
     check({ 'false_claim' => false }, state: { captain_v2_handoff_tool_completed: true }, messages: [
-            { role: :assistant, content: '', tool_calls: [{ id: '1', name: 'captain--tools--faq_lookup' }, { id: '2', name: 'custom_change_address' }] },
+            { role: :assistant, content: '', tool_calls: [{ id: '1', name: 'captain--tools--faq_lookup' }, { id: '2', name: 'change_address' }] },
             { role: :tool, content: 'Opening hours', tool_call_id: '1' }, { role: :tool, content: 'Address changed', tool_call_id: '2' }
           ])
 
     happened = states.first[:really_happened]
     expect(happened).to include('The team was told', 'were saved for the team', 'Book a table: done',
-                                'Tool custom_change_address answered: Address changed')
+                                'Tool change_address answered: Address changed')
     expect(happened).not_to include('Opening hours')
   end
 end
